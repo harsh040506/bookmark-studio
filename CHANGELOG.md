@@ -45,6 +45,8 @@ Bookmark Studio 7 saves from anywhere in the browser, connects your library to C
 - The Firefox build states that it collects no data, which Mozilla now requires before it signs an add-on.
 
 ### Fixes
+- **No more "Uncaught (in promise) Error: No SW" on the extension's errors page.** Chrome refuses an extension's calls for a moment while it replaces the extension's service worker, most often just after the extension is reloaded or updated. Calls the worker started without waiting for, such as reconnecting to Claude when it wakes, now handle that, and connecting to Claude tries once more a moment later. Every other failure of that kind is logged by name instead of left unhandled.
+- Opening the library from the save panel shows why it failed, if it does, instead of leaving the panel open with no word. The approval window closes whichever button is pressed, even if the choice couldn't be stored.
 - **A button's label no longer stays on screen after its menu closes.** Choosing from the Theme, Add or More menu handed focus back to the button, and its label stayed over the page until something else was clicked. Labels now open on focus only after a key press.
 - **An empty page says why it's empty.** With Videos or Notes chosen, or quick filters on, it says so and offers **Show everything**. Favourites, Archived, Recently added, Rediscover and the other built-in views explain how they fill.
 - "Filling in" counted a bookmark once for every background step it waited on, so 89 bookmarks could read "filling in 170". It now counts the longest single queue, and a folder's heading no longer shows a figure for the whole library.
@@ -55,6 +57,7 @@ Bookmark Studio 7 saves from anywhere in the browser, connects your library to C
 
 ### Checks
 - Every pull request now loads the built extension in a real Chrome on GitHub and drives it end to end, as `npm run test:smoke` does locally.
+- The Chrome check fails if the extension's service worker raises an error it doesn't handle.
 - The Windows app check picks each theme from the menu and reopens the toolbar menus several times, and fails if a menu or a label is left on screen.
 
 ## 6.0.0

@@ -54,14 +54,15 @@ function setUpSiteApproval(): void {
 
   allow?.addEventListener("click", () => {
     if (!valid) return;
-    void setApproval(origin, true).then(() => window.close());
+    // The window closes even if the choice couldn't be stored: the site simply asks again.
+    void setApproval(origin, true).finally(() => window.close()).catch(() => undefined);
   });
   deny?.addEventListener("click", () => {
     if (!valid) {
       window.close();
       return;
     }
-    void setApproval(origin, false).then(() => window.close());
+    void setApproval(origin, false).finally(() => window.close()).catch(() => undefined);
   });
   deny?.focus();
 }

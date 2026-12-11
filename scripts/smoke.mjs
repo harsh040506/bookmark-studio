@@ -82,8 +82,16 @@ async function main() {
     const { id } = await cdp.send("Extensions.loadUnpacked", { path: grantedDir });
     console.log(`[smoke] extension loaded: ${id}`);
 
-    await browser.waitForTarget((t) => t.type() === "service_worker" && t.url() === `chrome-extension://${id}/background.js`, { timeout: 10_000 });
+    const workerTarget = await browser.waitForTarget((t) => t.type() === "service_worker" && t.url() === `chrome-extension://${id}/background.js`, { timeout: 10_000 });
     check(true, "background service worker started");
+    // An error the worker doesn't handle lands on the browser's extension errors page, where
+    // nobody can tell what failed. Watched from here to the end of the run.
+    const workerErrors = [];
+    const workerSession = await workerTarget.createCDPSession();
+    workerSession.on("Runtime.exceptionThrown", ({ exceptionDetails }) => {
+      workerErrors.push((exceptionDetails.exception?.description ?? exceptionDetails.text ?? "unknown").split("\n")[0].slice(0, 160));
+    });
+    await workerSession.send("Runtime.enable");
 
     const appTarget = await browser.waitForTarget((t) => t.type() === "page" && t.url().startsWith(`chrome-extension://${id}/index.html`), { timeout: 10_000 });
     const app = await appTarget.asPage();
@@ -303,6 +311,8 @@ async function main() {
       });
     const filled = await reader.evaluate(readRow, "smoke-background");
     check(filled?.read || filled?.checked, `with no window open, the hidden page filled in a bookmark (${JSON.stringify(filled)})`);
+
+    check(!workerErrors.length, `the background worker raised no unhandled errors${workerErrors.length ? `: ${workerErrors.join("; ")}` : ""}`);
 
     console.log("[smoke] PASS");
   } finally {

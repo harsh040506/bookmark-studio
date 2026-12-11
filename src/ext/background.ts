@@ -55,6 +55,16 @@ import { HeadlessLibrary } from "../lib/headless";
 import { loadSettings } from "../lib/db";
 import { loadModel } from "../lib/meaning/model-files";
 import { answerPopup, installMenus, installQuickSave, type PopupRequest } from "./quick-save";
+import { settle, isWorkerRestart } from "./settle";
+
+// Chrome can refuse an extension call while it replaces this worker (see settle.ts). Calls
+// made through `settle` already note it quietly; this catches one that slipped past, so it
+// isn't listed as the extension's own fault. Every other unhandled rejection is still shown.
+globalThis.addEventListener("unhandledrejection", (event: PromiseRejectionEvent) => {
+  if (!isWorkerRestart(event.reason)) return;
+  event.preventDefault();
+  log.info("worker.restart-refused-a-call");
+});
 
 type DeviceName = "desktop" | "tablet" | "mobile";
 
@@ -362,7 +372,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // From the extension's own page only; content scripts go through the bridge below.
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return undefined;
     const { url, device } = message as { url: string; device: DeviceName };
-    captureOnce(url, DEVICES[device] ? device : "desktop", sender.tab?.id).then(sendResponse);
+    captureOnce(url, DEVICES[device] ? device : "desktop", sender.tab?.id)
+      .catch((): CaptureFail => ({ ok: false, error: "Could not capture that page", kind: "failed" }))
+      .then(sendResponse);
     return true; // keep the message channel open for the async response
   }
 
@@ -386,7 +398,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "claude-status") {
     // Settings → Claude, in an extension window.
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return undefined;
-    void linkStatus().then(sendResponse);
+    settle(linkStatus().then(sendResponse), "claude.status-failed");
     return true;
   }
 
@@ -413,9 +425,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({ served: false, approved: false });
       return undefined;
     }
-    void Promise.all([isApproved(sender.url), hasPageAccess()]).then(([approved, pageAccess]) =>
-      sendResponse({ served: true, approved, pageAccess }),
-    );
+    void Promise.all([isApproved(sender.url), hasPageAccess()])
+      .catch(() => [false, false] as const)
+      .then(([approved, pageAccess]) => sendResponse({ served: true, approved, pageAccess }));
     return true;
   }
 
@@ -489,7 +501,7 @@ async function openApp(): Promise<void> {
 
 // The toolbar icon opens the save popup (`default_popup`); this only runs where a browser
 // ignores the popup, so the icon still does something.
-chrome.action.onClicked.addListener(() => void openApp());
+chrome.action.onClicked.addListener(() => settle(openApp(), "open-app.failed"));
 
 /*
   Saving without opening the app: the popup, the right-click menu and the shortcuts. The
@@ -512,8 +524,8 @@ installLink(library);
 
 chrome.runtime.onInstalled.addListener((details) => {
   installMenus();
-  void injectIntoOpenTabs();
-  if (details.reason === "install") void openApp();
+  settle(injectIntoOpenTabs(), "bridge.inject-failed");
+  if (details.reason === "install") settle(openApp(), "open-app.failed");
   void reviewRunner();
 });
 

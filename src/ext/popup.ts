@@ -159,7 +159,10 @@ document.addEventListener("keydown", (event) => {
 });
 
 $<HTMLButtonElement>("open").addEventListener("click", () => {
-  void ask({ op: "open-app" }).then(() => window.close());
+  void ask({ op: "open-app" }).then(
+    () => window.close(),
+    (error: unknown) => say(status, error instanceof Error ? error.message : "Could not open the library", "bad"),
+  );
 });
 
 tabsButton.addEventListener("click", () => {

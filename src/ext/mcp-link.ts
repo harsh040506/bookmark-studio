@@ -8,6 +8,7 @@
 import { isPairingKey, LINK_SETTINGS_KEY, type LinkSettings, type LinkStatus } from "../../shared/mcp-protocol";
 import { ClaudeLink } from "../lib/claude-link";
 import type { HeadlessLibrary } from "../lib/headless";
+import { settle } from "./settle";
 
 const ALARM = "claude-link";
 
@@ -42,11 +43,16 @@ export async function reviewLink(): Promise<void> {
 export function installLink(headless: HeadlessLibrary): void {
   link = new ClaudeLink({ readSettings: readLinkSettings, client: "extension", version: chrome.runtime.getManifest().version }, headless);
   chrome.alarms?.onAlarm.addListener((alarm) => {
-    if (alarm.name === ALARM) void reviewLink();
+    if (alarm.name === ALARM) settle(reviewLink(), "claude.review-failed");
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local" || !(LINK_SETTINGS_KEY in changes) || !link) return;
-    void link.settingsChanged().then(keepAlarm);
+    settle(link.settingsChanged().then(keepAlarm), "claude.review-failed");
   });
-  void reviewLink();
+  // A worker woken while the browser is still replacing it can have its first calls
+  // refused; one more try a moment later reaches the worker that stays.
+  settle(
+    reviewLink().catch(() => new Promise((resolve) => setTimeout(resolve, 3_000)).then(reviewLink)),
+    "claude.review-failed",
+  );
 }
