@@ -553,6 +553,14 @@ export interface Settings {
   shareWithExtension: boolean;
   /** Whether the first-run welcome has been dismissed. */
   welcomed: boolean;
+  /**
+   * Search by meaning as well as by words.
+   *
+   * Off by default because switching it on downloads a small language model (about 30 MB,
+   * from Hugging Face) once. After that it runs entirely on this device: nothing about
+   * the library or the search is sent anywhere.
+   */
+  meaningSearch: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -578,6 +586,7 @@ export const DEFAULT_SETTINGS: Settings = {
   captureWithWindows: false,
   shareWithExtension: true,
   welcomed: false,
+  meaningSearch: false,
 };
 
 /** Whether browser sync should run when the extension is reachable: on unless switched off. */

@@ -66,6 +66,7 @@ const TABS: { id: SettingsTab; label: string; icon: ReactNode }[] = [
 const EXTENSION_ZIP = IS_FIREFOX ? "bookmark-studio-extension-firefox.zip" : "bookmark-studio-extension.zip";
 
 import { ClaudeSettings } from "./claude-settings";
+import { MeaningSettings } from "./meaning-settings";
 import { CodeLine, Heading, Note, Row, Toggle } from "./settings-atoms";
 
 /* --------------------------------------------------------------- dialog */
@@ -258,6 +259,7 @@ export function SettingsDialog({
                   How long results wait after your last keystroke. Raise it if typing feels heavy on a huge library; zero turns it off.
                 </p>
               </div>
+              <MeaningSettings enabled={settings.meaningSearch} onChange={(value) => onChange({ meaningSearch: value })} />
             </section>
           ) : null}
 
@@ -679,7 +681,10 @@ export function SettingsDialog({
               <Row label="Where your data lives" hint="In this browser’s storage (IndexedDB) — nowhere else. No account, no sync service, no analytics.">
                 <Shield className="text-text-3" />
               </Row>
-              <Row label="No AI" hint="Categories come from rules, tags from a list of topics, “similar” from TF-IDF, look-alikes from perceptual hashes.">
+              <Row
+                label="No cloud AI"
+                hint="Categories come from rules, tags from a list of topics, “similar” from TF-IDF, look-alikes from perceptual hashes. Search by meaning, if you switch it on, runs a small model on this device."
+              >
                 <Sparkles className="text-text-3" />
               </Row>
               <Row label="Source code" hint="Report a bug, suggest a feature or read how it works.">
