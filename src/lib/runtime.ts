@@ -138,8 +138,8 @@ async function pingServer(): Promise<{ ok: boolean; screenshots: boolean }> {
 
 let probing: Promise<RuntimeState> | null = null;
 
-/** Detects the backend. Safe to call repeatedly; concurrent calls share one probe. */
-async function extensionPageAccess(): Promise<boolean> {
+/** Whether the person has allowed the extension to read other sites (optional `<all_urls>`). */
+export async function extensionPageAccess(): Promise<boolean> {
   try {
     // The hidden background runner only has `chrome.runtime`, so it asks the service worker.
     if (!chrome.permissions) {
@@ -153,6 +153,7 @@ async function extensionPageAccess(): Promise<boolean> {
   }
 }
 
+/** Detects the backend. Safe to call repeatedly; concurrent calls share one probe. */
 export function probeRuntime(): Promise<RuntimeState> {
   if (IS_EXTENSION) {
     return extensionPageAccess().then((pageAccess) => {
