@@ -415,7 +415,8 @@ export function SettingsDialog({
                             </li>
                             <li>
                               Click <b>Load Temporary Add-on</b>, pick the zip, then come back to this tab. Firefox removes
-                              unsigned add-ons when it restarts, so this is for trying it out.
+                              an add-on loaded this way when it restarts. A signed copy (an <code>.xpi</code> file) stays:
+                              open it in Firefox to install it. The README explains how to get one for free.
                             </li>
                           </>
                         ) : (

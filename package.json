@@ -1,6 +1,6 @@
 {
   "name": "bookmark-studio",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -30,6 +30,7 @@
     "build": "npm run build:web && npm run build:extension && npm run build:server",
     "build:web": "node scripts/build-web.mjs",
     "build:extension": "node scripts/build-extension.mjs",
+    "sign:firefox": "node scripts/sign-firefox.mjs",
     "build:server": "esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/server/server.js",
     "start": "node scripts/start.mjs",
     "preview": "vite preview --outDir dist/web",

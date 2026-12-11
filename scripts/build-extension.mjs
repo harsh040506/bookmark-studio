@@ -66,6 +66,8 @@ const common = {
 await esbuild({ ...common, entryPoints: [path.join(ROOT, "src/ext/background.ts")], outfile: path.join(OUT, "background.js") });
 await esbuild({ ...common, entryPoints: [path.join(ROOT, "src/ext/bridge-content.ts")], outfile: path.join(OUT, "bridge.js") });
 await esbuild({ ...common, entryPoints: [path.join(ROOT, "src/ext/approve.ts")], outfile: path.join(OUT, "approve.js") });
+await esbuild({ ...common, entryPoints: [path.join(ROOT, "src/ext/popup.ts")], outfile: path.join(OUT, "popup.js") });
+copyFileSync(path.join(ROOT, "extension", "popup.html"), path.join(OUT, "popup.html"));
 copyFileSync(path.join(ROOT, "extension", "approve.html"), path.join(OUT, "approve.html"));
 
 const manifest = JSON.parse(readFileSync(path.join(ROOT, "extension", "manifest.json"), "utf8"));
@@ -81,7 +83,7 @@ else if (process.env.VERCEL_GIT_REPO_OWNER && process.env.VERCEL_GIT_REPO_SLUG) 
 }
 writeFileSync(path.join(OUT, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 
-for (const required of ["index.html", "background.js", "bridge.js", "approve.html", "approve.js", "manifest.json", "icons/icon128.png"]) {
+for (const required of ["index.html", "background.js", "bridge.js", "approve.html", "approve.js", "popup.html", "popup.js", "manifest.json", "icons/icon128.png"]) {
   if (!existsSync(path.join(OUT, required))) {
     console.error(`[build-extension] missing ${required}`);
     process.exit(1);
@@ -114,7 +116,15 @@ firefox.background = { scripts: ["background.js"] };
 // No offscreen documents in Firefox, so no hidden background runner (lib/background-runner.ts).
 firefox.permissions = firefox.permissions.filter((permission) => permission !== "offscreen");
 delete firefox.minimum_chrome_version;
-firefox.browser_specific_settings = { gecko: { id: GECKO_ID, strict_min_version: "128.0" } };
+firefox.browser_specific_settings = {
+  gecko: {
+    id: GECKO_ID,
+    strict_min_version: "128.0",
+    // Mozilla will not sign a new add-on without this. Nothing is sent anywhere, so: none.
+    // Firefox before 140 ignores the key.
+    data_collection_permissions: { required: ["none"] },
+  },
+};
 writeFileSync(path.join(FIREFOX_OUT, "manifest.json"), `${JSON.stringify(firefox, null, 2)}\n`);
 await zip(FIREFOX_OUT, FIREFOX_ZIP);
 

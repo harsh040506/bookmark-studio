@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Save to Bookmark Studio</title>
+    <script src="theme-init.js"></script>
+    <style>
+      /* The same tokens as approve.html, which mirror src/styles/tokens.css. */
+      :root { --paper: #faf9f5; --ink: #1f1e1d; --text-2: #52514e; --text-3: #898781; --popover: #ffffff;
+              --ring: 0 0 0 1px rgba(11,11,11,.1); --primary: #0b0b0b; --on-primary: #faf9f5; --code-bg: #f3f1ec;
+              --good: #2f8f5b; --bad: #d03b3b; --hover: rgba(11,11,11,.05);
+              --focus: 0 0 0 2px var(--paper), 0 0 0 4px #2a78d6; color-scheme: light; }
+      :root[data-theme="dark"] { --paper: #0b0b0b; --ink: #f0efec; --text-2: #c3c2b7; --text-3: #8f8d86; --popover: #20201f;
+              --ring: inset 0 0 0 1px rgba(255,255,255,.1); --primary: #f0efec; --on-primary: #0b0b0b; --code-bg: rgba(255,255,255,.1);
+              --hover: rgba(255,255,255,.06); color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body { margin: 0; width: 360px; background: var(--paper); color: var(--ink);
+             font: 13.5px/1.45 "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 4px; }
+      h1 { margin: 0; font: 400 17px/1.3 "Newsreader Variable", "Newsreader", ui-serif, Georgia, serif; }
+      main { display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 14px; }
+      label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+      input, textarea { width: 100%; border: 0; border-radius: 8px; padding: 7px 9px; background: var(--popover); color: var(--ink);
+                        box-shadow: var(--ring); font: inherit; font-size: 13.5px; }
+      textarea { resize: vertical; min-height: 52px; }
+      input:focus-visible, textarea:focus-visible, button:focus-visible, [role="option"]:focus-visible { outline: none; box-shadow: var(--focus); }
+      .url { font: 12px "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace; color: var(--text-3);
+             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .banner { border-radius: 8px; background: var(--code-bg); padding: 7px 9px; font-size: 12.5px; color: var(--text-2); }
+      .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+      .chip { height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px; background: var(--code-bg); color: var(--text-2); }
+      .folders { position: relative; }
+      .list { position: absolute; z-index: 2; left: 0; right: 0; top: calc(100% + 4px); max-height: 180px; overflow: auto; margin: 0; padding: 4px;
+              list-style: none; background: var(--popover); border-radius: 8px; box-shadow: var(--ring), 0 8px 24px rgba(0,0,0,.12); }
+      .list[hidden] { display: none; }
+      [role="option"] { padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      [role="option"][aria-selected="true"], [role="option"]:hover { background: var(--hover); }
+      .actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      button { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; font: 500 13px inherit; font-family: inherit; cursor: pointer; }
+      button[disabled] { opacity: .5; cursor: default; }
+      .ghost { background: transparent; color: var(--ink); box-shadow: var(--ring); }
+      .primary { background: var(--primary); color: var(--on-primary); }
+      .link { background: transparent; color: var(--text-2); padding: 0 4px; height: 24px; }
+      .status { font-size: 12.5px; color: var(--text-2); min-height: 18px; }
+      .status.good { color: var(--good); }
+      .status.bad { color: var(--bad); }
+      kbd { font: 11px "JetBrains Mono Variable", ui-monospace, monospace; color: var(--text-3); }
+      footer { border-top: 1px solid var(--code-bg); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Bookmark Studio</h1>
+      <button type="button" class="link" id="open">Open library</button>
+    </header>
+    <main>
+      <p class="banner" id="loading">Looking for this page in your library…</p>
+      <p class="banner" id="unsavable" hidden>Browser pages, settings and local files can't be saved. Open a web page and try again.</p>
+      <form id="form" hidden>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <p class="banner" id="existing" hidden></p>
+          <label>Title<input id="title" autocomplete="off" maxlength="500" /></label>
+          <div class="url" id="url"></div>
+          <div class="folders">
+            <label>Folder<input id="folder" role="combobox" aria-expanded="false" aria-controls="folder-list" autocomplete="off" placeholder="No folder" /></label>
+            <ul class="list" id="folder-list" role="listbox" hidden></ul>
+          </div>
+          <label>Tags<input id="tags" autocomplete="off" placeholder="Separate with commas" /></label>
+          <div class="chips" id="tag-chips"></div>
+          <label>Note<textarea id="note" maxlength="10000" placeholder="Why you saved it (optional)"></textarea></label>
+          <div class="actions">
+            <span class="status" id="status" role="status"></span>
+            <button type="submit" class="primary" id="save">Save</button>
+          </div>
+        </div>
+      </form>
+    </main>
+    <footer>
+      <button type="button" class="ghost" id="tabs" disabled>Save all tabs into a new folder</button>
+      <span class="status" id="tabs-status" role="status"></span>
+      <kbd id="keys">Alt+Shift+S saves without this window · Alt+Shift+L opens the library</kbd>
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.1.0
+
+### Saving
+- **Save from the toolbar.** The extension's button opens a small save panel for the current page: title, folder (searchable, works from the keyboard), tags and a note. A page already in the library opens as itself, to change rather than save twice. **Open library** is one click away in the same panel.
+- **Save from the right-click menu.** Pages, links and images each have **Save to Bookmark Studio**. The toolbar button shows a tick when the save lands, or a mark when the page can't be saved.
+- **Save all tabs** puts every tab in the window into a new folder named for the date and time. Tabs already saved and browser pages are skipped.
+- **Keyboard shortcuts:** Alt+Shift+B opens the save panel, Alt+Shift+S saves the page at once, Alt+Shift+L opens the library.
+- Saving works with no Bookmark Studio window open. An open window picks the new bookmark up straight away.
+
+### Firefox
+- **A Firefox install that stays.** `npm run sign:firefox` and a manual **Sign Firefox extension** workflow get the build signed by Mozilla for free, without publishing it, so it survives a restart. The README walks through it.
+- The Firefox build states that it collects no data, which Mozilla now requires before it signs an add-on.
+
 ## 6.0.0
 
 ### Folders

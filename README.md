@@ -11,7 +11,7 @@ then search them properly, see every page at a glance, and clear out the dead li
 
 [![CI](https://github.com/harsh040506/bookmark-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh040506/bookmark-studio/actions/workflows/ci.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-1f1e1d)](LICENSE)
-[![Version 6.0.0](https://img.shields.io/badge/version-6.0.0-1f1e1d)](CHANGELOG.md)
+[![Version 6.1.0](https://img.shields.io/badge/version-6.1.0-1f1e1d)](CHANGELOG.md)
 
 **[Open the app](https://bookmark-studio-app.vercel.app)** · [Get the extension](#the-browser-extension) · [Run it yourself](#on-your-own-computer) · [Privacy](https://bookmark-studio-app.vercel.app/privacy)
 
@@ -139,7 +139,37 @@ In Chrome and other Chromium browsers, the extension keeps filling in your libra
 
 **Chrome, Edge and other Chromium browsers:** [download the extension](https://bookmark-studio-app.vercel.app/bookmark-studio-extension.zip) (also in the app under **Settings → Connections**). Unzip it, open `chrome://extensions`, turn on **Developer mode**, and choose **Load unpacked**.
 
-**Firefox:** [download the Firefox build](https://bookmark-studio-app.vercel.app/bookmark-studio-extension-firefox.zip), open `about:debugging`, choose **This Firefox → Load Temporary Add-on**, and pick the zip. Firefox removes unsigned add-ons when it restarts, so this is for trying it out until a signed version is published.
+**Firefox:** [download the Firefox build](https://bookmark-studio-app.vercel.app/bookmark-studio-extension-firefox.zip), open `about:debugging`, choose **This Firefox → Load Temporary Add-on**, and pick the zip. Firefox removes an add-on loaded this way when it restarts. To keep it, install a signed copy instead (below).
+
+<details>
+<summary><b>A Firefox install that stays</b> (free, takes five minutes once)</summary>
+
+Firefox only keeps add-ons that Mozilla has signed. Signing for your own use is free and publishes nothing: Mozilla checks the files and hands back an `.xpi` that installs like any add-on.
+
+1. Sign in at [addons.mozilla.org](https://addons.mozilla.org) with a Firefox account and open [Manage API keys](https://addons.mozilla.org/developers/addon/api/key/). Generate a key. You get a **JWT issuer** and a **JWT secret**.
+2. Either sign on your computer:
+   ```bash
+   npm install
+   npm run build:extension
+   WEB_EXT_API_KEY="your issuer" WEB_EXT_API_SECRET="your secret" npm run sign:firefox
+   ```
+   or, in a fork on GitHub, add the two as repository secrets named `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`, then run **Actions → Sign Firefox extension → Run workflow** and download the file from the run's page.
+3. Open `dist/bookmark-studio-extension-firefox.xpi` in Firefox (**File → Open File**, or drag it onto a window) and choose **Add**.
+
+Mozilla signs each version number once. To sign a newer copy of the same version, raise the version first (see [AGENTS.md](AGENTS.md)).
+
+</details>
+
+### Save in one click
+
+With the extension installed, saving no longer means opening the library:
+
+- **The toolbar button** opens a small save panel for the page you're on: title, folder, tags and a note, with the page already filled in. A page you saved before opens as itself, so you can change its folder or tags instead of saving it twice.
+- **Right-click** any page, link or image and choose **Save to Bookmark Studio**. The toolbar button shows a tick when it's in.
+- **Save all tabs** in the save panel, or by right-clicking the toolbar button, puts every tab in the window into a new folder named for the moment.
+- **Keyboard:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> opens the save panel, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> saves the page straight away, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> opens the library. Change them at `chrome://extensions/shortcuts`, or in Firefox under **Add-ons → ⚙ → Manage Extension Shortcuts**.
+
+Pages saved this way land in the library, not in the browser's own bookmarks.
 
 ### On your own computer
 
