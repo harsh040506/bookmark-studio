@@ -27,8 +27,33 @@ function Tooltip(props: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
 
-function TooltipTrigger(props: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+/*
+  Whether the last thing the person did was press a key or use the pointer.
+
+  Menus and dialogs hand focus back to the button that opened them when they close, and Radix
+  opens a tooltip on focus. After a menu item was clicked, that left the button's tooltip
+  standing over the page until something else was clicked, and every menu choice brought it
+  back. Focus that follows a key press still shows the tooltip, which is what a keyboard user
+  needs to know where they are.
+*/
+let lastInput: "keyboard" | "pointer" = "keyboard";
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", () => (lastInput = "keyboard"), { capture: true, passive: true });
+  window.addEventListener("pointerdown", () => (lastInput = "pointer"), { capture: true, passive: true });
+}
+
+function TooltipTrigger({ onFocus, ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+  return (
+    <TooltipPrimitive.Trigger
+      data-slot="tooltip-trigger"
+      onFocus={(event) => {
+        onFocus?.(event);
+        // Radix skips its own focus handler when the event was default-prevented.
+        if (lastInput === "pointer") event.preventDefault();
+      }}
+      {...props}
+    />
+  );
 }
 
 function TooltipContent({

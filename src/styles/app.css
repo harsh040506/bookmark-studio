@@ -279,8 +279,9 @@ input[type="file"].sr-only { position: absolute; }
 @media (max-width: 767px) {
   .bs-pagehead { padding: 10px 12px 8px; }
   .bs-pagehead-title h1 { font-size: 20px; }
-  .bs-pagehead-controls { overflow-x: auto; flex-basis: 100%; scrollbar-width: none; }
-  .bs-pagehead-controls::-webkit-scrollbar { display: none; }
+  /* Wrap rather than scroll: a hidden scrollbar left the layout buttons cut off with no sign
+     that more was there. */
+  .bs-pagehead-controls { flex-wrap: wrap; flex-basis: 100%; row-gap: 6px; }
   .bs-pagehead-controls .tb-btn.has-label > span:not(.tb-caret):not(.bs-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; /* hidden, but still the button's name */ }
   .bs-understood { padding: 0 12px 8px; }
   .bs-search { margin-left: 0; }

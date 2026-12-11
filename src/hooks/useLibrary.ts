@@ -259,7 +259,7 @@ export function useLibrary() {
         error instanceof db.StorageUnavailableError
           ? error.message
           : "Your library could not be opened. Reloading usually fixes it; if it does not, another tab may have it open.";
-      toast.error(message, { duration: Infinity });
+      toast.error(message, { id: "library-open", duration: Infinity });
       setLoading(false);
       setHydrating(false);
     });
