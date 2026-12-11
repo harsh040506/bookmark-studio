@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Bookmark Studio",
   "version": "0.0.0",
-  "description": "A calm home for your bookmarks: synced two-way with Chrome, with real search, link checks, previews and duplicate detection. No account, no AI.",
+  "description": "A calm home for your bookmarks: save any page in one click, synced two-way with your browser, with real search, link checks and previews. No account, no cloud.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -16,7 +16,28 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "Open Bookmark Studio"
+    "default_title": "Save to Bookmark Studio",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
+      "description": "Open the save popup"
+    },
+    "save-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Save the current page straight away"
+    },
+    "open-app": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "description": "Open the Bookmark Studio library"
+    }
   },
   "background": {
     "service_worker": "background.js"
@@ -35,6 +56,7 @@
     "bookmarks",
     "tabs",
     "scripting",
+    "contextMenus",
     "storage",
     "unlimitedStorage",
     "offscreen",

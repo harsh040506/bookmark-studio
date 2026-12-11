@@ -1,0 +1,34 @@
+# Builds the Firefox extension and has Mozilla sign it for self-distribution (free, unlisted:
+# nothing is published on addons.mozilla.org). Run it by hand from the Actions tab once the
+# repository secrets WEB_EXT_API_KEY and WEB_EXT_API_SECRET are set. The signed .xpi is kept
+# as a download on the run's page. Mozilla signs each version once, so bump the version first.
+name: Sign Firefox extension
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:extension
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+      - run: npm run sign:firefox
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bookmark-studio-firefox-signed
+          path: dist/bookmark-studio-extension-firefox.xpi
+          if-no-files-found: error

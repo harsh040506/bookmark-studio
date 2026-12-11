@@ -49,6 +49,8 @@ import {
   originOf,
   promptForApproval,
 } from "./bridge-host";
+import { HeadlessLibrary } from "../lib/headless";
+import { answerPopup, installMenus, installQuickSave, type PopupRequest } from "./quick-save";
 
 type DeviceName = "desktop" | "tablet" | "mobile";
 
@@ -377,6 +379,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === "popup") {
+    // The toolbar popup: an extension page, so it is trusted to save, never a site.
+    if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return undefined;
+    answerPopup(quickSaveDeps, message.request as PopupRequest)
+      .then((result) => sendResponse({ ok: true, result }))
+      .catch((error: unknown) =>
+        sendResponse({ ok: false, error: error instanceof Error ? error.message : "Request failed" }),
+      );
+    return true;
+  }
+
   if (message.type === "library-changed") {
     // From the extension's own window only: its library changed.
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return undefined;
@@ -463,9 +476,26 @@ async function openApp(): Promise<void> {
   await chrome.tabs.create({ url: appUrl });
 }
 
+// The toolbar icon opens the save popup (`default_popup`); this only runs where a browser
+// ignores the popup, so the icon still does something.
 chrome.action.onClicked.addListener(() => void openApp());
 
+/*
+  Saving without opening the app: the popup, the right-click menu and the shortcuts. The
+  library is written here, with the same stamps as any other write, and the background
+  queue is woken to read the new page.
+*/
+const library = new HeadlessLibrary({
+  afterWrite: ({ changed }) => {
+    void announceLibraryChange().catch(() => undefined);
+    if (changed.length) void noteWorkPending();
+  },
+});
+const quickSaveDeps = { library, openApp };
+installQuickSave(quickSaveDeps);
+
 chrome.runtime.onInstalled.addListener((details) => {
+  installMenus();
   void injectIntoOpenTabs();
   if (details.reason === "install") void openApp();
   void reviewRunner();
