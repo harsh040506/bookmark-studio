@@ -34,3 +34,24 @@ jobs:
           name: bookmark-studio-extension
           path: dist/bookmark-studio-extension.zip
           retention-days: 14
+
+  smoke:
+    # The extension in a real Chrome: the parts unit tests can't reach, like the service
+    # worker starting, a screenshot round trip and the website finding the extension.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - run: npm run build
+      - name: Extension smoke test in Chrome
+        # The runner image ships Google Chrome; extensions need a visible window, so a
+        # virtual display stands in for one.
+        run: xvfb-run -a npm run test:smoke
+        env:
+          CHROME_PATH: /usr/bin/google-chrome

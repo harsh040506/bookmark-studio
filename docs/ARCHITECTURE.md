@@ -6,7 +6,7 @@ This is the map for contributors. Read the README first for what the app does; t
 - [The extension bridge](#the-extension-bridge)
 - [One library, two copies](#one-library-two-copies)
 - [The client: the library lives in the browser](#the-client-the-library-lives-in-the-browser)
-- [Importing: 28 sources, one pipeline](#importing-28-sources-one-pipeline)
+- [Importing: 34 sources, one pipeline](#importing-34-sources-one-pipeline)
 - [Built for scale](#built-for-scale)
 - [The background pipeline](#the-background-pipeline)
 - [Images live in the app, not the browser cache](#images-live-in-the-app-not-the-browser-cache)
@@ -96,15 +96,17 @@ The library lives in IndexedDB (`src/lib/db.ts`). `localStorage` isn't viable: a
 | `lib/assets.ts` | The app's own image store, with a byte budget. |
 | `lib/smart.ts` | Smart collections: a saved query, answered by the same engine as the search box. |
 | `lib/share.ts`, `lib/backup.ts`, `lib/netscape.ts` | Share-as-a-page, the lossless JSON backup, and the browser bookmark HTML format. |
+| `lib/markdown-export.ts` | Markdown and the AI context pack: grouped by folder, the pack capped at a size a chat window accepts. |
+| `lib/auto-backup.ts`, `hooks/useAutoBackup.ts` | When an automatic backup is due. The Windows app hands the page-built JSON to `desktop/backups.ts`, which writes a dated file to Documents and keeps seven; a browser shows a monthly reminder instead, because a tab can't write files on its own. |
 | `lib/sample.ts` | The sample library, written as a real bookmarks file and imported through the real pipeline. |
 
 **Undo is a diff, not a snapshot.** An entry stores only the fields that changed, so forty entries don't hold hundreds of megabytes of favicons. Deletions are the exception and carry the whole row.
 
 **A second tab is reconciled, not clobbered** (`lib/sync.ts`). A tab announces a change only after it is saved; the others re-read just the changed rows (and the folders and boards, when those changed). A whole-library replace reloads.
 
-## Importing: 28 sources, one pipeline
+## Importing: 34 sources, one pipeline
 
-Twenty-eight sources don't mean twenty-eight code paths. Eight browsers export the identical Netscape HTML file; what differs is *provenance*, not format. The catalogue (`lib/import/catalog.ts`) maps each source to a name, a hint about where its export lives, a detector, and the parsers to try. There are nine parsers: `netscape`, `chromium-json`, `firefox-json`, `safari-plist`, `enex`, `csv`, `json`, `x-archive` and `text-urls`. Every parser produces the same `RawItem`, and every `RawItem` goes through `normalizeItems`. That single path is where URL canonicalisation, the scheme allow-list, folder reconstruction, timestamp sanity checks, categorisation, tagging, de-duplication and provenance are handled, once.
+Thirty-four sources don't mean thirty-four code paths. Eight browsers export the identical Netscape HTML file; what differs is *provenance*, not format. The catalogue (`lib/import/catalog.ts`) maps each source to a name, a hint about where its export lives, a detector, and the parsers to try. There are fourteen parsers: `netscape`, `chromium-json`, `firefox-json`, `safari-plist`, `enex`, `csv`, `json`, `x-archive` and `text-urls`, plus five for apps whose exports carry structure the generic JSON reader would lose (`toby`, `omnivore`, `karakeep`, `linkwarden`, `onetab`, in `parsers/apps.ts`). Every parser produces the same `RawItem`, and every `RawItem` goes through `normalizeItems`. That single path is where URL canonicalisation, the scheme allow-list, folder reconstruction, timestamp sanity checks, categorisation, tagging, de-duplication and provenance are handled, once.
 
 - **Detection is a hint, never a gate.** Sources are ranked by confidence; the dialog shows the winner and the runners-up and lets you pick before anything is written.
 - **The preview is the real thing.** The review step runs the actual pipeline with `previewOnly`, in a worker, so the numbers it promises are the numbers it delivers.

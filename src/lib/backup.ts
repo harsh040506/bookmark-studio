@@ -37,6 +37,31 @@ export interface BackupFile {
   imports?: ImportBatch[];
 }
 
+/**
+ * The complete backup as text: the one format that round-trips through Import.
+ *
+ * Batches ship alongside the rows that cite them. Without them a restore reads `importId`s
+ * pointing at nothing and has to clear them, losing the Imports rail, "Recently added" and
+ * the ability to undo one import wholesale, on a round trip through the app's own backup.
+ */
+export function serializeBackup(library: {
+  folders: Folder[];
+  boards: Board[];
+  imports: ImportBatch[];
+  bookmarks: Bookmark[];
+  now?: number;
+}): string {
+  const cited = new Set(library.bookmarks.map((bookmark) => bookmark.importId).filter(Boolean));
+  const file: BackupFile = {
+    exportedAt: library.now ?? Date.now(),
+    folders: library.folders,
+    boards: library.boards,
+    imports: library.imports.filter((batch) => cited.has(batch.id)),
+    bookmarks: library.bookmarks,
+  };
+  return JSON.stringify(file, null, 2);
+}
+
 export interface RestoreResult {
   bookmarks: Bookmark[];
   folders: Folder[];

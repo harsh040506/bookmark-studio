@@ -15,6 +15,8 @@ import { toast } from "sonner";
 
 import type { ActivityEntry, DeviceName, Settings, SortMode, ViewMode } from "@shared/types";
 import { wantsBrowserSync } from "@shared/types";
+import type { ExportFormat } from "../../lib/markdown-export";
+import { AutoBackupSetting } from "./auto-backup-setting";
 import {
   AlertTriangle,
   Check,
@@ -109,7 +111,7 @@ export function SettingsDialog({
   onBrowserSync: (enabled: boolean) => void;
   onImport: () => void;
   onLoadSample: () => void;
-  onExport: (format: "html" | "json" | "csv") => void;
+  onExport: (format: ExportFormat) => void;
   onSharePage: () => void;
   onClearActivity: () => void;
   onReset: () => void;
@@ -594,6 +596,7 @@ export function SettingsDialog({
                   <Sparkles /> Load
                 </Button>
               </Row>
+              <AutoBackupSetting enabled={settings.autoBackup} onChange={(value) => onChange({ autoBackup: value })} />
               <Row
                 label="Export"
                 hint="HTML imports into any browser. The JSON backup is complete — tags, notes, boards and history — and restores through Import."
@@ -607,6 +610,19 @@ export function SettingsDialog({
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => onExport("csv")}>
                     CSV
+                  </Button>
+                </div>
+              </Row>
+              <Row
+                label="Export as Markdown"
+                hint="Grouped by folder. “For an AI chat” adds your notes and stops at a size you can paste into Claude or another assistant."
+              >
+                <div className="flex flex-wrap justify-end gap-1.5">
+                  <Button size="sm" variant="outline" onClick={() => onExport("markdown")}>
+                    Markdown
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => onExport("context")}>
+                    For an AI chat
                   </Button>
                 </div>
               </Row>

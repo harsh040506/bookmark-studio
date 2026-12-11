@@ -561,6 +561,14 @@ export interface Settings {
    * the library or the search is sent anywhere.
    */
   meaningSearch: boolean;
+  /**
+   * Keep the library backed up without being asked.
+   *
+   * In the Windows app this writes a dated JSON file to Documents once a day and keeps a
+   * week of them. A browser cannot write files on its own, so there it offers a backup
+   * once a month instead.
+   */
+  autoBackup: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -587,6 +595,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shareWithExtension: true,
   welcomed: false,
   meaningSearch: false,
+  autoBackup: true,
 };
 
 /** Whether browser sync should run when the extension is reachable: on unless switched off. */

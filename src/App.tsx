@@ -93,6 +93,7 @@ import { buildSharePage } from "./lib/share";
 import { pictureFor } from "./components/app/media";
 import { downloadFile } from "./lib/utils";
 import { useMeaning } from "./hooks/useMeaning";
+import { useAutoBackup } from "./hooks/useAutoBackup";
 import { meaningStore } from "./lib/meaning/meaning-store";
 
 /** Board dots, from the system's categorical family (accent first). */
@@ -107,6 +108,7 @@ const SCOPE_TITLES: Record<Scope, string> = {
   untagged: "Untagged",
   archived: "Archived",
   cleanup: "Cleanup",
+  rediscover: "Rediscover",
   trash: "Trash",
 };
 
@@ -257,6 +259,15 @@ export default function App() {
    * change, so results fill in as a first build finishes.
    */
   const meaning = useMeaning(settings.meaningSearch, index);
+  useAutoBackup({
+    enabled: settings.autoBackup,
+    ready: !library.loading && !library.hydrating,
+    bookmarks: library.bookmarks,
+    folders: library.folders,
+    boards: library.boards,
+    imports: library.imports,
+    backUpNow: () => library.exportLibrary(undefined, "json"),
+  });
   const meaningScores = useMemo(
     () => (settings.meaningSearch ? meaningStore.scores(parsed.text) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the version is what changes
@@ -878,6 +889,22 @@ export default function App() {
         run: () => library.exportLibrary(undefined, "csv"),
       },
       {
+        id: "export-markdown",
+        label: "Export as Markdown",
+        icon: <Download />,
+        group: "Actions",
+        keywords: "md notes obsidian",
+        run: () => library.exportLibrary(undefined, "markdown"),
+      },
+      {
+        id: "export-context",
+        label: "Export a context pack for an AI chat",
+        icon: <Download />,
+        group: "Actions",
+        keywords: "claude chatgpt markdown llm",
+        run: () => library.exportLibrary(undefined, "context"),
+      },
+      {
         id: "new-folder",
         label: route.kind === "folder" && !missingPlace ? "New folder inside this one" : "New folder",
         icon: <Plus />,
@@ -904,6 +931,14 @@ export default function App() {
         icon: <Download />,
         group: "Actions",
         run: () => library.exportLibrary(viewRows(), "html"),
+      },
+      {
+        id: "export-view-context",
+        label: `Export these ${positions.length.toLocaleString()} for an AI chat`,
+        icon: <Download />,
+        group: "Actions",
+        keywords: "claude chatgpt markdown context",
+        run: () => library.exportLibrary(viewRows(), "context"),
       },
       {
         id: "share-view",

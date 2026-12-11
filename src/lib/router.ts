@@ -72,6 +72,7 @@ const SCOPE_PATHS: Record<string, Scope> = {
   untagged: "untagged",
   archived: "archived",
   cleanup: "cleanup",
+  rediscover: "rediscover",
   trash: "trash",
 };
 
@@ -84,6 +85,7 @@ const PATH_FOR_SCOPE: Record<Scope, string> = {
   untagged: "/untagged",
   archived: "/archived",
   cleanup: "/cleanup",
+  rediscover: "/rediscover",
   trash: "/trash",
 };
 

@@ -309,6 +309,7 @@ export type Scope =
   | "untagged"
   | "archived"
   | "cleanup"
+  | "rediscover"
   | "trash";
 
 export interface SelectionCriteria {
@@ -345,6 +346,11 @@ export interface SelectionCriteria {
  * "Recently added" — the one moment the view is most obviously useful.
  */
 const RECENT_WINDOW = 2 * 24 * 60 * 60 * 1000;
+/**
+ * How old a never-opened bookmark has to be before Rediscover brings it back. Three months
+ * is long enough that the reason it was saved has faded, which is the point of showing it.
+ */
+export const REDISCOVER_AFTER = 90 * 24 * 60 * 60 * 1000;
 
 export interface SelectionResult {
   /** Matching row positions, in sort order. */
@@ -457,6 +463,9 @@ export function select(
         break;
       case "untagged":
         if (!(index.flags[position] & FLAG_UNTAGGED)) continue;
+        break;
+      case "rediscover":
+        if (!(index.flags[position] & FLAG_NEVER_VISITED) || now - index.addedAt[position] < REDISCOVER_AFTER) continue;
         break;
       default:
         break;
@@ -684,6 +693,8 @@ export interface FacetCounts {
   needsReview: number;
   unchecked: number;
   recent: number;
+  /** Saved a while ago and never opened: what the Rediscover view shows. */
+  rediscover: number;
   duplicates: number;
   withPicture: number;
   tags: Map<string, number>;
@@ -714,6 +725,7 @@ export function countFacets(index: LibraryIndex): FacetCounts {
     needsReview: 0,
     unchecked: 0,
     recent: 0,
+    rediscover: 0,
     duplicates: duplicatePositions(index).size,
     withPicture: 0,
     tags: new Map(),
@@ -752,6 +764,7 @@ export function countFacets(index: LibraryIndex): FacetCounts {
     if (flags & FLAG_UNCHECKED) counts.unchecked += 1;
     if (flags & FLAG_HAS_PICTURE) counts.withPicture += 1;
     if (now - index.arrivedAt[position] <= RECENT_WINDOW) counts.recent += 1;
+    if (flags & FLAG_NEVER_VISITED && now - index.addedAt[position] >= REDISCOVER_AFTER) counts.rediscover += 1;
 
     counts.formats.all += 1;
     const format = FORMATS[index.format[position]];

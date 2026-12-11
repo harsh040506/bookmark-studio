@@ -3,7 +3,7 @@
  *
  * Three ways in, side by side, each one honest about what it does:
  *
- *   1. Import your own bookmarks — any of the 28 supported sources, or a backup.
+ *   1. Import your own bookmarks — any of the 34 supported sources, or a backup.
  *   2. Try a sample library — real links through the real importer, removable in one step.
  *   3. Connect — the browser's own bookmarks (extension), or how to switch on previews and
  *      link checks when nothing is connected yet.

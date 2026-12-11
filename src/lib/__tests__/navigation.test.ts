@@ -16,6 +16,7 @@ describe("routes", () => {
       { kind: "scope", scope: "recent" },
       { kind: "scope", scope: "duplicates" },
       { kind: "scope", scope: "archived" },
+      { kind: "scope", scope: "rediscover" },
       { kind: "folder", id: "fld_123" },
       { kind: "tag", tag: "react" },
       { kind: "category", name: "Design Inspiration" },

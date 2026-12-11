@@ -235,6 +235,40 @@ export const SOURCES: SourceDefinition[] = [
     },
   },
 
+  {
+    id: "omnivore",
+    name: "Omnivore",
+    group: "Read later",
+    kind: "browser",
+    hint: "Omnivore's export zip: unzip it and import each metadata_….json file.",
+    accept: [".json"],
+    parsers: ["omnivore", "json"],
+    detect: (input) => {
+      const byName = named(input, "omnivore", "metadata_");
+      if (byName) return byName;
+      if (input.rawHead.includes('"savedAt"') && input.rawHead.includes('"slug"')) return 0.9;
+      return 0;
+    },
+  },
+  {
+    id: "mymind",
+    name: "mymind",
+    group: "Read later",
+    kind: "browser",
+    hint: "Settings → Export: import the CSV from the download.",
+    accept: [".csv"],
+    parsers: ["csv"],
+    csv: {
+      url: ["url", "source", "link"],
+      title: ["title", "name"],
+      description: ["content", "description", "excerpt"],
+      note: ["note", "notes"],
+      tags: ["tags"],
+      addedAt: ["created", "created_at", "date"],
+    },
+    detect: (input) => named(input, "mymind"),
+  },
+
   /* ------------------------------------------------------------- bookmarking */
 
   {
@@ -278,6 +312,70 @@ export const SOURCES: SourceDefinition[] = [
       // Pinboard's JSON is an array of {href, description, extended, tags, time}.
       if (input.rawHead.includes('"href"') && input.rawHead.includes('"extended"')) return 0.92;
       return 0;
+    },
+  },
+  {
+    id: "karakeep",
+    name: "Karakeep (Hoarder)",
+    group: "Bookmarking",
+    kind: "browser",
+    hint: "User settings → Import / Export → Export links and notes.",
+    accept: [".json"],
+    parsers: ["karakeep", "json"],
+    detect: (input) => {
+      const byName = named(input, "karakeep", "hoarder");
+      if (byName) return byName;
+      if (input.rawHead.includes('"bookmarks"') && input.rawHead.includes('"content"') && input.rawHead.includes('"favourited"')) {
+        return 0.9;
+      }
+      return 0;
+    },
+  },
+  {
+    id: "linkwarden",
+    name: "Linkwarden",
+    group: "Bookmarking",
+    kind: "browser",
+    hint: "Settings → Data → Export data (the Linkwarden backup file).",
+    accept: [".json", ".html", ".htm"],
+    parsers: ["linkwarden", "netscape", "json"],
+    detect: (input) => {
+      const byName = named(input, "linkwarden");
+      if (byName) return byName;
+      if (input.rawHead.includes('"collections"') && input.rawHead.includes('"links"')) return 0.85;
+      return 0;
+    },
+  },
+  {
+    id: "toby",
+    name: "Toby",
+    group: "Bookmarking",
+    kind: "browser",
+    hint: "Toby's menu → Export → JSON. Each list becomes a folder.",
+    accept: [".json"],
+    parsers: ["toby", "json"],
+    detect: (input) => {
+      const byName = named(input, "toby");
+      if (byName) return byName;
+      if (input.rawHead.includes('"cards"') && input.rawHead.includes('"lists"')) return 0.9;
+      return 0;
+    },
+  },
+  {
+    id: "onetab",
+    name: "OneTab",
+    group: "Bookmarking",
+    kind: "manual",
+    hint: "OneTab → Export URLs, then save the text into a .txt file. Each group becomes a folder.",
+    accept: [".txt", ".text"],
+    parsers: ["onetab", "text-urls"],
+    detect: (input) => {
+      const byName = named(input, "onetab");
+      if (byName) return byName;
+      // OneTab's lines are `address | title`; a plain list rarely uses the bar on every line.
+      const lines = input.rawHead.split(/\r?\n/).filter((line) => line.trim());
+      const barred = lines.filter((line) => /^https?:\/\/\S+ \| /.test(line)).length;
+      return lines.length >= 2 && barred / lines.length > 0.8 ? 0.7 : 0;
     },
   },
   {

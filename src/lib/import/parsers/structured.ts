@@ -35,7 +35,7 @@ export function cleanText(value: unknown): string {
 }
 
 /** Caps a list so one hostile record cannot write thousands of tags onto a row. */
-function cleanTags(input: unknown): string[] | undefined {
+export function cleanTags(input: unknown): string[] | undefined {
   const raw = Array.isArray(input)
     ? input
     : typeof input === "string"

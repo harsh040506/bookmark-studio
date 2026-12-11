@@ -10,7 +10,7 @@
 //   4. Claude reaches the library: the connector runs on the app's own program (no Node.js),
 //      pairs with the window, and a tool call answers from the library.
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -22,6 +22,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const APP_DIR = path.join(ROOT, "dist", "desktop-app");
 const ELECTRON = (await import("electron")).default;
 const DATA = mkdtempSync(path.join(os.tmpdir(), "bs-desktop-"));
+const BACKUPS = path.join(DATA, "backups");
 const LINK_KEY = "bookmark-studio:claude-link";
 
 let failures = 0;
@@ -45,7 +46,7 @@ async function openApp() {
   const args = [`--remote-debugging-port=${port}`];
   if (!process.env.DESKTOP_EXE) args.push(APP_DIR);
   if (process.platform === "linux") args.unshift("--no-sandbox");
-  const child = spawn(process.env.DESKTOP_EXE || ELECTRON, args, { env: { ...process.env, BOOKMARK_STUDIO_DATA_DIR: DATA }, stdio: "ignore" });
+  const child = spawn(process.env.DESKTOP_EXE || ELECTRON, args, { env: { ...process.env, BOOKMARK_STUDIO_DATA_DIR: DATA, BOOKMARK_STUDIO_BACKUP_DIR: BACKUPS }, stdio: "ignore" });
   let browser = null;
   for (let tries = 0; tries < 60 && !browser; tries += 1) {
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -124,6 +125,18 @@ try {
 
   const desktop = await app.page.evaluate(() => globalThis.bookmarkStudioDesktop ?? null);
   check(Boolean(desktop?.connectorPath && desktop?.exePath), "the window knows where the connector is");
+
+  const backup = await app.page.evaluate(async () => {
+    const api = globalThis.bookmarkStudioDesktop?.backups;
+    if (!api) return null;
+    const written = await api.write(JSON.stringify({ exportedAt: Date.now(), folders: [], boards: [], bookmarks: [] }));
+    const status = await api.status();
+    return { written, latestAt: status?.latestAt ?? null };
+  });
+  check(
+    Boolean(backup?.latestAt) && typeof backup?.written === "string" && backup.written.startsWith(BACKUPS) && existsSync(backup.written),
+    "the daily backup file is written to its folder",
+  );
 
   console.log("[smoke-desktop] Claude");
   const key = "c".repeat(64);
