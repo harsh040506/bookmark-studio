@@ -66,7 +66,7 @@ export function registerTools(server: McpServer, hub: LinkHub | null): void {
     {
       title: "Search bookmarks",
       description:
-        'Finds bookmarks with the same search as the app: words match titles, descriptions, notes, saved page text and folder names, with typo correction. Filters can go in the query (tag:design site:github.com is:unread kind:video after:2024-01-01 "last 30 days") or in the fields below. Returns short summaries; call get_bookmarks for full text. Pages through results with offset.',
+        'Finds bookmarks with the same search as the app: words match titles, descriptions, notes, saved page text and folder names, with typo correction. Filters can go in the query (tag:design site:github.com is:unread kind:video after:2024-01-01 "last 30 days") or in the fields below. When the person has switched on "Search by meaning" in Bookmark Studio, results also include bookmarks that say the same thing in other words (matched_by_meaning is then true). Returns short summaries; call get_bookmarks for full text. Pages through results with offset.',
       inputSchema: {
         query: z.string().max(500).optional().describe("Words and filters. Leave empty to list by the sort order."),
         folder_id: z.string().max(200).optional().describe("Only bookmarks in this folder (and its subfolders unless include_subfolders is false)."),
@@ -76,6 +76,10 @@ export function registerTools(server: McpServer, hub: LinkHub | null): void {
         sort: z.enum(SORTS).optional().describe("Defaults to relevance when there are words, else newest first."),
         limit: z.number().int().min(1).max(100).optional().describe("Default 20."),
         offset: z.number().int().min(0).optional(),
+        by_meaning: z
+          .boolean()
+          .optional()
+          .describe("Set false to match words only, even when search by meaning is on. It runs on the person's device."),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

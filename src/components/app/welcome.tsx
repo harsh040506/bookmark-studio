@@ -89,7 +89,7 @@ export function Welcome({
 
         <p className="bs-welcome-foot">
           <Shield size={14} />
-          Your library is saved in this browser only. No account, no tracking, no AI — and nothing is uploaded.
+          Your library is saved in this browser only. No account, no tracking, no cloud AI — and nothing is uploaded.
         </p>
       </div>
     </div>

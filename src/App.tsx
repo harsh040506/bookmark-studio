@@ -92,6 +92,8 @@ import { pastedLink, sharedLink } from "./lib/url-input";
 import { buildSharePage } from "./lib/share";
 import { pictureFor } from "./components/app/media";
 import { downloadFile } from "./lib/utils";
+import { useMeaning } from "./hooks/useMeaning";
+import { meaningStore } from "./lib/meaning/meaning-store";
 
 /** Board dots, from the system's categorical family (accent first). */
 const BOARD_COLORS = ["#2a78d6", "#d03b3b", "#2f8f5b", "#b8791f", "#7c5cd6", "#2e8f82", "#c2477f"];
@@ -249,6 +251,18 @@ export default function App() {
     return { ...query, terms: expanded.terms, corrections: expanded.corrections };
   }, [debouncedSearch, quickFilters, vocabulary]);
 
+  /*
+   * Meaning matches for the typed words only, not the filters: "tag:work cheap flights"
+   * asks for bookmarks about cheap flights, within work. Recomputed when the vectors
+   * change, so results fill in as a first build finishes.
+   */
+  const meaning = useMeaning(settings.meaningSearch, index);
+  const meaningScores = useMemo(
+    () => (settings.meaningSearch ? meaningStore.scores(parsed.text) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the version is what changes
+    [settings.meaningSearch, parsed.text, meaning.version, meaning.phase],
+  );
+
   const activeSmart = route.kind === "smart" ? smart.find((entry) => entry.id === route.id) : null;
   const smartRule = useMemo(
     () => (activeSmart ? parseQuery(activeSmart.query) : null),
@@ -284,8 +298,9 @@ export default function App() {
         sort: parsed.terms.length && sort === "recent" ? "relevance" : sort,
         lookalikeOf,
         lookalikeStrength: settings.lookalikeStrength,
+        meaning: meaningScores,
       }),
-    [index, folders, textIndex, parsed, smartRule, route, format, sort, lookalikeOf, settings.lookalikeStrength],
+    [index, folders, textIndex, parsed, smartRule, route, format, sort, lookalikeOf, settings.lookalikeStrength, meaningScores],
   );
 
   const smartTotals = useMemo(

@@ -120,6 +120,30 @@ describe("HeadlessLibrary", () => {
     expect(corrected.corrections[0]).toMatchObject({ from: "typograpy" });
   });
 
+  it("blends in matches by meaning when the model is there, and only then", async () => {
+    const { modelFromFiles } = await import("../meaning/model-files");
+    const fixture = await import("../meaning/__tests__/fixture");
+    const model = modelFromFiles(fixture.tokenizerBytes(), fixture.modelBytes());
+    const meaningModel = vi.fn(async () => model);
+    const library = new headless.HeadlessLibrary({ meaningModel });
+    await library.save({ url: "https://air.example/", title: "Budget airline deals" });
+    await library.save({ url: "https://food.example/", title: "Pasta recipe" });
+
+    const byMeaning = await library.search({ query: "cheap flights" });
+    expect(byMeaning.byMeaning).toBe(true);
+    expect(byMeaning.items[0].title).toBe("Budget airline deals");
+    expect(byMeaning.items.map((row) => row.title)).not.toContain("Pasta recipe");
+
+    const wordsOnly = await library.search({ query: "cheap flights", byMeaning: false });
+    expect(wordsOnly.total).toBe(0);
+    expect(wordsOnly.byMeaning).toBe(false);
+
+    // A filter-only query has no words to mean anything, so the model is not asked.
+    meaningModel.mockClear();
+    await library.search({ query: "tag:none" });
+    expect(meaningModel).not.toHaveBeenCalled();
+  });
+
   it("finds bookmarks in a folder and everything under it", async () => {
     const library = new headless.HeadlessLibrary();
     const top = await library.createFolder("Work");

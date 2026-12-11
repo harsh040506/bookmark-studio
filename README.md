@@ -15,7 +15,7 @@ then search them properly, see every page at a glance, and clear out the dead li
 
 **[Open the app](https://bookmark-studio-app.vercel.app)** · [Get the extension](#the-browser-extension) · [Run it yourself](#on-your-own-computer) · [Privacy](https://bookmark-studio-app.vercel.app/privacy)
 
-No account · No tracking · No AI · Works offline
+No account · No tracking · No cloud AI · Works offline
 
 <br>
 
@@ -45,7 +45,7 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 | A list of links tells you nothing | Shows **every page as a preview**, in a grid, masonry or compact list. Only what's on screen is drawn, so big libraries stay smooth. |
 | Links have quietly died | **Checks every link**, flags dead and moved pages, and finds the Internet Archive's copy. |
 | Duplicates pile up | **Finds and merges duplicates** in one step, and the merge can be undone. |
-| You're worried about where your data goes | Keeps your library **in your browser, on your device**. No account, no server holding your bookmarks, no analytics, no AI. |
+| You're worried about where your data goes | Keeps your library **in your browser, on your device**. No account, no server holding your bookmarks, no analytics, no cloud AI. |
 
 <table>
 <tr>
@@ -220,6 +220,7 @@ docker run --rm -p 127.0.0.1:5174:5174 bookmark-studio
 </picture>
 
 - **Organise your way:** folders as deep as you like, with a path above each one and a searchable list for moving things; boards and tags; plus smart collections that fill themselves from a saved search. A sparkle marks tags found in the page's own words, so you can tell them from the ones you added.
+- **Find by meaning:** switch on **Search by meaning** in Settings → Appearance and "cheap flights" also finds the budget airline you saved under another name. It downloads a 30 MB model ([potion-base-8M](https://huggingface.co/minishlab/potion-base-8M), MIT) from Hugging Face once, then runs on your device. Claude's searches use it too.
 - **Find by look:** search by colour, or find pages that look alike, using image fingerprints.
 - **Keep the page itself:** offline copies stay readable with the network off.
 - **Notes and highlights** on any bookmark.
@@ -232,8 +233,8 @@ docker run --rm -p 127.0.0.1:5174:5174 bookmark-studio
 ## Private by design
 
 - **Your library never leaves your browser.** It lives in IndexedDB on your device. There's no account, no sync service and no analytics. When the website and the extension share a library, they swap changes inside the browser.
-- **The only network requests go to the sites in your library**, and only when you've connected the extension or the local server. They carry no cookies and no referrer.
-- **No AI built in.** Categories come from rules, tags from a list of topics, "similar" from word statistics and "looks like" from image fingerprints. Nothing you save is sent to a model unless you [connect Claude](#ask-claude-about-your-bookmarks) yourself, and then only what Claude reads while you ask it to.
+- **The only network requests go to the sites in your library**, and only when you've connected the extension or the local server. They carry no cookies and no referrer. The one exception is opt-in: switching on search by meaning downloads its model from Hugging Face once.
+- **No cloud AI.** Categories come from rules, tags from a list of topics, "similar" from word statistics and "looks like" from image fingerprints. Search by meaning, if you switch it on, runs a small model on your own device. Nothing you save is sent to a model unless you [connect Claude](#ask-claude-about-your-bookmarks) yourself, and then only what Claude reads while you ask it to.
 
 The [privacy page](https://bookmark-studio-app.vercel.app/privacy) explains it in plain language, and [SECURITY.md](SECURITY.md) covers the threat model, including how requests to private network addresses are blocked.
 

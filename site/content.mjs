@@ -15,7 +15,7 @@ export const SITE = {
   locale: "en_US",
   tagline: "A calm home for everything you save.",
   summary:
-    "Bookmark Studio is a free, open-source bookmark manager that runs in your browser. It imports bookmarks from any browser or service, searches them properly, finds dead links and duplicates, and shows every page as a preview. Your library stays on your device: there is no account, no tracking and no AI.",
+    "Bookmark Studio is a free, open-source bookmark manager that runs in your browser. It imports bookmarks from any browser or service, searches them properly, finds dead links and duplicates, and shows every page as a preview. Your library stays on your device: there is no account, no tracking and no cloud AI.",
 };
 
 /**
@@ -106,7 +106,7 @@ export const PAGES = [
         heading: "Private by design",
         blocks: [
           { p: "Your library is stored in your browser, on your device. There is no account to create, no server that holds your bookmarks, and no analytics. The app makes network requests only to the sites in your library, and only when you have connected the extension or the local server to read pages and check links. Those requests carry no cookies and no referrer." },
-          { p: "There is no AI either. Categories come from rules, tags from a list of topics, \"similar\" from word statistics and \"looks like\" from image fingerprints. Nothing you save is sent to a model, unless you connect Claude yourself and ask it about your bookmarks. The [privacy page](/privacy) has the details." },
+          { p: "There is no cloud AI either. Categories come from rules, tags from a list of topics, \"similar\" from word statistics and \"looks like\" from image fingerprints. If you switch on search by meaning, a small model runs on your own device to find bookmarks that say the same thing in other words. Nothing you save is sent to a model, unless you connect Claude yourself and ask it about your bookmarks. The [privacy page](/privacy) has the details." },
         ],
       },
       {
@@ -179,7 +179,7 @@ export const PAGES = [
     nav: "Privacy",
     title: "Privacy: Bookmark Studio",
     description:
-      "Bookmark Studio keeps your library in your browser. No account, no analytics, no cookies, no AI. What is stored, what the network sees, and how to delete everything.",
+      "Bookmark Studio keeps your library in your browser. No account, analytics, cookies or cloud AI. What is stored, what the network sees, and how to delete everything.",
     og: { image: "og/privacy-3.png", alt: "Your library never leaves your browser. Bookmark Studio privacy." },
     eyebrow: "Privacy",
     heading: "Your library never leaves your browser",
@@ -217,6 +217,7 @@ export const PAGES = [
               "**Loading the website.** Your browser downloads the app from the host, Vercel. Like any web host, Vercel processes standard request information such as your IP address to deliver the page and protect the service. Bookmark Studio adds no tracking of its own. See [Vercel's privacy policy](https://vercel.com/legal/privacy-policy).",
               "**Reading pages and checking links.** Only when you connect the extension or the local server, the app fetches the pages in your library to make previews, read their text and check whether they still work. Those requests go straight to each site, without cookies and without a referrer, the same as if you had opened the page yourself.",
               "**Archived copies.** When a link is dead, the app can ask the Internet Archive's Wayback Machine whether it has a copy of that address.",
+              "**Hugging Face, only if you switch on search by meaning.** Switching it on in **Settings → Appearance** downloads a small public language model (about 30 MB) from Hugging Face once, and your browser keeps it. The request carries no bookmark, search or cookie; Hugging Face sees what any download sees, such as your IP address, under [its privacy policy](https://huggingface.co/privacy). After that, search by meaning runs entirely on your device.",
               "**Claude, only if you connect it.** In **Settings → Claude** you can let Claude Desktop or Claude Code use your library. The extension then answers a small program on your own computer, which Claude starts, and only what Claude asks for (a search, the bookmarks it reads, the changes you allowed) goes to Claude, under [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy). It is off until you switch it on, and switching it off ends it.",
             ],
           },

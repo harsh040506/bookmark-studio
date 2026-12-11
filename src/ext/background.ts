@@ -52,6 +52,8 @@ import {
 import { browserMirror } from "./browser-mirror";
 import { installLink, linkStatus } from "./mcp-link";
 import { HeadlessLibrary } from "../lib/headless";
+import { loadSettings } from "../lib/db";
+import { loadModel } from "../lib/meaning/model-files";
 import { answerPopup, installMenus, installQuickSave, type PopupRequest } from "./quick-save";
 
 type DeviceName = "desktop" | "tablet" | "mobile";
@@ -496,6 +498,8 @@ chrome.action.onClicked.addListener(() => void openApp());
 */
 const library = new HeadlessLibrary({
   browser: browserMirror,
+  // Only a model the person already downloaded from Settings; the worker never fetches it.
+  meaningModel: async () => ((await loadSettings()).meaningSearch ? loadModel({ download: false }) : null),
   afterWrite: ({ changed }) => {
     void announceLibraryChange().catch(() => undefined);
     if (changed.length) void noteWorkPending();

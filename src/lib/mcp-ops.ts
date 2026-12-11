@@ -204,13 +204,14 @@ export async function runOp(context: OpContext, op: OpName, rawArgs: unknown): P
         limit: num(args, "limit", 20, 1, 100),
         offset: num(args, "offset", 0, 0, 1_000_000),
       };
-      const result = await library.search(options);
+      const result = await library.search({ ...options, byMeaning: bool(args, "by_meaning") });
       return {
         total: result.total,
         offset: options.offset,
         returned: result.items.length,
         more: (options.offset ?? 0) + result.items.length < result.total,
         corrected: result.corrections.length ? result.corrections : undefined,
+        matched_by_meaning: result.byMeaning || undefined,
         items: result.items.map((row) => summarise(row, view.folderPaths)),
       };
     }

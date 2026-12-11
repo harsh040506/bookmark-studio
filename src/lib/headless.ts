@@ -27,6 +27,8 @@ import { isVideoUrl, thumbnailUrl } from "./embeds";
 import { buildLibraryIndex, select, type LibraryIndex, type Scope } from "./engine";
 import { expandQuery, Vocabulary } from "./fuzzy";
 import { buildFolderPaths, buildIndex, folderMoveProblem, MAX_FOLDER_DEPTH } from "./library";
+import { MeaningIndex, meaningSources, scoresById } from "./meaning/meaning-index";
+import type { StaticModel } from "./meaning/static-model";
 import { parseQuery } from "./query";
 import { createSmartCollection } from "./smart";
 import { announceCommit, subscribeSync } from "./sync";
@@ -173,6 +175,8 @@ export interface SearchOptions {
   sort?: SortMode;
   limit?: number;
   offset?: number;
+  /** Closeness in meaning by id, when meaning search is on (see `lib/meaning`). */
+  meaning?: Map<string, number> | null;
 }
 
 export interface SearchResult {
@@ -180,6 +184,8 @@ export interface SearchResult {
   items: Bookmark[];
   corrections: { from: string; to: string }[];
   understood: string[];
+  /** Whether matches by meaning were blended in. */
+  byMeaning: boolean;
 }
 
 const SORTS: SortMode[] = ["custom", "recent", "oldest", "title", "visits", "domain", "relevance"];
@@ -198,6 +204,7 @@ export function searchView(view: LibraryView, options: SearchOptions = {}): Sear
     folderId: options.folderId ?? null,
     tag: options.tag ?? null,
     sort,
+    meaning: options.meaning ?? null,
   });
   let matches: number[] = Array.from(positions);
   // The engine shows a folder with everything below it, as the app does; an assistant
@@ -212,6 +219,7 @@ export function searchView(view: LibraryView, options: SearchOptions = {}): Sear
     items: matches.slice(offset, offset + limit).map((position) => view.index.rows[position]),
     corrections: expanded.corrections,
     understood: parsed.chips.map((chip) => chip.label),
+    byMeaning: Boolean(options.meaning),
   };
 }
 
@@ -263,6 +271,11 @@ export interface HeadlessHooks {
    * next two-way sync would put back the browser's version, since there the browser wins.
    */
   browser?: BrowserMirror;
+  /**
+   * The meaning-search model, when the person has switched it on and it is on this device.
+   * Never downloads: only the app's own Settings switch does that, where it is explained.
+   */
+  meaningModel?: () => Promise<StaticModel | null>;
 }
 
 /** The few browser-bookmark writes a headless change needs. Each resolves false if refused. */
@@ -296,6 +309,8 @@ export class HeadlessLibrary {
   private view: Promise<LibraryView> | null = null;
   private version = 0;
   private readonly unsubscribe: () => void;
+  private meaningModel: StaticModel | null = null;
+  private meaningIndex: MeaningIndex | null = null;
 
   constructor(private readonly hooks: HeadlessHooks = {}) {
     this.unsubscribe = subscribeSync(() => this.invalidate());
@@ -335,8 +350,29 @@ export class HeadlessLibrary {
     return row ?? null;
   }
 
-  async search(options: SearchOptions): Promise<SearchResult> {
-    return searchView(await this.read(), options);
+  /**
+   * Search, blending in matches by meaning when the model is available.
+   *
+   * The vectors are kept between calls and brought up to date on each one, which embeds
+   * only rows whose text changed since; the first call after the worker wakes embeds the
+   * whole library, about a second per ten thousand bookmarks.
+   */
+  async search(options: SearchOptions & { byMeaning?: boolean }): Promise<SearchResult> {
+    const view = await this.read();
+    const text = parseQuery(options.query ?? "").text;
+    let meaning: Map<string, number> | null = null;
+    if (options.byMeaning !== false && text.trim() && this.hooks.meaningModel) {
+      const model = await this.hooks.meaningModel().catch(() => null);
+      if (model) {
+        if (this.meaningModel !== model) {
+          this.meaningModel = model;
+          this.meaningIndex = new MeaningIndex(model);
+        }
+        this.meaningIndex!.sync(meaningSources(view.index));
+        meaning = scoresById(this.meaningIndex!.search(text));
+      }
+    }
+    return searchView(view, { ...options, meaning });
   }
 
   async folders(): Promise<FolderSummary[]> {

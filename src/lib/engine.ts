@@ -328,6 +328,14 @@ export interface SelectionCriteria {
   lookalikeOf?: Bookmark | null;
   lookalikeStrength?: MatchStrength;
   lookalikeColor?: boolean;
+  /**
+   * Closeness in meaning to the query text, by bookmark id, when meaning search is on.
+   *
+   * Computed outside the engine (it needs the model, which loads asynchronously) and
+   * blended into the text ranking here, so filters, scopes and the sort control apply to
+   * meaning matches exactly as they do to word matches.
+   */
+  meaning?: Map<string, number> | null;
 }
 
 /**
@@ -538,7 +546,7 @@ export function select(
   }
 
   if (query.terms.length || query.text) {
-    return rankByText(index, textIndex, query, mask, matched, sort);
+    return rankByText(index, textIndex, query, mask, matched, sort, criteria.meaning ?? null);
   }
 
   /*
@@ -566,6 +574,9 @@ function collect(mask: Uint8Array, matched: number): Int32Array {
   return positions;
 }
 
+/** How much a perfect meaning match counts, against roughly 1.6 for a perfect word match. */
+const MEANING_WEIGHT = 0.6;
+
 /**
  * Free-text ranking, applied over the already-filtered mask.
  *
@@ -581,6 +592,7 @@ function rankByText(
   mask: Uint8Array,
   matched: number,
   sort: SortMode,
+  meaning: Map<string, number> | null,
 ): SelectionResult {
   const ranked = new Map<string, number>();
   for (const hit of textIndex.search(query.terms, index.count)) ranked.set(hit.id, hit.score);
@@ -604,6 +616,11 @@ function rankByText(
       }
       if (index.title[position].startsWith(needle)) score += 0.25;
     }
+    // Weighted below an exact word match on purpose: when someone types a word the
+    // bookmark actually contains, that bookmark should still come first, and meaning
+    // fills in the ones that say the same thing in other words.
+    const closeness = meaning?.get(row.id);
+    if (closeness !== undefined) score += closeness * MEANING_WEIGHT;
     if (score > 0) scored.push({ position, score });
   }
 

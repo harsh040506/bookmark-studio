@@ -2,6 +2,12 @@
 
 ## 6.1.0
 
+### Search by meaning
+- **Find bookmarks by what they're about, not only by their words.** Switch on **Search by meaning** in Settings → Appearance and a search for "cheap flights" also finds the budget airline you saved under another name. Word matches still come first; matches by meaning fill in after them, and every filter applies to both.
+- It runs on your device. Switching it on downloads a small model (potion-base-8M by Minish Lab, MIT licence, about 30 MB) from Hugging Face once; after that nothing is fetched and nothing you save or search is sent anywhere. **Turn off and remove the model** takes it off again.
+- Claude's searches use it too when it's on, and say when a result came from meaning.
+- "No AI" is now "no cloud AI" across the app, the README and the website.
+
 ### Claude
 - **Ask Claude about your bookmarks.** Settings → Claude connects Claude Desktop or Claude Code to the library through a small connector (MCP) that runs on your computer. Claude can get an overview, search with the app's own search, read saved pages, and list folders, tags and smart collections.
 - **Let Claude organise, if you allow it.** With **Allow changes** on, Claude can save pages, add and remove tags, file and retitle bookmarks, add notes, make, rename and move folders, make smart collections and move bookmarks to the trash. Nothing is deleted outright, and every change appears in the activity log.
