@@ -346,13 +346,14 @@ export function CommandMenu(props: CommandMenuProps) {
   );
 }
 
-const SCOPES: { scope: "all" | "recent" | "favorites" | "review" | "untagged" | "duplicates" | "archived" | "trash"; label: string; icon: ReactNode }[] = [
+const SCOPES: { scope: "all" | "recent" | "favorites" | "review" | "untagged" | "duplicates" | "rediscover" | "archived" | "trash"; label: string; icon: ReactNode }[] = [
   { scope: "all", label: "All bookmarks", icon: <Library /> },
   { scope: "recent", label: "Recently added", icon: <Clock /> },
   { scope: "favorites", label: "Favourites", icon: <Heart /> },
   { scope: "review", label: "Needs review", icon: <TriangleAlert /> },
   { scope: "untagged", label: "Untagged", icon: <Hash /> },
   { scope: "duplicates", label: "Duplicates", icon: <Copy /> },
+  { scope: "rediscover", label: "Rediscover", icon: <Sparkles /> },
   { scope: "archived", label: "Archived", icon: <Archive /> },
   { scope: "trash", label: "Trash", icon: <Trash2 /> },
 ];

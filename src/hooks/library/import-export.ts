@@ -28,7 +28,9 @@ import {
   matchSource,
 } from "../../lib/sources";
 import { downloadFile, newId } from "../../lib/utils";
-import { mergeBackup, parseBackupFile } from "../../lib/backup";
+import { buildMarkdownExport, EXPORT_LABEL, type ExportFormat } from "../../lib/markdown-export";
+import { mergeBackup, parseBackupFile, serializeBackup } from "../../lib/backup";
+import { markBackedUp } from "../../lib/auto-backup";
 import { runImport, type ImportOutcome } from "../../lib/import";
 import { IDLE_JOB, ImportRunOptions, keptOnReplace, previewBackup } from "./shared";
 import type { LibraryCore } from "./core";
@@ -344,32 +346,15 @@ export function useImportExport(core: LibraryCore) {
 
   /** Builds one export file and hands it to the browser. Throws if it cannot be built. */
   const writeExport = useCallback(
-    (list: Bookmark[], format: "html" | "json" | "csv", stamp: string) => {
-      if (format === "json") {
-        /*
-         * The complete format, and it has to actually be complete.
-         *
-         * Batches ship alongside the rows that cite them. Without them a restore reads
-         * `importId`s pointing at nothing and has to clear them — losing the Imports rail,
-         * "Recently added", and the ability to undo one import wholesale, on a round trip
-         * through the app's own backup.
-         */
-        const cited = new Set(list.map((bookmark) => bookmark.importId).filter(Boolean));
-        downloadFile(
-          JSON.stringify(
-            {
-              exportedAt: Date.now(),
-              folders,
-              boards,
-              imports: imports.filter((batch) => cited.has(batch.id)),
-              bookmarks: list,
-            },
-            null,
-            2,
-          ),
-          `bookmarks-${stamp}.json`,
-          "application/json",
-        );
+    (list: Bookmark[], format: ExportFormat, stamp: string) => {
+      if (format === "markdown" || format === "context") {
+        const { text } = buildMarkdownExport(list, {
+          kind: format,
+          folderPath: (folderId) => folderPaths.get(folderId),
+        });
+        downloadFile(text, `bookmarks-${format === "context" ? "for-ai-" : ""}${stamp}.md`, "text/markdown");
+      } else if (format === "json") {
+        downloadFile(serializeBackup({ folders, boards, imports, bookmarks: list }), `bookmarks-${stamp}.json`, "application/json");
       } else if (format === "csv") {
         const columns = ["title", "url", "domain", "category", "tags", "folder", "added", "health", "visits"];
         /*
@@ -435,7 +420,7 @@ export function useImportExport(core: LibraryCore) {
   );
 
   const exportLibrary = useCallback(
-    (subset?: Bookmark[], format: "html" | "json" | "csv" = "html") => {
+    (subset?: Bookmark[], format: ExportFormat = "html") => {
       const list = subset ?? bookmarksRef.current.filter((row) => !row.trashedAt);
       const stamp = new Date().toISOString().slice(0, 10);
 
@@ -457,12 +442,18 @@ export function useImportExport(core: LibraryCore) {
         return;
       }
 
-      logActivity("export", `Exported ${list.length} bookmarks as ${format.toUpperCase()}`, list.length);
+      // Only a whole-library backup counts, so a folder's export does not quiet the reminder.
+      if (format === "json" && !subset) markBackedUp();
+      logActivity("export", `Exported ${list.length} bookmarks as ${EXPORT_LABEL[format]}`, list.length);
       toast.success(`Exported ${list.length.toLocaleString()} bookmarks`, {
         description:
           format === "html"
             ? "Netscape HTML — re-importable by any browser."
-            : `${format.toUpperCase()} file`,
+            : format === "context"
+              ? "Markdown you can paste into a chat with an AI."
+              : format === "markdown"
+                ? "Markdown file"
+                : `${format.toUpperCase()} file`,
       });
     },
     [writeExport, logActivity],

@@ -18,9 +18,11 @@ import {
   parseSafariPlist,
   parseUrlList,
 } from "./structured";
+import { parseKarakeep, parseLinkwarden, parseOmnivore, parseOneTab, parseToby } from "./apps";
 
 export * from "./csv";
 export * from "./structured";
+export * from "./apps";
 
 /**
  * The Netscape file, re-expressed as folder *paths*.
@@ -130,6 +132,16 @@ export function parseWith(parser: ParserId, text: string, options: ParseOptions)
       return parseXArchiveAsRaw(text, options.fileName);
     case "text-urls":
       return parseUrlList(text);
+    case "toby":
+      return parseToby(text);
+    case "omnivore":
+      return parseOmnivore(text);
+    case "karakeep":
+      return parseKarakeep(text);
+    case "linkwarden":
+      return parseLinkwarden(text);
+    case "onetab":
+      return parseOneTab(text);
     case "backup":
       // The backup path is not a `RawItem` import at all — it restores ids, boards and
       // history — so it is handled by `useLibrary` and never reaches this dispatcher.

@@ -76,6 +76,11 @@ export type ParserId =
   | "json"
   | "x-archive"
   | "text-urls"
+  | "toby"
+  | "omnivore"
+  | "karakeep"
+  | "linkwarden"
+  | "onetab"
   | "backup";
 
 /** How a source's files are recognised, and what to tell the user about getting one. */

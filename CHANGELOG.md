@@ -2,6 +2,20 @@
 
 ## 6.1.0
 
+### Importing
+- **Six more places to import from:** Omnivore, mymind, Karakeep (formerly Hoarder), Linkwarden, Toby and OneTab, for 34 sources in all. Each keeps what that app keeps: Toby's lists and Linkwarden's collections become folders, Omnivore's labels and Karakeep's tags become tags, notes, favourites and archived items come across, and OneTab's groups of tabs become a folder each. The dialog recognises each file without being told which app it came from.
+
+### Exporting and backups
+- **Markdown export**, grouped by folder, for notes apps.
+- **A context pack for AI chats.** **For an AI chat** in Settings → Data, or the command palette, writes Markdown with each bookmark's folder, tags, description and your own notes, and stops at a size most chat windows accept. The palette can export just the bookmarks on screen the same way.
+- **Automatic backups.** The Windows app writes a backup file to Documents › Bookmark Studio backups once a day and keeps the last seven; **Open folder** in Settings → Data shows them. A browser can't save files on its own, so there the app offers a backup when there are 25 or more bookmarks and none has been made for a month, then waits at least a week before offering again. One switch in Settings → Data turns both off.
+
+### Rediscover
+- **A view of what you forgot you saved:** bookmarks added over three months ago and never opened. It appears in the sidebar and the command palette once there are any, and Claude can ask for it too.
+
+### Checks
+- Every pull request now loads the built extension in a real Chrome on GitHub and drives it end to end, as `npm run test:smoke` does locally.
+
 ### Windows app
 - **Bookmark Studio as a Windows program.** An installer puts it in the Start menu with its own window. It has the local server built in, so previews, link checks and full-text search work with nothing else installed: no Node.js, no browser extension. Screenshots use the Edge that comes with Windows.
 - **Claude without a download.** Settings → Claude in the app hands Claude a setup that runs the connector the app already carries, on the app's own program.

@@ -40,7 +40,7 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 
 | When this happens | Bookmark Studio |
 | --- | --- |
-| Your bookmarks are spread across browsers and apps | Imports from **28 sources**, including every major browser, Pocket, Instapaper, Raindrop, Pinboard, Notion and plain CSV. It shows exactly what will arrive first, and any import can be undone. |
+| Your bookmarks are spread across browsers and apps | Imports from **34 sources**, including every major browser, Pocket, Instapaper, Omnivore, Raindrop, Pinboard, Karakeep, Linkwarden, Toby, OneTab, Notion and plain CSV. It shows exactly what will arrive first, and any import can be undone. |
 | You remember the idea, not the title | Searches the **text of the page itself**, forgives typos, and understands filters like `site:github.com`, `kind:video` or "saved last month". |
 | A list of links tells you nothing | Shows **every page as a preview**, in a grid, masonry or compact list. Only what's on screen is drawn, so big libraries stay smooth. |
 | Links have quietly died | **Checks every link**, flags dead and moved pages, and finds the Internet Archive's copy. |
@@ -191,7 +191,7 @@ Bookmark Studio as a program of its own, with a Start menu entry and its own win
 
 The installer isn't signed, because a signing certificate costs money, so Windows shows **Windows protected your PC** the first time. Choose **More info → Run anyway**. It installs for your account only, with no administrator prompt, and uninstalls from **Settings → Apps** like any program.
 
-The app keeps its own library, separate from the one in your browser. To move a library across, export a backup in one (**Settings → Data**) and import it in the other. It doesn't sync with a browser's bookmarks. **Claude** works here too, with no download: open **Settings → Claude** in the app, switch it on and paste the setup it shows. Claude reaches the library while the app is open.
+The app saves a backup of your library to **Documents › Bookmark Studio backups** once a day and keeps the last seven; **Settings → Data → Open folder** shows them, and any of them restores through **Import**. The app keeps its own library, separate from the one in your browser. To move a library across, export a backup in one (**Settings → Data**) and import it in the other. It doesn't sync with a browser's bookmarks. **Claude** works here too, with no download: open **Settings → Claude** in the app, switch it on and paste the setup it shows. Claude reaches the library while the app is open.
 
 To try it from the source on any system: `npm install`, then `npm run desktop`.
 
@@ -239,7 +239,10 @@ docker run --rm -p 127.0.0.1:5174:5174 bookmark-studio
 - **Notes and highlights** on any bookmark.
 - **A command palette** (`Ctrl K` or `⌘ K`) for every bookmark, folder and command, and full keyboard control: press `?` for the shortcuts.
 - **Save from your phone:** install the website on Android and share a link to Bookmark Studio from any app.
-- **Share without uploading:** export to the standard bookmarks file, JSON or CSV, or share a view as a single web page with the pictures inside.
+- **Share without uploading:** export to the standard bookmarks file, JSON, CSV or Markdown, or share a view as a single web page with the pictures inside.
+- **Paste your library into any AI chat:** **For an AI chat** in Settings → Data (or the command palette) writes a Markdown file with each bookmark's folder, tags, description and your notes, sized to fit a chat window. Export a folder or a search the same way.
+- **Rediscover:** a view of bookmarks you saved over three months ago and never opened, in the sidebar once there are any.
+- **Backups without remembering:** the Windows app saves a backup file to **Documents › Bookmark Studio backups** every day and keeps the last seven. In a browser, the app offers a backup when you haven't made one for a month. Switch either off in Settings → Data.
 - **Undo for everything destructive**, and an activity log of what changed.
 - **Light and dark themes**, and reduced motion when your system asks for it.
 

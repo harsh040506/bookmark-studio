@@ -35,6 +35,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Tag as TagIcon,
   Trash2,
   TriangleAlert,
@@ -521,6 +522,15 @@ export function AppSidebar(props: SidebarProps) {
           active={isScope("duplicates")}
           onClick={() => navigate({ kind: "scope", scope: "duplicates" })}
         />
+        {facets.rediscover ? (
+          <Row
+            icon={<Sparkles />}
+            label="Rediscover"
+            count={facets.rediscover}
+            active={isScope("rediscover")}
+            onClick={() => navigate({ kind: "scope", scope: "rediscover" })}
+          />
+        ) : null}
         <Row
           icon={<Archive />}
           label="Archived"

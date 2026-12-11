@@ -25,6 +25,11 @@ import { parseWith } from "../import/parsers";
 import type { ParserId } from "../import/types";
 
 const PARSERS: ParserId[] = [
+  "toby",
+  "omnivore",
+  "karakeep",
+  "linkwarden",
+  "onetab",
   "netscape",
   "chromium-json",
   "firefox-json",

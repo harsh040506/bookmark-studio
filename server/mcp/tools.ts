@@ -19,7 +19,7 @@ const folderTarget = z
   .nullable()
   .describe("A folder id from list_folders, or null for no folder (the top level).");
 
-const SCOPES = ["all", "recent", "review", "favorites", "duplicates", "untagged", "archived", "cleanup", "trash"] as const;
+const SCOPES = ["all", "recent", "review", "favorites", "duplicates", "untagged", "archived", "cleanup", "rediscover", "trash"] as const;
 const SORTS = ["relevance", "recent", "oldest", "title", "visits", "domain", "custom"] as const;
 
 export const NOT_CONNECTED =
@@ -72,7 +72,7 @@ export function registerTools(server: McpServer, hub: LinkHub | null): void {
         folder_id: z.string().max(200).optional().describe("Only bookmarks in this folder (and its subfolders unless include_subfolders is false)."),
         include_subfolders: z.boolean().optional(),
         tag: z.string().max(200).optional().describe("Only bookmarks with this tag."),
-        scope: z.enum(SCOPES).optional().describe('"review" is the reading queue, "cleanup" holds broken links and duplicates, "trash" the trash.'),
+        scope: z.enum(SCOPES).optional().describe('"review" is the reading queue, "cleanup" holds duplicates and look-alike images, "rediscover" holds bookmarks saved over three months ago and never opened, "trash" the trash.'),
         sort: z.enum(SORTS).optional().describe("Defaults to relevance when there are words, else newest first."),
         limit: z.number().int().min(1).max(100).optional().describe("Default 20."),
         offset: z.number().int().min(0).optional(),

@@ -15,6 +15,7 @@ import type { Server } from "node:http";
 import { app, BrowserWindow, ipcMain, Menu, protocol, session, shell, type Rectangle } from "electron";
 import { createServerApp } from "../server/serve";
 import { shutdown as shutdownScreenshots } from "../server/screenshot";
+import { backupFolder, backupStatus, writeBackup } from "./backups";
 import { APP_ORIGIN, APP_SCHEME, isAppUrl, isWebUrl, permissionAllowed, proxyRequest, withPageHeaders } from "./routing";
 
 protocol.registerSchemesAsPrivileged([
@@ -139,6 +140,23 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionCheckHandler((_contents, permission) => permissionAllowed(permission));
   ipcMain.on("bookmark-studio:paths", (event) => {
     event.returnValue = { connectorPath, exePath: process.execPath };
+  });
+  // Only the app's own page may write files, so a web page that somehow ended up in a
+  // frame cannot fill Documents with whatever it likes.
+  const fromApp = (event: Electron.IpcMainInvokeEvent) => isAppUrl(event.senderFrame?.url ?? "");
+  // A test run points this elsewhere, so it never writes into a real Documents folder.
+  const backups = process.env.BOOKMARK_STUDIO_BACKUP_DIR
+    ? path.resolve(process.env.BOOKMARK_STUDIO_BACKUP_DIR)
+    : backupFolder(app.getPath("documents"));
+  ipcMain.handle("bookmark-studio:backup-status", (event) => (fromApp(event) ? backupStatus(backups) : null));
+  ipcMain.handle("bookmark-studio:write-backup", async (event, text: unknown) => {
+    if (!fromApp(event)) throw new Error("Not allowed.");
+    return writeBackup(backups, text as string);
+  });
+  ipcMain.handle("bookmark-studio:open-backups", async (event) => {
+    if (!fromApp(event)) return;
+    fs.mkdirSync(backups, { recursive: true });
+    await shell.openPath(backups);
   });
   buildMenu();
   openWindow();

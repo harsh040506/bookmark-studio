@@ -23,7 +23,7 @@ Bookmark Studio is a local-first bookmark manager. One TypeScript codebase ships
 | `src/ext/` | Extension service worker and bridge |
 | `src/styles/` | Design tokens and component CSS. The only styling source |
 | `server/` | Local server: routes, SSRF-safe fetch, tab pool, circuit breaker, logs. `serve.ts` is the server with the website, shared by `npm start` and the Windows app |
-| `desktop/` | The Windows app: Electron main process, preload, request routing, installer settings |
+| `desktop/` | The Windows app: Electron main process, preload, request routing, daily backups, installer settings |
 | `shared/` | Types (`types.ts`) and the private-address classifier (`ip.ts`), shared by client and server |
 | `site/` | The public pages (about, privacy, 404), their CSS and JS, and the content they are generated from |
 | `scripts/` | Build steps, the smoke test, icon and media capture |
@@ -70,4 +70,4 @@ Run `check`, `test`, `build` and `check:site` before calling a change done. CI r
 - Don't log full URLs: use `src/lib/log.ts` (client) and `server/log.ts` (server), which cut addresses to the site name.
 - Don't commit secrets, `.env` files, real bookmark exports, or anything under `.cache/` or `dist/`.
 - The local server binds to `127.0.0.1` by default. Don't change that default.
-- The Windows app's window shows only `bookmark-studio://app`; every other link opens in the person's browser, and it grants a page no permission but the clipboard and keeping storage (`desktop/routing.ts`). Keep `contextIsolation` and `sandbox` on and the preload limited to the two paths it shares.
+- The Windows app's window shows only `bookmark-studio://app`; every other link opens in the person's browser, and it grants a page no permission but the clipboard and keeping storage (`desktop/routing.ts`). Keep `contextIsolation` and `sandbox` on and the preload limited to the two paths it shares and the three backup calls, which answer only the app's own page (`desktop/backups.ts`).

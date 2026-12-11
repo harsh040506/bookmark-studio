@@ -75,7 +75,7 @@ export const PAGES = [
         heading: "What it does",
         blocks: [
           { h3: "Bring everything in" },
-          { p: "Import from **28 sources**: Chrome, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari and other browsers; Pocket, Instapaper and Readwise Reader; Raindrop.io, Pinboard, Diigo and other bookmarking services; Notion and Evernote exports; and plain HTML, CSV, JSON or a list of links. The source is detected, you preview exactly what will arrive, and any import can be undone later. Folders, dates, tags and your own ordering carry over." },
+          { p: "Import from **34 sources**: Chrome, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari and other browsers; Pocket, Instapaper, Readwise Reader, Omnivore and mymind; Raindrop.io, Pinboard, Karakeep, Linkwarden, Toby, OneTab and other bookmarking services; Notion and Evernote exports; and plain HTML, CSV, JSON or a list of links. The source is detected, you preview exactly what will arrive, and any import can be undone later. Folders, dates, tags and your own ordering carry over." },
           { h3: "Find anything" },
           {
             ul: [
