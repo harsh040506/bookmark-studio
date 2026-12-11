@@ -9,6 +9,8 @@
 //   3. The library is still there after the app is closed and opened again.
 //   4. Claude reaches the library: the connector runs on the app's own program (no Node.js),
 //      pairs with the window, and a tool call answers from the library.
+//   5. Menus close cleanly: a choice leaves no menu or label on screen, and reopening a menu
+//      many times never leaves copies behind.
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
@@ -179,6 +181,55 @@ try {
     .then(() => true, () => false);
   check(onScreen, "the window shows what Claude saved without a reload");
   await client.close();
+
+  console.log("[smoke-desktop] menus and labels");
+  const page = app.page;
+  await page.bringToFront();
+  const leftovers = () =>
+    page.evaluate(() => ({
+      menus: document.querySelectorAll("[role=menu]").length,
+      tooltips: document.querySelectorAll("[role=tooltip]").length,
+      layers: document.querySelectorAll("[data-radix-popper-content-wrapper]").length,
+    }));
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const menuGone = () => page.waitForFunction(() => !document.querySelector("[role=menu]"), { timeout: 5000 });
+  const openMenu = async (label) => {
+    await menuGone();
+    await page.click(`[aria-label="${label}"]`);
+    await page.waitForSelector('[role=menu][data-state="open"]', { timeout: 5000 });
+  };
+
+  // Choosing from a menu hands focus back to its button; the button's label must not stay up.
+  for (const choice of ["Dark", "Light", "System"]) {
+    await openMenu("Theme");
+    const box = await page.evaluate((text) => {
+      const item = [...document.querySelectorAll('[role=menu][data-state="open"] [role^=menuitem]')].find((el) =>
+        el.textContent.trim().startsWith(text),
+      );
+      const rect = item?.getBoundingClientRect();
+      return rect ? { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 } : null;
+    }, choice);
+    if (!box) throw new Error(`The theme menu has no ${choice} item.`);
+    await page.mouse.click(box.x, box.y);
+    await menuGone();
+  }
+  await page.mouse.move(400, 400);
+  await pause(1000);
+  let left = await leftovers();
+  check(left.menus === 0 && left.tooltips === 0 && left.layers === 0, "a menu choice leaves no menu or label behind", JSON.stringify(left));
+
+  // Opening and closing the same menus again and again leaves nothing stacked up.
+  for (let round = 0; round < 3; round += 1) {
+    for (const label of ["Add", "Theme", "More"]) {
+      await openMenu(label);
+      await page.keyboard.press("Escape");
+    }
+  }
+  await menuGone();
+  await page.mouse.move(400, 400);
+  await pause(1000);
+  left = await leftovers();
+  check(left.menus === 0 && left.layers <= 1, "reopening menus never stacks them", JSON.stringify(left));
   await app.close();
 } catch (error) {
   console.error(error);
