@@ -50,7 +50,7 @@ export const PAGES = [
     eyebrow: "About",
     heading: "You saved it for a reason. Now you can find it.",
     lede:
-      "Bookmark Studio is a free, open-source bookmark manager that runs in your browser. It brings in everything you have saved, from any browser or service, and makes it searchable, visible and tidy, without an account and without sending your library anywhere.",
+      "Bookmark Studio is a free, open-source bookmark manager that runs in your browser or as a Windows app. It brings in everything you have saved, from any browser or service, and makes it searchable, visible and tidy, without an account and without sending your library anywhere.",
     hero: { image: "media/library-light.webp", fallback: "media/library-light.png", width: 1440, height: 900, alt: "Bookmark Studio showing a library as a grid of page previews, with folders in the sidebar." },
     sections: [
       {
@@ -111,7 +111,7 @@ export const PAGES = [
         id: "privacy",
         heading: "Private by design",
         blocks: [
-          { p: "Your library is stored in your browser, on your device. There is no account to create, no server that holds your bookmarks, and no analytics. The app makes network requests only to the sites in your library, and only when you have connected the extension or the local server to read pages and check links. Those requests carry no cookies and no referrer." },
+          { p: "Your library is stored on your device, in your browser or in the Windows app. There is no account to create, no server that holds your bookmarks, and no analytics. The app makes network requests only to the sites in your library, and only when the extension, the Windows app or the local server reads pages and checks links. Those requests carry no cookies and no referrer." },
           { p: "There is no cloud AI either. Categories come from rules, tags from a list of topics, \"similar\" from word statistics and \"looks like\" from image fingerprints. If you switch on search by meaning, a small model runs on your own device to find bookmarks that say the same thing in other words. Nothing you save is sent to a model, unless you connect Claude yourself and ask it about your bookmarks. The [privacy page](/privacy) has the details." },
         ],
       },
@@ -156,13 +156,13 @@ export const PAGES = [
           { h3: "Do I need an account?" },
           { p: "No. There is nothing to sign up for." },
           { h3: "Where are my bookmarks stored?" },
-          { p: "In your browser's own storage (IndexedDB), on your device. Clearing this site's data in your browser deletes the library, so keep a backup: the app reminds you when one is due, and the Windows app saves one every day." },
+          { p: "On your device. The website keeps it in your browser's own storage (IndexedDB), so clearing this site's data in your browser deletes it: keep a backup, and the app reminds you when one is due. The Windows app keeps its library on the computer and saves a backup every day." },
           { h3: "Can I use it on more than one device?" },
-          { p: "Each browser keeps its own library. To move a library, export a backup on one device and import it on the other. With the extension, each browser's own bookmark sync (such as Chrome sync) carries your bookmarks between devices. Within one browser, the website and the extension share a library." },
+          { p: "Each browser, and the Windows app, keeps its own library. To move a library, export a backup on one device and import it on the other. With the extension, each browser's own bookmark sync (such as Chrome sync) carries your bookmarks between devices. Within one browser, the website and the extension share a library." },
           { h3: "Does it work offline?" },
           { p: "Yes. After the first visit the app opens without a connection, and offline copies of pages stay readable." },
           { h3: "Which browsers does it support?" },
-          { p: "The website works in current versions of Chrome, Edge, Firefox and Safari. The extension supports Chromium-based browsers (Chrome, Edge, Brave, Arc, Opera and Vivaldi) and Firefox 128 or newer." },
+          { p: "The website works in current versions of Chrome, Edge, Firefox and Safari. The extension supports Chromium-based browsers (Chrome, Edge, Brave, Arc, Opera and Vivaldi) and Firefox 128 or newer. The Windows app runs on 64-bit Windows 10 and 11." },
           { h3: "How big a library can it handle?" },
           { p: "It is tested at 10,000 bookmarks in folders eight levels deep. Only what is on screen is drawn, so larger libraries stay smooth, and reading pages for previews never loads more than five at once." },
           { h3: "Can I get my bookmarks out again?" },
@@ -186,10 +186,10 @@ export const PAGES = [
     nav: "Privacy",
     title: "Privacy: Bookmark Studio",
     description:
-      "Bookmark Studio keeps your library in your browser. No account, analytics, cookies or cloud AI. What is stored, what the network sees, and how to delete everything.",
+      "Bookmark Studio keeps your library on your device. No account, analytics, cookies or cloud AI. What is stored, what the network sees, and how to delete everything.",
     og: { image: "og/privacy-3.png", alt: "Your library never leaves your browser. Bookmark Studio privacy." },
     eyebrow: "Privacy",
-    heading: "Your library never leaves your browser",
+    heading: "Your library never leaves your device",
     lede: "This page explains, in plain language, what Bookmark Studio stores, what it sends over the network, and how you stay in control. It covers the website, the browser extension, the Windows app and the local server.",
     updated: "2026-12-11",
     sections: [
@@ -223,7 +223,7 @@ export const PAGES = [
           {
             ul: [
               "**Loading the website.** Your browser downloads the app from the host, Vercel. Like any web host, Vercel processes standard request information such as your IP address to deliver the page and protect the service. Bookmark Studio adds no tracking of its own. See [Vercel's privacy policy](https://vercel.com/legal/privacy-policy).",
-              "**Reading pages and checking links.** Only when you connect the extension or the local server, the app fetches the pages in your library to make previews, read their text and check whether they still work. Those requests go straight to each site, without cookies and without a referrer, the same as if you had opened the page yourself.",
+              "**Reading pages and checking links.** Only through the extension, the Windows app or the local server, the app fetches the pages in your library to make previews, read their text and check whether they still work. Those requests go straight to each site, without cookies and without a referrer, the same as if you had opened the page yourself.",
               "**Archived copies.** When a link is dead, the app can ask the Internet Archive's Wayback Machine whether it has a copy of that address.",
               "**Hugging Face, only if you switch on search by meaning.** Switching it on in **Settings → Appearance** downloads a small public language model (about 30 MB) from Hugging Face once, and your browser keeps it. The request carries no bookmark, search or cookie; Hugging Face sees what any download sees, such as your IP address, under [its privacy policy](https://huggingface.co/privacy). After that, search by meaning runs entirely on your device.",
               "**Claude, only if you connect it.** In **Settings → Claude** you can let Claude Desktop or Claude Code use your library. The extension, or the Windows app, then answers a small program on your own computer, which Claude starts, and only what Claude asks for (a search, the bookmarks it reads, the changes you allowed) goes to Claude, under [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy). It is off until you switch it on, and switching it off ends it.",
@@ -255,7 +255,7 @@ export const PAGES = [
           {
             ul: [
               "**Export** everything at any time from **Settings** as HTML, JSON, CSV or Markdown.",
-              "**Delete** everything with **Settings → Clear library**, or by clearing this site's data in your browser. While the website and the extension share a library, clearing it in one clears both. Removing the extension deletes its copy.",
+              "**Delete** everything with **Settings → Clear library**, or by clearing this site's data in your browser. While the website and the extension share a library, clearing it in one clears both. Removing the extension deletes its copy. In the Windows app, **Clear library** deletes the app's library. Uninstalling the app keeps the library and its backups, so a reinstall picks them up; delete **Documents › Bookmark Studio backups** to remove the backups too.",
               "**Copy diagnostics** in **Settings → About** copies recent errors for a bug report. It stays on your clipboard until you choose to paste it somewhere, and web addresses in it are cut to the site name.",
             ],
           },
@@ -286,5 +286,5 @@ export const NOT_FOUND = {
   title: "Page not found: Bookmark Studio",
   description: "This address does not exist on Bookmark Studio.",
   heading: "This page isn't here",
-  lede: "The address may be mistyped, or the page may have moved. Your library is safe: it lives in your browser, not on this site.",
+  lede: "The address may be mistyped, or the page may have moved. Your library is safe: it lives on your device, not on this site.",
 };

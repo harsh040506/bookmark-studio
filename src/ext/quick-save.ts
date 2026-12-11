@@ -6,6 +6,7 @@
 import type { Bookmark } from "../../shared/types";
 import { HeadlessLibrary, parseTagText, tabsFolderName, type SaveInput } from "../lib/headless";
 import { log } from "../lib/log";
+import { settle } from "./settle";
 
 /** Menu ids. Kept stable: Chrome keeps menus across restarts and matches them by id. */
 export const MENU = {
@@ -236,14 +237,14 @@ export function installQuickSave(deps: QuickSaveDeps): void {
         );
         break;
       case MENU.open:
-        void deps.openApp();
+        settle(deps.openApp(), "open-app.failed");
         break;
     }
   });
 
   chrome.commands?.onCommand.addListener((command, tab) => {
     if (command === COMMAND.openApp) {
-      void deps.openApp();
+      settle(deps.openApp(), "open-app.failed");
       return;
     }
     if (command !== COMMAND.savePage) return;
@@ -254,6 +255,6 @@ export function installQuickSave(deps: QuickSaveDeps): void {
         return;
       }
       await saveWithFeedback(deps, { url: target.url, title: target.title }, target.id);
-    })();
+    })().catch((error: unknown) => log.warn("quick-save.failed", { error }));
   });
 }

@@ -8,7 +8,7 @@ Bookmark Studio 7 saves from anywhere in the browser, connects your library to C
 - **Save from the toolbar.** The extension's button opens a small save panel for the current page: title, folder (searchable, works from the keyboard), tags and a note. A page already in the library opens as itself, to change rather than save twice. **Open library** is one click away in the same panel.
 - **Save from the right-click menu.** Pages, links and images each have **Save to Bookmark Studio**. The toolbar button shows a tick when the save lands, or a mark when the page can't be saved.
 - **Save all tabs** puts every tab in the window into a new folder named for the date and time. Tabs already saved and browser pages are skipped.
-- **Keyboard shortcuts:** Alt+Shift+B opens the save panel, Alt+Shift+S saves the page at once, Alt+Shift+L opens the library.
+- **Keyboard shortcuts:** Alt+Shift+B opens the save panel, Alt+Shift+S saves the page at once, Alt+Shift+L opens the library. The app's keyboard sheet (**?**) lists them too.
 - Saving works with no Bookmark Studio window open. An open window picks the new bookmark up straight away.
 
 ### Claude
@@ -44,8 +44,21 @@ Bookmark Studio 7 saves from anywhere in the browser, connects your library to C
 - **A Firefox install that stays.** `npm run sign:firefox` and a manual **Sign Firefox extension** workflow get the build signed by Mozilla for free, without publishing it, so it survives a restart. The README walks through it.
 - The Firefox build states that it collects no data, which Mozilla now requires before it signs an add-on.
 
+### Fixes
+- **No more "Uncaught (in promise) Error: No SW" on the extension's errors page.** Chrome refuses an extension's calls for a moment while it replaces the extension's service worker, most often just after the extension is reloaded or updated. Calls the worker started without waiting for, such as reconnecting to Claude when it wakes, now handle that, and connecting to Claude tries once more a moment later. Every other failure of that kind is logged by name instead of left unhandled.
+- Opening the library from the save panel shows why it failed, if it does, instead of leaving the panel open with no word. The approval window closes whichever button is pressed, even if the choice couldn't be stored.
+- **A button's label no longer stays on screen after its menu closes.** Choosing from the Theme, Add or More menu handed focus back to the button, and its label stayed over the page until something else was clicked. Labels now open on focus only after a key press.
+- **An empty page says why it's empty.** With Videos or Notes chosen, or quick filters on, it says so and offers **Show everything**. Favourites, Archived, Recently added, Rediscover and the other built-in views explain how they fill.
+- "Filling in" counted a bookmark once for every background step it waited on, so 89 bookmarks could read "filling in 170". It now counts the longest single queue, and a folder's heading no longer shows a figure for the whole library.
+- On a narrow window the page heading's controls wrap onto a second line instead of scrolling out of sight.
+- The message shown when the library can't be opened appears once.
+- The Windows app speaks of this computer, not of a browser or a local server, in the welcome screen, Settings, the import window and the error page, and no longer offers the browser extension, which it doesn't need. Settings → Connections explains how to move a library between the app and a browser.
+- The extension download fallback links to the extension section of the project page.
+
 ### Checks
 - Every pull request now loads the built extension in a real Chrome on GitHub and drives it end to end, as `npm run test:smoke` does locally.
+- The Chrome check fails if the extension's service worker raises an error it doesn't handle.
+- The Windows app check picks each theme from the menu and reopens the toolbar menus several times, and fails if a menu or a label is left on screen.
 
 ## 6.0.0
 

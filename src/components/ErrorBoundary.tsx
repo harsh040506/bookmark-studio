@@ -28,6 +28,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { retryUnsaved, subscribeWriteHealth, writeHealth } from "@/lib/db";
+import { IS_DESKTOP } from "@/lib/env";
 import { diagnosticsReport, log } from "@/lib/log";
 
 interface Props {
@@ -112,7 +113,7 @@ export class ErrorBoundary extends Component<Props, State> {
           </p>
         ) : (
           <p className="max-w-md text-base leading-relaxed text-text-2">
-            Your saved bookmarks are safe in this browser's local database and were not touched.
+            Your saved bookmarks are safe {IS_DESKTOP ? "in the app’s storage on this computer" : "in this browser’s local database"} and were not touched.
             Try again, or reload to start from the saved copy.
           </p>
         )}

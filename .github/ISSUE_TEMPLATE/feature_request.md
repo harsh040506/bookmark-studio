@@ -10,4 +10,4 @@ labels: enhancement
 
 **Anything you've tried instead**
 
-<!-- Bookmark Studio stays local-first and AI-free. Ideas that keep it that way are the easiest to accept. -->
+<!-- Bookmark Studio stays local-first, with no account and no cloud AI. Ideas that keep it that way are the easiest to accept. -->

@@ -62,6 +62,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { IS_DESKTOP } from "@/lib/env";
 import { MAX_IMPORT_BYTES } from "@/lib/import";
 import { readImportText } from "@/lib/import/read-text";
 import { log } from "@/lib/log";
@@ -381,7 +382,7 @@ export function ImportDialog(props: ImportDialogProps) {
                 <Upload size={24} className="text-text-3" />
                 <div>
                   <p className="bs-dropbox-title">Drop an export here</p>
-                  <p className="bs-dropbox-text">HTML, JSON, CSV, ENEX, plist or a plain list of links. Nothing leaves this browser.</p>
+                  <p className="bs-dropbox-text">HTML, JSON, CSV, ENEX, plist or a plain list of links. Nothing leaves {IS_DESKTOP ? "this computer" : "this browser"}.</p>
                 </div>
                 <Button onClick={() => inputRef.current?.click()}>
                   <FileUp /> Choose a file…

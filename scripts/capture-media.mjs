@@ -321,7 +321,7 @@ async function main() {
     const og = {
       home: { heading: "A calm home for everything you save", kicker: "Import, search and tidy years of bookmarks. Free, open source, private." },
       about: { heading: "You saved it for a reason", kicker: "Find it again: search that reads the page, previews, dead links and duplicates." },
-      privacy: { heading: "Your library never leaves your browser", kicker: "No account, no analytics, no cookies, no AI." },
+      privacy: { heading: "Your library never leaves your device", kicker: "No account, no analytics, no cookies, no cloud AI." },
     };
     for (const sitePage of PAGES) {
       await renderOg(browser, { ...og[sitePage.id], shot: await sharp(hero).resize({ width: 1200 }).png().toBuffer(), file: path.join(ROOT, "public", sitePage.og.image) });

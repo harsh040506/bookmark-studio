@@ -289,14 +289,16 @@ export async function announceLibraryChange(): Promise<void> {
 export function installBookmarkForwarding(): void {
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== EVENTS_PORT) return;
-    void isApproved(port.sender?.url).then((approved) => {
-      if (!approved) {
-        port.disconnect();
-        return;
-      }
-      ports.add(port);
-      port.onDisconnect.addListener(() => ports.delete(port));
-    });
+    void isApproved(port.sender?.url)
+      .catch(() => false)
+      .then((approved) => {
+        if (!approved) {
+          port.disconnect();
+          return;
+        }
+        ports.add(port);
+        port.onDisconnect.addListener(() => ports.delete(port));
+      });
   });
 
   const forward =

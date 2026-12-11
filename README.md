@@ -47,7 +47,7 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 | Links have quietly died | **Checks every link**, flags dead and moved pages, and finds the Internet Archive's copy. |
 | Duplicates pile up | **Finds and merges duplicates** in one step, and the merge can be undone. |
 | You want help sorting it all | **Connects to Claude**, so you can ask what you saved about a topic or have Claude tag and file things. Off until you switch it on. |
-| You're worried about where your data goes | Keeps your library **in your browser, on your device**. No account, no server holding your bookmarks, no analytics, no cloud AI. |
+| You're worried about where your data goes | Keeps your library **on your device**, in your browser or in the Windows app. No account, no server holding your bookmarks, no analytics, no cloud AI. |
 
 <table>
 <tr>
@@ -267,13 +267,13 @@ Yes. It's open source under the MIT licence, with no paid tier and no account.
 <details>
 <summary><b>What happens if I clear my browser data?</b></summary>
 
-The library is stored by your browser, so clearing this site's data deletes it. Keep a backup: the app offers one when a month has gone by without one, and **Settings → Data** makes one any time. It's one file you can import anywhere.
+The library is stored by your browser, so clearing this site's data deletes it. Keep a backup: the app offers one when a month has gone by without one, and **Settings → Data** makes one any time. It's one file you can import anywhere. Clearing browser data doesn't touch the Windows app, which keeps its library on the computer and saves a backup every day.
 </details>
 
 <details>
 <summary><b>Can I use it on more than one device?</b></summary>
 
-Each browser keeps its own library. To move one, export a backup on one device and import it on the other. With the extension, your browser's own bookmark sync (such as Chrome sync) carries your bookmarks between devices.
+Each browser, and the Windows app, keeps its own library. To move one, export a backup on one device and import it on the other. With the extension, your browser's own bookmark sync (such as Chrome sync) carries your bookmarks between devices.
 
 Within one browser, the website and the extension share a library: while the extension is connected, changes on either side appear on the other.
 </details>
