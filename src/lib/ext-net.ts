@@ -24,7 +24,9 @@ import {
   readCapped,
   readTruncated,
 } from "./net-guard";
+import { IS_EXTENSION } from "./env";
 import { INERT_HANDLER_PREFIX, inertHtml } from "./inert-html";
+import { extensionPageAccess } from "./runtime";
 
 const MAX_HTML_BYTES = 1_500_000;
 const MAX_FAVICON_BYTES = 200_000;
@@ -411,16 +413,78 @@ function normaliseDomain(value: string): string | null {
   return host;
 }
 
+/** Asks Chrome for the icon it already holds for a page: no request reaches the site. */
+function chromeFaviconUrl(pageUrl: string): string {
+  const url = new URL(chrome.runtime.getURL("/_favicon/"));
+  url.searchParams.set("pageUrl", pageUrl);
+  url.searchParams.set("size", "32");
+  return url.toString();
+}
+
+/** Whether this is an extension page that can use Chrome's icon store (not Firefox). */
+function hasChromeFavicons(): boolean {
+  try {
+    return IS_EXTENSION && Boolean(chrome.runtime?.getManifest().permissions?.includes("favicon"));
+  } catch {
+    return false;
+  }
+}
+
+async function readSmall(url: string): Promise<Blob | null> {
+  try {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    return blob.size && blob.size <= MAX_FAVICON_BYTES ? blob : null;
+  } catch {
+    return null;
+  }
+}
+
+/*
+  For a site it has never shown, Chrome answers with its plain globe rather than an error.
+  The globe is fetched once for an address no profile has visited and compared byte for
+  byte, so those bookmarks keep the app's own lettered plate instead.
+*/
+let chromeGlobe: Promise<Uint8Array | null> | null = null;
+
+function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.byteLength !== b.byteLength) return false;
+  for (let index = 0; index < a.byteLength; index += 1) if (a[index] !== b[index]) return false;
+  return true;
+}
+
+async function fromChromeFavicons(domain: string): Promise<Blob | null> {
+  chromeGlobe ??= readSmall(chromeFaviconUrl("https://bookmark-studio-unvisited.invalid/")).then(async (blob) =>
+    blob ? new Uint8Array(await blob.arrayBuffer()) : null,
+  );
+  const [icon, globe] = await Promise.all([readSmall(chromeFaviconUrl(`https://${domain}/`)), chromeGlobe]);
+  if (!icon) return null;
+  if (globe && sameBytes(new Uint8Array(await icon.arrayBuffer()), globe)) return null;
+  return icon;
+}
+
 /**
- * Fetches a domain's favicon straight from the site, trying `.ico` then `.png`.
+ * A domain's favicon, for the extension's own pages and for the website through the bridge.
  *
- * Direct rather than through a third-party favicon service, for the same reason the
- * server proxied it: asking somebody else for an icon per domain hands them the list of
- * sites this library has saved.
+ * In Chrome's extension pages the icon comes first from Chrome's own store (the `favicon`
+ * permission), which holds every site the person has visited and asks nobody. Only when
+ * that has nothing, and the person has allowed the extension to read pages, is the site
+ * itself asked for `/favicon.ico` then `/favicon.png`. Asking without that permission is
+ * refused by the browser and only fills the console with CORS errors, so it isn't tried.
+ *
+ * Never through a third-party favicon service: asking somebody else for an icon per
+ * domain hands them the list of sites this library has saved.
  */
 export async function extFetchFavicon(domainRaw: string): Promise<Blob | null> {
   const domain = normaliseDomain(domainRaw);
   if (!domain) return null;
+
+  if (hasChromeFavicons()) {
+    const stored = await fromChromeFavicons(domain);
+    if (stored) return stored;
+  }
+  if (IS_EXTENSION && !(await extensionPageAccess())) return null;
 
   const candidates = [`https://${domain}/favicon.ico`, `https://${domain}/favicon.png`];
   for (const candidate of candidates) {

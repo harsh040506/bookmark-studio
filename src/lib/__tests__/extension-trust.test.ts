@@ -24,6 +24,10 @@ describe("what the install prompt asks for", () => {
   it("asks for page access later, when the person first needs it", () => {
     expect(manifest.optional_host_permissions).toContain("<all_urls>");
   });
+
+  it("reads site icons from Chrome's own store, a permission with no install warning", () => {
+    expect(manifest.permissions).toContain("favicon");
+  });
 });
 
 describe("what an allowed website can make the extension do", () => {

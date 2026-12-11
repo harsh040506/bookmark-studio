@@ -116,8 +116,9 @@ rmSync(FIREFOX_OUT, { recursive: true, force: true });
 cpSync(OUT, FIREFOX_OUT, { recursive: true });
 const firefox = { ...manifest };
 firefox.background = { scripts: ["background.js"] };
-// No offscreen documents in Firefox, so no hidden background runner (lib/background-runner.ts).
-firefox.permissions = firefox.permissions.filter((permission) => permission !== "offscreen");
+// No offscreen documents in Firefox, so no hidden background runner (lib/background-runner.ts),
+// and no store of icons to read, so its pages ask the site when allowed (lib/ext-net.ts).
+firefox.permissions = firefox.permissions.filter((permission) => permission !== "offscreen" && permission !== "favicon");
 delete firefox.minimum_chrome_version;
 firefox.browser_specific_settings = {
   gecko: {

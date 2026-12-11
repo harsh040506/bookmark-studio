@@ -241,6 +241,7 @@ export const PAGES = [
               "**Bookmarks**, to keep your browser's bookmarks and Bookmark Studio in step.",
               "**Access to websites**, asked for the first time it is needed rather than at install, to read pages, check links and capture previews of the sites in your library. It does not read the pages you browse.",
               "**Tabs and scripting**, to capture a preview in a short-lived window when you ask for one (background capture windows are off unless you switch them on) and to connect to the Bookmark Studio website when it is open.",
+              "**Site icons**, to show each site's icon from the browser's own store, without asking the site.",
               "**Context menus**, for **Save to Bookmark Studio** when you right-click a page, link or image.",
               "**Storage**, so the library and its pictures are not cut off by the browser's default storage limit.",
               "**Offscreen pages and alarms**, to finish reading and checking the pages in your library in a hidden page while no Bookmark Studio window is open, including after the browser restarts. It stops once everything is done, and follows the switches in **Settings → Background**.",

@@ -53,6 +53,8 @@ import {
   type AssetMeta,
 } from "./db";
 import { fetchFaviconBlob } from "./api";
+import { IS_EXTENSION } from "./env";
+import { extensionPageAccess } from "./runtime";
 import { netFetch, viaBridge } from "./transport";
 import { consumePendingShot, isExtShotRemote } from "./ext-shots";
 
@@ -329,6 +331,9 @@ async function fetchBytes(remoteUrl: string): Promise<Blob | null> {
     // On the website, another site's image can only be read through the extension bridge;
     // same-origin `/api/*` (the local server) and the extension's own page fetch directly.
     const crossOrigin = /^https?:/i.test(remoteUrl) && new URL(remoteUrl).origin !== location.origin;
+    // Without page access the browser refuses an extension page's request to another site
+    // and logs a CORS error for each one; the card falls back to its next tier either way.
+    if (crossOrigin && IS_EXTENSION && !(await extensionPageAccess())) return null;
     const response =
       crossOrigin && viaBridge()
         ? (await netFetch(remoteUrl, { timeoutMs: ASSET_FETCH_TIMEOUT_MS, maxBytes: MAX_ASSET_BYTES })).response
