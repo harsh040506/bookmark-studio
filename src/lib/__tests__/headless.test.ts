@@ -84,6 +84,21 @@ describe("HeadlessLibrary", () => {
     expect(afterWrite).toHaveBeenLastCalledWith({ changed: [], removed: [], shell: true });
   });
 
+  it("tells its own page's screen about writes when it runs inside the app", async () => {
+    const sync = await import("../sync");
+    const heard: string[][] = [];
+    const stop = sync.subscribeSync((notice) => {
+      if (notice.kind === "commit") heard.push(notice.changed);
+    });
+    const outside = new headless.HeadlessLibrary();
+    await outside.save({ url: "https://example.com/outside" });
+    expect(heard).toEqual([]);
+    const inPage = new headless.HeadlessLibrary({ inPage: true });
+    const { bookmark } = await inPage.save({ url: "https://example.com/in-page" });
+    stop();
+    expect(heard).toEqual([[bookmark.id]]);
+  });
+
   it("saves tabs into a folder, skipping repeats and pages already saved", async () => {
     const library = new headless.HeadlessLibrary();
     await library.save({ url: "https://one.example/" });

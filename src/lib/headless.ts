@@ -276,6 +276,11 @@ export interface HeadlessHooks {
    * Never downloads: only the app's own Settings switch does that, where it is explained.
    */
   meaningModel?: () => Promise<StaticModel | null>;
+  /**
+   * True when this runs inside the library's own page (the Windows app's window). The page's
+   * screen must hear of these writes too, and a broadcast never reaches its own page.
+   */
+  inPage?: boolean;
 }
 
 /** The few browser-bookmark writes a headless change needs. Each resolves false if refused. */
@@ -396,7 +401,7 @@ export class HeadlessLibrary {
 
   private changed(changed: string[], removed: string[], shell: boolean): void {
     this.invalidate();
-    announceCommit({ changed, removed, shell });
+    announceCommit({ changed, removed, shell }, { here: this.hooks.inPage });
     this.hooks.afterWrite?.({ changed, removed, shell });
   }
 

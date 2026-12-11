@@ -119,7 +119,7 @@ Not ready to bring your own? Load the **sample library** from the welcome screen
 </tr>
 </table>
 
-## Three ways to use it
+## Four ways to use it
 
 It's the same app every way. Pick whichever suits you.
 
@@ -175,13 +175,25 @@ Pages saved this way land in the library, not in the browser's own bookmarks.
 
 Connect Claude Desktop or Claude Code to your library and ask it things like *"what did I save about pricing pages last year?"*, *"read the five articles in Reading and tell me which are worth my evening"* or *"sort everything untagged in Design into folders"*. Claude searches with the same engine as the app, reads the saved text of each page, and, if you allow changes, saves, tags, files and tidies. Nothing is deleted outright: the most it does is move things to the trash.
 
-1. In the extension, open **Settings → Claude** and switch on **Let Claude use this library**. Switch on **Allow changes** too if you want Claude to organise.
-2. Download the connector from that page (one file, no install) and keep it somewhere permanent. It needs [Node.js](https://nodejs.org) 22 or newer.
+1. In the extension (or the Windows app, below), open **Settings → Claude** and switch on **Let Claude use this library**. Switch on **Allow changes** too if you want Claude to organise.
+2. Download the connector from that page (one file, no install) and keep it somewhere permanent. It needs [Node.js](https://nodejs.org) 22 or newer. The Windows app skips this step: its setup runs the connector it already has.
 3. Paste the setup shown there into Claude: **Claude Desktop** → Settings → Developer → Edit Config, then restart Claude. **Claude Code** → run the one-line `claude mcp add` command shown.
 
 The connector is a small program Claude starts on your computer. It listens only on `127.0.0.1`, and the extension dials it, so your library never leaves the browser except for what Claude asks for. The two prove to each other that they share the pairing key before anything is answered, so another program or a web page can't use the connection. Claude can call 13 tools: an overview, search, read, folders, tags and smart collections, and, with changes allowed, save, update, folder changes, smart collections and the trash. The browser needs to be open with the extension for Claude to reach the library.
 
 To build the connector yourself: `npm run build:mcp` writes `dist/mcp/bookmark-studio-mcp.mjs`.
+
+### The Windows app
+
+Bookmark Studio as a program of its own, with a Start menu entry and its own window. It has everything the local server has (previews, link checks, full-text search, rendered with the Edge that comes with Windows) and needs nothing else installed: no Node.js, no browser extension.
+
+**Get the installer:** on GitHub, open **Actions → Windows app**, pick the latest run that finished with a tick, and download **bookmark-studio-windows** under **Artifacts** (you need to be signed in to GitHub). Unzip it and run `Bookmark-Studio-Setup-…-x64.exe`. To build it yourself on Windows: `npm install`, then `npm run dist:win`, and the installer is in `dist/desktop`.
+
+The installer isn't signed, because a signing certificate costs money, so Windows shows **Windows protected your PC** the first time. Choose **More info → Run anyway**. It installs for your account only, with no administrator prompt, and uninstalls from **Settings → Apps** like any program.
+
+The app keeps its own library, separate from the one in your browser. To move a library across, export a backup in one (**Settings → Data**) and import it in the other. It doesn't sync with a browser's bookmarks. **Claude** works here too, with no download: open **Settings → Claude** in the app, switch it on and paste the setup it shows. Claude reaches the library while the app is open.
+
+To try it from the source on any system: `npm install`, then `npm run desktop`.
 
 ### On your own computer
 
@@ -201,16 +213,17 @@ docker build -t bookmark-studio .
 docker run --rm -p 127.0.0.1:5174:5174 bookmark-studio
 ```
 
-| | Website | Website + extension | Extension | Local server |
-| --- | :---: | :---: | :---: | :---: |
-| Import, search, organise, export | ✓ | ✓ | ✓ | ✓ |
-| Works offline, installable | ✓ | ✓ | ✓ | ✓ |
-| Full-text search, link checks | | ✓ | ✓ | ✓ |
-| Page previews, offline copies | | ✓ | ✓ | ✓ (headless) |
-| Two-way sync with browser bookmarks | | ✓ (on by default) | ✓ | with the extension |
-| One library shared with the extension | | ✓ | ✓ | with the extension |
-| Firefox | ✓ | ✓ (128+) | ✓ (128+) | ✓ |
-| Safari | ✓ | | | ✓ |
+| | Website | Website + extension | Extension | Local server | Windows app |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Import, search, organise, export | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Works offline, installable | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Full-text search, link checks | | ✓ | ✓ | ✓ | ✓ |
+| Page previews, offline copies | | ✓ | ✓ | ✓ (headless) | ✓ (headless) |
+| Two-way sync with browser bookmarks | | ✓ (on by default) | ✓ | with the extension | |
+| One library shared with the extension | | ✓ | ✓ | with the extension | |
+| Ask Claude | | ✓ | ✓ | with the extension | ✓ |
+| Firefox | ✓ | ✓ (128+) | ✓ (128+) | ✓ | |
+| Safari | ✓ | | | ✓ | |
 
 ## Everything else it does
 
@@ -282,11 +295,14 @@ npm run check        # TypeScript, client and server
 npm run build        # dist/web, dist/extension and dist/extension-firefox (+ zips), dist/server
 npm run check:site   # the public pages: tags, links, sitemap, structured data, size budgets
 npm run test:smoke   # loads the built extension and website in a real Chrome and drives both
+npm run desktop      # builds and opens the Windows app (works on macOS and Linux too, for development)
+npm run dist:win     # the Windows installer, in dist/desktop (on Windows; elsewhere it needs Wine)
+npm run test:desktop # opens the built app and checks it end to end, Claude included
 ```
 
 - **Stack:** React 19, Vite 7, TypeScript, Radix primitives and Tailwind for layout; Express and puppeteer-core for the local server. No server framework, no database.
 - **Design:** one design system throughout, in [`src/styles`](src/styles), summarised in [docs/DESIGN.md](docs/DESIGN.md). Type is DM Sans, Newsreader and JetBrains Mono; icons are Hugeicons.
-- **Architecture:** how one codebase runs as a website, an extension and a local server is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Notes for coding agents are in [AGENTS.md](AGENTS.md).
+- **Architecture:** how one codebase runs as a website, an extension, a local server and a Windows app is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Notes for coding agents are in [AGENTS.md](AGENTS.md).
 - **The public pages** (about, privacy, llms.txt, sitemap) are generated from [`site/content.mjs`](site/content.mjs) at build time. Pictures of the app are re-shot from the real thing with `npm run media`.
 - **Hosting your own copy:** `npm run build:web` produces a static site in `dist/web`. `vercel.json` is included, so importing the repository into Vercel needs no settings. Set `SITE_URL` to your address so links, previews and the sitemap point at your copy (Vercel's production address is picked up automatically). [docs/HOSTING.md](docs/HOSTING.md) covers the host rules, rollbacks and refreshing link previews.
 

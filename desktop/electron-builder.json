@@ -1,0 +1,48 @@
+{
+  "appId": "io.github.harsh040506.bookmarkstudio",
+  "productName": "Bookmark Studio",
+  "copyright": "MIT licence. Bookmark Studio contributors.",
+  "directories": {
+    "app": "dist/desktop-app",
+    "output": "dist/desktop",
+    "buildResources": "public/icons"
+  },
+  "files": [
+    "main.cjs",
+    "preload.cjs",
+    "package.json",
+    "!**/node_modules/**"
+  ],
+  "extraResources": [
+    {
+      "from": "dist/desktop-app/web",
+      "to": "web"
+    },
+    {
+      "from": "dist/desktop-app/mcp",
+      "to": "mcp"
+    }
+  ],
+  "npmRebuild": false,
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "public/icons/icon-512.png",
+    "artifactName": "Bookmark-Studio-Setup-${version}-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Bookmark Studio"
+  },
+  "publish": null
+}

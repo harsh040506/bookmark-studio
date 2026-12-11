@@ -1,0 +1,37 @@
+# Builds the Windows app's installer and checks the packed app end to end: it opens, keeps its
+# library, and Claude connects through it. The installer is kept as a download on the run's
+# page (Actions → Windows app → the run → Artifacts). Nothing is published.
+name: Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["desktop/**", "server/**", "src/**", "shared/**", "scripts/build-desktop.mjs", "scripts/smoke-desktop.mjs", "package.json", "package-lock.json", ".github/workflows/desktop.yml"]
+  pull_request:
+    paths: ["desktop/**", "server/**", "scripts/build-desktop.mjs", "scripts/smoke-desktop.mjs", "package.json", "package-lock.json", ".github/workflows/desktop.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the installer
+        run: npm run dist:win
+      - name: Check the packed app
+        run: npm run test:desktop
+        env:
+          DESKTOP_EXE: ${{ github.workspace }}\dist\desktop\win-unpacked\Bookmark Studio.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bookmark-studio-windows
+          path: dist/desktop/Bookmark-Studio-Setup-*.exe
+          retention-days: 30

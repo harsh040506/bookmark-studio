@@ -17,6 +17,12 @@ export const IS_EXTENSION: boolean =
   (location.protocol === "chrome-extension:" || location.protocol === "moz-extension:");
 
 /**
+ * The Windows app's window, which loads the library from a scheme of its own
+ * (`desktop/main.ts`) and has the local server built in.
+ */
+export const IS_DESKTOP: boolean = typeof location !== "undefined" && location.protocol === "bookmark-studio:";
+
+/**
  * The extension's hidden page that keeps background work going while no window is open
  * (see `lib/background-runner.ts`). Same app code, nothing drawn, only `chrome.runtime`.
  */

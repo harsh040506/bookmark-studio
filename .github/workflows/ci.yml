@@ -18,6 +18,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+        env:
+          # The Windows app has its own workflow; this one only type-checks and tests its code.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Type-check
         run: npm run check
       - name: Unit tests

@@ -7,11 +7,10 @@
  * free: static asset serving, SPA fallback routing, and an orderly shutdown that closes
  * the headless browser rather than orphaning it.
  */
-import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Server } from "node:http";
-import { createApiApp } from "./app";
+import { createServerApp } from "./serve";
 import { portFromEnv } from "./config";
 import { shutdown as shutdownScreenshots } from "./screenshot";
 import { logEvent } from "./log";
@@ -34,66 +33,13 @@ const port = portFromEnv("PORT", 5174);
  */
 const host = process.env.HOST ?? "127.0.0.1";
 
-const app = createApiApp();
-
-if (isProduction) {
-  const express = (await import("express")).default;
-  // `npm run build` writes the website to dist/web beside this bundle (dist/server).
-  const clientDir = process.env.CLIENT_DIR
+// `npm run build` writes the website to dist/web beside this bundle (dist/server).
+const clientDir = isProduction
+  ? process.env.CLIENT_DIR
     ? path.resolve(process.env.CLIENT_DIR)
-    : path.resolve(__dirname, "..", "web");
-
-  /**
-   * Static assets, split into two caching regimes.
-   *
-   * Everything the bundler emits into `assets/` carries a content hash in its filename,
-   * so those bytes can never change under a given URL and are safe to cache for a year.
-   * Everything else — `index.html` above all — must revalidate, or a deploy leaves
-   * browsers holding a shell that references asset URLs which no longer exist.
-   *
-   * Membership is decided by directory rather than by pattern-matching the hash. Vite's
-   * hashes are base64url, not hex, and a regex written against the wrong alphabet fails
-   * open: assets silently fall back to `no-cache` and every visit re-downloads the
-   * framework.
-   */
-  const hashedAssets = `${path.sep}assets${path.sep}`;
-  app.use(
-    express.static(clientDir, {
-      index: false,
-      // /about and /privacy are about.html and privacy.html, as on the hosted site.
-      extensions: ["html"],
-      setHeaders: (res, filePath) => {
-        res.setHeader(
-          "cache-control",
-          filePath.includes(hashedAssets)
-            ? "public, max-age=31536000, immutable"
-            : "no-cache",
-        );
-      },
-    }),
-  );
-
-  // SPA fallback. Registered after `/api`, which ends in its own 404 handler, so an
-  // unknown API path can never be answered with the HTML shell.
-  /*
-    The page is marked as served by this server, so the client only probes `/api/ping`
-    where an API exists. The same build is also hosted statically (Vercel), where that
-    probe could only ever 404 and leave an error in every visitor's console.
-  */
-  let shell: string | null = null;
-  app.get("*", async (_req, res, next) => {
-    try {
-      shell ??= (await fs.readFile(path.join(clientDir, "index.html"), "utf8")).replace(
-        "<head>",
-        '<head><meta name="bookmark-studio-server" content="">',
-      );
-      res.setHeader("cache-control", "no-cache");
-      res.type("html").send(shell);
-    } catch (error) {
-      next(error);
-    }
-  });
-}
+    : path.resolve(__dirname, "..", "web")
+  : null;
+const app = createServerApp({ clientDir });
 
 const server: Server = app.listen(port, host, () => {
   console.log(
