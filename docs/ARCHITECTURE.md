@@ -2,7 +2,7 @@
 
 This is the map for contributors. Read the README first for what the app does; this is how and why.
 
-- [One codebase, three runtimes](#one-codebase-three-runtimes)
+- [One codebase, four runtimes](#one-codebase-four-runtimes)
 - [The extension bridge](#the-extension-bridge)
 - [One library, two copies](#one-library-two-copies)
 - [The client: the library lives in the browser](#the-client-the-library-lives-in-the-browser)
@@ -16,15 +16,16 @@ This is the map for contributors. Read the README first for what the app does; t
 
 ---
 
-## One codebase, three runtimes
+## One codebase, four runtimes
 
-The same React app ships three ways. The only thing that changes between them is who answers the questions a browser tab can't answer for itself: reading another site's page, checking whether a link is alive, rendering a screenshot, and touching the browser's own bookmarks.
+The same React app ships four ways. The only thing that changes between them is who answers the questions a browser tab can't answer for itself: reading another site's page, checking whether a link is alive, rendering a screenshot, and touching the browser's own bookmarks.
 
 | Running as | Network (pages, links, images) | Screenshots | Browser bookmarks |
 | --- | --- | --- | --- |
 | The extension's own page | direct `fetch`, once page access is allowed (host permissions lift CORS) | a brief, unfocused capture window | two-way, always on |
 | The website, extension installed | relayed through the bridge | capture window, via the bridge | two-way, on unless switched off |
 | The website, served by the local server | `/api/*` on the same origin | headless Chrome or Edge | via the extension, if installed |
+| The Windows app | `/api/*` on its own scheme, answered by the built-in server | headless Chrome or Edge | none |
 | The website on its own | none: those features say how to switch them on | none | none |
 
 Everything else — importing, searching, organising, smart collections, exporting, undo, and the visual index of pictures already stored — runs entirely in the tab and is identical in every row.
@@ -37,7 +38,9 @@ Everything else — importing, searching, organising, smart collections, exporti
 
 **Search by meaning.** `src/lib/meaning` holds an on-device static embedding model, off until Settings → Appearance switches it on. A static (model2vec) model has one vector per word piece and averages them, so it needs no ONNX or WebAssembly runtime and runs the same in a page, a worker and the service worker. `tokenizer.ts` reads the Hugging Face WordPiece `tokenizer.json`, `static-model.ts` reads the safetensors table, and `model-files.ts` downloads both from Hugging Face once into cache storage (the website's CSP allows `huggingface.co` and `*.hf.co` for this). `meaning-index.ts` keeps one byte-quantised vector per bookmark in memory, rebuilt when the app opens and updated per row when its text changes; nothing is stored in IndexedDB. The engine blends closeness in meaning into `rankByText` below an exact word match, so filters and sorts apply unchanged. `HeadlessLibrary.search` does the same for Claude, using only a model already on the device.
 
-**Claude.** `server/mcp` is an MCP server that Claude Desktop or Claude Code starts (bundled to one file by `scripts/build-mcp.mjs` and shipped inside the extension for download). It speaks MCP over stdio and listens on the first free port of 41575–41577 on 127.0.0.1. An extension cannot listen, so the service worker dials out (`src/ext/mcp-link.ts`) while Settings → Claude is switched on, re-dialling on a 30-second alarm. Only extension origins are accepted, and both sides prove they hold the pairing key with HMAC over each other's random challenge, so the key never crosses the socket (`shared/mcp-protocol.ts`). Each tool is one operation answered by `src/lib/mcp-ops.ts` from `HeadlessLibrary`; write operations are refused unless **Allow changes** is on. Changes to rows and folders that came from the browser are repeated in `chrome.bookmarks` (`src/ext/browser-mirror.ts`), because two-way sync lets the browser's copy win.
+**Claude.** `server/mcp` is an MCP server that Claude Desktop or Claude Code starts (bundled to one file by `scripts/build-mcp.mjs` and shipped inside the extension for download). It speaks MCP over stdio and listens on the first free port of 41575–41577 on 127.0.0.1. An extension cannot listen, so the service worker dials out (`src/lib/claude-link.ts`, hosted by `src/ext/mcp-link.ts`) while Settings → Claude is switched on, re-dialling on a 30-second alarm. In the Windows app the window dials instead (below). Only extension and app origins are accepted, and both sides prove they hold the pairing key with HMAC over each other's random challenge, so the key never crosses the socket (`shared/mcp-protocol.ts`). Each tool is one operation answered by `src/lib/mcp-ops.ts` from `HeadlessLibrary`; write operations are refused unless **Allow changes** is on. Changes to rows and folders that came from the browser are repeated in `chrome.bookmarks` (`src/ext/browser-mirror.ts`), because two-way sync lets the browser's copy win.
+
+**The Windows app** (`desktop/`) is Electron around the local server. `desktop/main.ts` starts `server/serve.ts` on a random port on 127.0.0.1 and registers a privileged `bookmark-studio://` scheme whose requests it hands to that server (`desktop/routing.ts`), dropping the window's `Origin`, which the server would otherwise refuse as foreign. The window loads `bookmark-studio://app/` rather than the server's own address because IndexedDB is kept per origin: a port that changed between launches would open an empty library. The page sees itself as served by the local server, so `runtime.ts` picks the server backend unchanged. The preload shares two paths, the connector and the app's own program, and Settings → Claude hands Claude a setup that runs the connector with that program and `ELECTRON_RUN_AS_NODE=1`, so no Node.js is needed. With no service worker to hold the link, the window itself runs it (`src/lib/desktop-link.ts`), with a `HeadlessLibrary` marked `inPage` so its writes reach the screen it shares a page with. `scripts/build-desktop.mjs` bundles the main process with every server dependency into one file, and electron-builder (`desktop/electron-builder.json`) packs it into a per-user NSIS installer, with the website and the connector beside the archive so Claude can run the connector as a plain file. The `Windows app` workflow builds the installer on a Windows runner, checks the packed app end to end with `scripts/smoke-desktop.mjs`, and keeps the installer as a run artifact.
 
 **Firefox** runs the same code from `dist/extension-firefox`: Manifest V3 with an event page (`background.scripts`) instead of a service worker, a fixed add-on id, and Firefox's named bookmark folders (`toolbar_____`, `unfiled_____`), which `src/lib/chrome-bookmarks.ts` learns from the tree at sync time.
 
@@ -166,6 +169,8 @@ The interface uses one design system, summarised in [DESIGN.md](DESIGN.md):
 | `npm run build:extension` | `dist/extension` and `dist/extension-firefox`, each with a zip. esbuild bundles `background.js`, `bridge.js` and `approve.js` with the served sites compiled in, and `manifest.json` is written from `extension/manifest.json` (the Firefox copy gets an event page and a gecko id, overridable with `GECKO_ID`). If `dist/web` exists, both zips are copied into it for download from the site. |
 | `npm run build:server` | `dist/server/server.js`, which serves `dist/web` plus `/api/*` |
 | `npm start` | builds whatever is stale, then runs the server and opens the browser (`scripts/start.mjs`) |
+| `npm run build:desktop` | `dist/desktop-app`: the website, the connector, and the Electron main process bundled with the server (`scripts/build-desktop.mjs`). `npm run desktop` opens it |
+| `npm run dist:win` | `dist/desktop/Bookmark-Studio-Setup-<version>-x64.exe`, a per-user installer, unsigned (`desktop/electron-builder.json`) |
 
 All builds use relative asset URLs (`base: "./"`), so one output works at any path.
 
@@ -185,6 +190,7 @@ src/
   ext/                    extension service worker, bridge host and content script
   styles/                 tokens.css, ui.css, doc.css (design system) + app.css
 server/                   the local server (Express + puppeteer-core)
+desktop/                  the Windows app (Electron main process, preload, request routing, installer settings)
 shared/                   types and the private-address classifier, shared by the client and the server
 extension/                manifest template and the list of sites the bridge serves
 scripts/                  build, start, icons, smoke test

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeCommand, desktopConfig } from "../claude-settings";
+import { appRunner, codeCommand, desktopConfig } from "../claude-settings";
 
 const KEY = "a".repeat(64);
 
@@ -19,6 +19,20 @@ describe("the setup Settings → Claude hands out", () => {
     );
     expect(codeCommand("C:\\My Files\\c.mjs", KEY, true)).toBe(
       `claude mcp add bookmark-studio --scope user --env BOOKMARK_STUDIO_KEY=${KEY} -- node "C:\\My Files\\c.mjs"`,
+    );
+  });
+
+  it("runs the connector on the Windows app's own program, with no Node.js needed", () => {
+    const exe = "C:\\Users\\Ana\\AppData\\Local\\Programs\\Bookmark Studio\\Bookmark Studio.exe";
+    const connector = "C:\\Users\\Ana\\AppData\\Local\\Programs\\Bookmark Studio\\resources\\mcp\\bookmark-studio-mcp.mjs";
+    const config = JSON.parse(desktopConfig(connector, KEY, appRunner(exe)));
+    expect(config.mcpServers["bookmark-studio"]).toEqual({
+      command: exe,
+      args: [connector],
+      env: { ELECTRON_RUN_AS_NODE: "1", BOOKMARK_STUDIO_KEY: KEY },
+    });
+    expect(codeCommand(connector, KEY, true, appRunner(exe))).toBe(
+      `claude mcp add bookmark-studio --scope user --env ELECTRON_RUN_AS_NODE=1 --env BOOKMARK_STUDIO_KEY=${KEY} -- "${exe}" "${connector}"`,
     );
   });
 });

@@ -4,11 +4,12 @@ Notes for coding agents (and people) working in this repository. The README desc
 
 ## What this is
 
-Bookmark Studio is a local-first bookmark manager. One TypeScript codebase ships three ways:
+Bookmark Studio is a local-first bookmark manager. One TypeScript codebase ships four ways:
 
 - **Website / PWA** (`dist/web`), hosted statically on Vercel.
 - **Browser extension** (`dist/extension` for Chromium browsers, `dist/extension-firefox` for Firefox 128+), Manifest V3.
 - **Local server** (`dist/server`), Express plus puppeteer-core, serving the website build and an `/api` for page reading, link checks and screenshots.
+- **Windows app** (`dist/desktop-app`, packed by electron-builder into `dist/desktop`), Electron running the same server in-process and showing the website build from its own `bookmark-studio://app` scheme (`desktop/`).
 
 `src/lib/runtime.ts` decides at load which backend answers network questions. The library itself always lives in the user's browser (IndexedDB, `src/lib/db.ts`). There is no account, no remote database and no analytics.
 
@@ -21,7 +22,8 @@ Bookmark Studio is a local-first bookmark manager. One TypeScript codebase ships
 | `src/lib/` | Engine, search, import (`lib/import/`), storage, sync, network guard, logging |
 | `src/ext/` | Extension service worker and bridge |
 | `src/styles/` | Design tokens and component CSS. The only styling source |
-| `server/` | Local server: routes, SSRF-safe fetch, tab pool, circuit breaker, logs |
+| `server/` | Local server: routes, SSRF-safe fetch, tab pool, circuit breaker, logs. `serve.ts` is the server with the website, shared by `npm start` and the Windows app |
+| `desktop/` | The Windows app: Electron main process, preload, request routing, installer settings |
 | `shared/` | Types (`types.ts`) and the private-address classifier (`ip.ts`), shared by client and server |
 | `site/` | The public pages (about, privacy, 404), their CSS and JS, and the content they are generated from |
 | `scripts/` | Build steps, the smoke test, icon and media capture |
@@ -38,6 +40,9 @@ npm test             # Vitest unit tests (src/**, server/**, site/**)
 npm run build        # web, extension (Chrome and Firefox), server
 npm run check:site   # verifies the built public site: tags, links, sitemap, JSON-LD, budgets
 npm run test:smoke   # real Chrome: loads the extension and the website (needs Chrome or Edge)
+npm run desktop      # builds the Windows app's folder and opens it (any system)
+npm run dist:win     # the Windows installer (on Windows, or anywhere with Wine)
+npm run test:desktop # opens the built app with a throwaway library and checks it, Claude included (xvfb-run on Linux)
 npm run media        # re-shoots README and site images (needs the build, Chrome, and `npm i --no-save sharp`)
 ```
 
@@ -48,7 +53,7 @@ Run `check`, `test`, `build` and `check:site` before calling a change done. CI r
 ## Rules that matter
 
 - **Nothing leaves the browser** except requests to sites in the user's own library, and only when a backend is connected. No analytics, telemetry, third-party scripts, fonts or CDNs. The website's Content Security Policy (`vercel.json`) enforces `'self'` only.
-- **No cloud AI.** Classification is rules and a topic vocabulary (`src/lib/classify.ts`); similarity is TF-IDF and perceptual hashes. Search by meaning (`src/lib/meaning`) is a static embedding model that runs on the device, off until switched on; its two files are the only download not to a library site, fetched once from Hugging Face by `model-files.ts` and never by the service worker. Keep it opt-in, keep it on-device, and never send a bookmark or a query with that request. The one way out to a model is the Claude connector (`server/mcp`, `src/ext/mcp-link.ts`, `src/lib/mcp-ops.ts`): off until the person switches it on in Settings → Claude, local-only (127.0.0.1, paired by key), and it answers only what Claude asks. Keep it that way: nothing reaches Claude unless Claude asked for it.
+- **No cloud AI.** Classification is rules and a topic vocabulary (`src/lib/classify.ts`); similarity is TF-IDF and perceptual hashes. Search by meaning (`src/lib/meaning`) is a static embedding model that runs on the device, off until switched on; its two files are the only download not to a library site, fetched once from Hugging Face by `model-files.ts` and never by the service worker. Keep it opt-in, keep it on-device, and never send a bookmark or a query with that request. The one way out to a model is the Claude connector (`server/mcp`, `src/lib/claude-link.ts` with its hosts `src/ext/mcp-link.ts` and `src/lib/desktop-link.ts`, `src/lib/mcp-ops.ts`): off until the person switches it on in Settings → Claude, local-only (127.0.0.1, paired by key), and it answers only what Claude asks. Keep it that way: nothing reaches Claude unless Claude asked for it.
 - **Network access goes through `src/lib/api.ts`**, never a direct cross-origin `fetch` in a component. On the server, every outbound request goes through `server/safe-fetch.ts`.
 - **Never more than five browser pages loading at once**, and a browser is fully closed before another opens. `server/tab-pool.ts` and the window gate in `src/ext/background.ts` enforce this; don't bypass them.
 - **Scale:** nothing in `App.tsx` may map, filter or sort the whole library. Ask `src/lib/engine.ts` for subsets. Libraries of 100k bookmarks must stay responsive.
@@ -65,3 +70,4 @@ Run `check`, `test`, `build` and `check:site` before calling a change done. CI r
 - Don't log full URLs: use `src/lib/log.ts` (client) and `server/log.ts` (server), which cut addresses to the site name.
 - Don't commit secrets, `.env` files, real bookmark exports, or anything under `.cache/` or `dist/`.
 - The local server binds to `127.0.0.1` by default. Don't change that default.
+- The Windows app's window shows only `bookmark-studio://app`; every other link opens in the person's browser, and it grants a page no permission but the clipboard and keeping storage (`desktop/routing.ts`). Keep `contextIsolation` and `sandbox` on and the preload limited to the two paths it shares.

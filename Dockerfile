@@ -10,6 +10,8 @@
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+# The Windows app's Electron is a development tool here; the image never runs it.
+ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 RUN npm ci
 COPY . .
 RUN npm run build:web && npm run build:server

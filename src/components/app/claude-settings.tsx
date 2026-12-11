@@ -1,9 +1,11 @@
 /**
  * Settings → Claude: connecting Claude Desktop or Claude Code to this library.
  *
- * The switch and the pairing key live in the extension's own storage, where its service worker
- * reads them (`src/ext/mcp-link.ts`). The setup it shows is everything the person pastes into
- * Claude: where the connector file is and the key, nothing else.
+ * Two places can answer Claude: the extension, whose switch and pairing key live in its own
+ * storage where the service worker reads them (`src/ext/mcp-link.ts`), and the Windows app,
+ * whose window reads them from its own storage (`src/lib/desktop-link.ts`). The setup shown
+ * is everything the person pastes into Claude: which program runs the connector, where the
+ * connector is, and the key, nothing else.
  */
 import { useEffect, useMemo, useState } from "react";
 
@@ -13,6 +15,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Check, OpenLink, Plug } from "@/components/icons";
 import { IS_EXTENSION } from "@/lib/env";
+import {
+  desktopInfo,
+  desktopLinkStatus,
+  onDesktopLinkSettings,
+  readDesktopLinkSettings,
+  writeDesktopLinkSettings,
+  type DesktopInfo,
+} from "@/lib/desktop-link-store";
 import { formatRelative } from "@/lib/library";
 import { CodeLine, Heading, Note, Row, Toggle } from "./settings-atoms";
 
@@ -27,31 +37,79 @@ function guessPath(): string {
   return `/home/YOU/Downloads/${CONNECTOR_FILE}`;
 }
 
-export function desktopConfig(path: string, key: string): string {
+/**
+ * The program that runs the connector. Node.js by default; the Windows app runs it with its
+ * own program instead, told to act as Node, so nothing else needs installing.
+ */
+export interface ConnectorRunner {
+  command: string;
+  env?: Record<string, string>;
+}
+
+const NODE: ConnectorRunner = { command: "node" };
+
+export function appRunner(exePath: string): ConnectorRunner {
+  return { command: exePath, env: { ELECTRON_RUN_AS_NODE: "1" } };
+}
+
+export function desktopConfig(path: string, key: string, runner: ConnectorRunner = NODE): string {
   return JSON.stringify(
-    { mcpServers: { "bookmark-studio": { command: "node", args: [path], env: { BOOKMARK_STUDIO_KEY: key } } } },
+    {
+      mcpServers: {
+        "bookmark-studio": { command: runner.command, args: [path], env: { ...runner.env, BOOKMARK_STUDIO_KEY: key } },
+      },
+    },
     null,
     2,
   );
 }
 
 /** Quoted for the shell the person is likely using: PowerShell on Windows, a POSIX shell elsewhere. */
-export function codeCommand(path: string, key: string, windows = IS_WINDOWS): string {
-  const quoted = windows ? `"${path.replace(/"/g, '`"')}"` : `'${path.replace(/'/g, `'\\''`)}'`;
-  return `claude mcp add bookmark-studio --scope user --env BOOKMARK_STUDIO_KEY=${key} -- node ${quoted}`;
+export function codeCommand(path: string, key: string, windows = IS_WINDOWS, runner: ConnectorRunner = NODE): string {
+  const quote = (value: string) => (windows ? `"${value.replace(/"/g, '`"')}"` : `'${value.replace(/'/g, `'\\''`)}'`);
+  const env = Object.entries({ ...runner.env, BOOKMARK_STUDIO_KEY: key })
+    .map(([name, value]) => `--env ${name}=${value}`)
+    .join(" ");
+  const command = runner === NODE ? "node" : quote(runner.command);
+  return `claude mcp add bookmark-studio --scope user ${env} -- ${command} ${quote(path)}`;
 }
 
-async function readSettings(): Promise<LinkSettings | null> {
-  const stored = (await chrome.storage.local.get(LINK_SETTINGS_KEY))[LINK_SETTINGS_KEY] as Partial<LinkSettings> | undefined;
+/** Where the switch and key are kept, and how to ask for the link's status. */
+interface LinkBackend {
+  read(): Promise<LinkSettings | null>;
+  write(settings: LinkSettings): Promise<void>;
+  subscribe(changed: () => void): () => void;
+  status(): Promise<LinkStatus | undefined>;
+}
+
+function readExtensionSettings(stored: Partial<LinkSettings> | undefined): LinkSettings | null {
   if (!stored || !isPairingKey(stored.key)) return null;
   return { enabled: stored.enabled === true, key: stored.key, allowChanges: stored.allowChanges === true };
 }
 
-async function writeSettings(settings: LinkSettings): Promise<void> {
-  await chrome.storage.local.set({ [LINK_SETTINGS_KEY]: settings });
-}
+const extensionBackend: LinkBackend = {
+  read: async () => readExtensionSettings((await chrome.storage.local.get(LINK_SETTINGS_KEY))[LINK_SETTINGS_KEY] as Partial<LinkSettings>),
+  write: (settings) => chrome.storage.local.set({ [LINK_SETTINGS_KEY]: settings }),
+  subscribe: (changed) => {
+    const listener = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === "local" && LINK_SETTINGS_KEY in changes) changed();
+    };
+    chrome.storage.onChanged.addListener(listener);
+    return () => chrome.storage.onChanged.removeListener(listener);
+  },
+  status: async () => (await chrome.runtime.sendMessage({ type: "claude-status" })) as LinkStatus | undefined,
+};
+
+const desktopBackend: LinkBackend = {
+  read: async () => readDesktopLinkSettings(),
+  write: async (settings) => writeDesktopLinkSettings(settings),
+  subscribe: onDesktopLinkSettings,
+  status: desktopLinkStatus,
+};
 
 export function ClaudeSettings() {
+  const desktop = desktopInfo();
+  if (desktop) return <LinkSettingsPanel backend={desktopBackend} desktop={desktop} />;
   if (!IS_EXTENSION) {
     return (
       <section>
@@ -63,31 +121,32 @@ export function ClaudeSettings() {
             <p>
               Claude reaches your library through the Bookmark Studio extension. Open the library from the extension's toolbar
               button (<b>Open library</b>) and come back to <b>Settings → Claude</b> there. Install the extension from{" "}
-              <b>Settings → Connections</b> if you haven't yet.
+              <b>Settings → Connections</b> if you haven't yet. The Windows app can connect Claude too.
             </p>
           </div>
         </Note>
       </section>
     );
   }
-  return <ExtensionClaudeSettings />;
+  return <LinkSettingsPanel backend={extensionBackend} desktop={null} />;
 }
 
-function ExtensionClaudeSettings() {
+function LinkSettingsPanel({ backend, desktop }: { backend: LinkBackend; desktop: DesktopInfo | null }) {
   const [settings, setSettings] = useState<LinkSettings | null>(null);
   const [status, setStatus] = useState<LinkStatus | null>(null);
-  const [path, setPath] = useState(guessPath);
+  const [typedPath, setPath] = useState(guessPath);
+  const path = desktop?.connectorPath ?? typedPath;
+  const runner = useMemo(() => (desktop ? appRunner(desktop.exePath) : NODE), [desktop?.exePath]);
+  const windows = desktop ? desktop.platform === "win32" : IS_WINDOWS;
+  const where = desktop ? "This app" : "This browser";
 
   useEffect(() => {
-    void readSettings().then(setSettings);
-    const changed = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
-      if (area === "local" && LINK_SETTINGS_KEY in changes) void readSettings().then(setSettings);
-    };
-    chrome.storage.onChanged.addListener(changed);
+    void backend.read().then(setSettings);
+    const unsubscribe = backend.subscribe(() => void backend.read().then(setSettings));
     let stopped = false;
     const poll = async () => {
       try {
-        const next = (await chrome.runtime.sendMessage({ type: "claude-status" })) as LinkStatus | undefined;
+        const next = await backend.status();
         if (!stopped && next) setStatus(next);
       } catch {
         // The worker is starting; the next poll will reach it.
@@ -98,28 +157,28 @@ function ExtensionClaudeSettings() {
     return () => {
       stopped = true;
       clearInterval(timer);
-      chrome.storage.onChanged.removeListener(changed);
+      unsubscribe();
     };
-  }, []);
+  }, [backend]);
 
   const update = (change: Partial<LinkSettings>) => {
     const next: LinkSettings = { enabled: false, allowChanges: false, ...settings, key: settings?.key ?? newPairingKey(), ...change };
     setSettings(next);
-    void writeSettings(next);
+    void backend.write(next);
   };
 
   const enabled = settings?.enabled ?? false;
   const key = settings?.key ?? "";
   const connected = (status?.connected.length ?? 0) > 0;
-  const config = useMemo(() => desktopConfig(path, key), [path, key]);
-  const command = useMemo(() => codeCommand(path, key), [path, key]);
+  const config = useMemo(() => desktopConfig(path, key, runner), [path, key, runner]);
+  const command = useMemo(() => codeCommand(path, key, windows, runner), [path, key, windows, runner]);
 
   return (
     <section>
       <Heading>Claude</Heading>
       <p className="bs-settings-text">
         Let Claude, in Claude Desktop or Claude Code, search and read your bookmarks, and if you allow it, save, tag and tidy them.
-        It talks to this browser directly on your computer. Nothing goes through a server, and nothing happens while Claude isn't
+        It talks to {desktop ? "this app" : "this browser"} directly on your computer. Nothing goes through a server, and nothing happens while Claude isn't
         asked.
       </p>
 
@@ -151,28 +210,32 @@ function ExtensionClaudeSettings() {
                     ? `Last used ${formatRelative(status.lastCallAt)}.`
                     : "Ask Claude about your bookmarks."
                   : (status?.problem ??
-                    "Once Claude is set up below, open Claude Desktop or Claude Code. This browser finds it within half a minute.")}
+                    `Once Claude is set up below, open Claude Desktop or Claude Code. ${where} finds it within half a minute${desktop ? " while it's open" : ""}.`)}
               </p>
             </div>
           </Note>
 
           <Heading>Set up Claude</Heading>
-          <ol className="bs-steps">
-            <li>
-              Install <a href="https://nodejs.org" target="_blank" rel="noreferrer">Node.js</a> 22 or newer if you don't have it.
-              Claude uses it to run the connector.
-            </li>
-            <li>
-              <a href={CONNECTOR_FILE} download={CONNECTOR_FILE}>
-                Download the connector
-              </a>{" "}
-              (one file) and keep it somewhere it won't be cleaned up.
-            </li>
-            <li>Say where you saved it:</li>
-          </ol>
-          <Row label="Connector file" hint="The full path, including the file name.">
-            <Input value={path} onChange={(event) => setPath(event.target.value)} aria-label="Connector file" className="w-72" />
-          </Row>
+          {desktop ? null : (
+            <>
+              <ol className="bs-steps">
+                <li>
+                  Install <a href="https://nodejs.org" target="_blank" rel="noreferrer">Node.js</a> 22 or newer if you don't have it.
+                  Claude uses it to run the connector.
+                </li>
+                <li>
+                  <a href={CONNECTOR_FILE} download={CONNECTOR_FILE}>
+                    Download the connector
+                  </a>{" "}
+                  (one file) and keep it somewhere it won't be cleaned up.
+                </li>
+                <li>Say where you saved it:</li>
+              </ol>
+              <Row label="Connector file" hint="The full path, including the file name.">
+                <Input value={typedPath} onChange={(event) => setPath(event.target.value)} aria-label="Connector file" className="w-72" />
+              </Row>
+            </>
+          )}
 
           <p className="bs-settings-text">
             <b>Claude Desktop:</b> open <b>Settings → Developer → Edit Config</b>, replace the file's contents with this (or add the

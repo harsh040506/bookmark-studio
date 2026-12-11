@@ -15,7 +15,7 @@ import App from "./App";
 import { BackgroundRunner } from "./components/app/background-runner";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { writeHealth } from "./lib/db";
-import { IS_BACKGROUND_RUNNER, IS_EXTENSION } from "./lib/env";
+import { IS_BACKGROUND_RUNNER, IS_DESKTOP, IS_EXTENSION } from "./lib/env";
 import { setGuardedTransport } from "./lib/net-guard";
 import { probeRuntime, watchRuntime } from "./lib/runtime";
 import { log } from "./lib/log";
@@ -55,7 +55,8 @@ window.addEventListener("beforeunload", (event) => {
  * already local) or in development (where it would serve stale modules).
  */
 function registerServiceWorker(): void {
-  if (IS_EXTENSION || import.meta.env.DEV || import.meta.env.VITE_TARGET !== "web") return;
+  // The Windows app already has every file on disk, so offline caching would only go stale.
+  if (IS_EXTENSION || IS_DESKTOP || import.meta.env.DEV || import.meta.env.VITE_TARGET !== "web") return;
   if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
   const register = () => {
     navigator.serviceWorker.register(new URL("sw.js", document.baseURI), { scope: "./" }).catch((error: unknown) => {
@@ -93,6 +94,8 @@ void Promise.all([probeRuntime().catch(() => undefined), appStyles()])
   .finally(() => {
     watchRuntime();
     registerServiceWorker();
+    // In the Windows app the window is what Claude reaches; it dials only once switched on.
+    if (IS_DESKTOP) void import("./lib/desktop-link").then(({ startDesktopLink }) => startDesktopLink());
     createRoot(container).render(
       <ErrorBoundary>
         <StrictMode>{IS_BACKGROUND_RUNNER ? <BackgroundRunner /> : <App />}</StrictMode>

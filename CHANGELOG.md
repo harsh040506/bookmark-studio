@@ -2,6 +2,12 @@
 
 ## 6.1.0
 
+### Windows app
+- **Bookmark Studio as a Windows program.** An installer puts it in the Start menu with its own window. It has the local server built in, so previews, link checks and full-text search work with nothing else installed: no Node.js, no browser extension. Screenshots use the Edge that comes with Windows.
+- **Claude without a download.** Settings → Claude in the app hands Claude a setup that runs the connector the app already carries, on the app's own program.
+- The installer is per user, needs no administrator rights, and isn't signed, so Windows asks once before running it (**More info → Run anyway**). The **Windows app** workflow builds it on GitHub and keeps it as a download on the run's page; `npm run dist:win` builds it on a Windows computer.
+- The app keeps its own library. Move one across with a backup file (Settings → Data).
+
 ### Search by meaning
 - **Find bookmarks by what they're about, not only by their words.** Switch on **Search by meaning** in Settings → Appearance and a search for "cheap flights" also finds the budget airline you saved under another name. Word matches still come first; matches by meaning fill in after them, and every filter applies to both.
 - It runs on your device. Switching it on downloads a small model (potion-base-8M by Minish Lab, MIT licence, about 30 MB) from Hugging Face once; after that nothing is fetched and nothing you save or search is sent anywhere. **Turn off and remove the model** takes it off again.
