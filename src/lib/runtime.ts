@@ -25,7 +25,7 @@ import {
   waitForBridge,
 } from "./bridge";
 import { log } from "./log";
-import { IS_EXTENSION } from "./env";
+import { IS_DESKTOP, IS_EXTENSION } from "./env";
 
 export type NetBackend = "extension" | "bridge" | "server" | "offline";
 
@@ -263,7 +263,8 @@ export function requestPageAccess(): Promise<boolean> {
 }
 
 /** Human description of the current backend, for Settings and toasts. */
-export function describeRuntime(current: RuntimeState = state): { title: string; detail: string } {
+/** `desktop` is the Windows app, whose server is built in rather than something the person started. */
+export function describeRuntime(current: RuntimeState = state, desktop = IS_DESKTOP): { title: string; detail: string } {
   if (needsPageAccess(current)) {
     return {
       title: "Allow reading pages",
@@ -283,6 +284,14 @@ export function describeRuntime(current: RuntimeState = state): { title: string;
         detail: "The extension reads pages, checks links and captures previews for this site.",
       };
     case "server":
+      if (desktop) {
+        return {
+          title: "Built into the app",
+          detail: current.screenshots
+            ? "The app reads pages for search, checks links and renders previews with the Edge that comes with Windows."
+            : "The app reads pages for search and checks links. Previews need Microsoft Edge or Chrome on this computer.",
+        };
+      }
       return {
         title: "Connected to the local server",
         detail: current.screenshots

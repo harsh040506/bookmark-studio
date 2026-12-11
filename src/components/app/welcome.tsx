@@ -14,7 +14,7 @@
 import { Chrome, Import, Plug, Server, Shield, Sparkles } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { requestBridgeAccess } from "@/lib/bridge";
-import { BROWSER_NAME } from "@/lib/env";
+import { BROWSER_NAME, IS_DESKTOP } from "@/lib/env";
 import type { RuntimeState } from "@/lib/runtime";
 import { SAMPLE_LINK_COUNT } from "@/lib/sample";
 import { SOURCES } from "@/lib/import";
@@ -45,7 +45,7 @@ export function Welcome({
         <h1 className="bs-welcome-title">A calm home for everything you save.</h1>
         <p className="bs-welcome-lede">
           Bring in your bookmarks from any browser or service, then search them properly, find the dead links,
-          spot duplicates and see every page at a glance. It all runs in this browser.
+          spot duplicates and see every page at a glance. It all runs {IS_DESKTOP ? "on this computer" : "in this browser"}.
         </p>
 
         <div className="bs-welcome-cards">
@@ -89,7 +89,7 @@ export function Welcome({
 
         <p className="bs-welcome-foot">
           <Shield size={14} />
-          Your library is saved in this browser only. No account, no tracking, no cloud AI — and nothing is uploaded.
+          Your library is saved {IS_DESKTOP ? "on this computer" : "in this browser"} only. No account, no tracking, no cloud AI, and nothing is uploaded.
         </p>
       </div>
     </div>
@@ -162,7 +162,9 @@ function ConnectCard({
     return (
       <section className="bs-card">
         <span className="bs-card-icon">{runtime.net === "server" ? <Server /> : <Plug />}</span>
-        <h2 className="bs-card-title">{runtime.net === "server" ? "Local server connected" : "Extension connected"}</h2>
+        <h2 className="bs-card-title">
+          {runtime.net === "bridge" ? "Extension connected" : IS_DESKTOP ? "Previews and link checks are on" : "Local server connected"}
+        </h2>
         <p className="bs-card-text">
           Pages are read for search, links are checked and previews are captured automatically after you import.
         </p>

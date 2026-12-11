@@ -45,7 +45,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { ThemePreference } from "@/hooks/useTheme";
 import { assetStats, clearAssets } from "@/lib/assets";
 import { writeHealth } from "@/lib/db";
-import { APP_VERSION, BROWSER_NAME, EXTENSION_STORE_URL, IS_EXTENSION, IS_FIREFOX, REPOSITORY_URL } from "@/lib/env";
+import { APP_VERSION, BROWSER_NAME, EXTENSION_STORE_URL, IS_DESKTOP, IS_EXTENSION, IS_FIREFOX, REPOSITORY_URL } from "@/lib/env";
 import { diagnosticsReport } from "@/lib/log";
 import { formatRelative } from "@/lib/library";
 import { requestBridgeAccess } from "@/lib/bridge";
@@ -136,7 +136,7 @@ export function SettingsDialog({
   // beside it; offer that as a direct download when it is there.
   const [hostedZip, setHostedZip] = useState<string | null>(null);
   useEffect(() => {
-    if (!open || IS_EXTENSION || hostedZip !== null) return;
+    if (!open || IS_EXTENSION || IS_DESKTOP || hostedZip !== null) return;
     const url = new URL(EXTENSION_ZIP, document.baseURI).toString();
     void fetch(url, { method: "HEAD", cache: "no-store" })
       .then((response) => setHostedZip(response.ok && !(response.headers.get("content-type") ?? "").includes("html") ? url : ""))
@@ -279,133 +279,142 @@ export function SettingsDialog({
                 </div>
               </Note>
 
-              <p className="bs-settings-text">
-                Importing, searching, organising and exporting always work offline. Reading pages for search, checking links,
-                capturing previews and saving offline copies need something that can fetch other sites — a web page cannot do
-                that on its own. There are two free options; use either.
-              </p>
+              {IS_DESKTOP ? (
+                <p className="bs-settings-text">
+                  Nothing else to install. The app keeps its own library, separate from any browser. To move a library across,
+                  export a backup in one (Data → Export) and import it in the other.
+                </p>
+              ) : (
+                <>
+                  <p className="bs-settings-text">
+                    Importing, searching, organising and exporting always work offline. Reading pages for search, checking links,
+                    capturing previews and saving offline copies need something that can fetch other sites. A web page cannot do
+                    that on its own. There are two free options; use either.
+                  </p>
 
-              <div className="bs-option">
-                <div className="bs-option-head">
-                  <Chrome />
-                  <div className="min-w-0 flex-1">
-                    <p className="bs-option-title">The Bookmark Studio extension</p>
-                    <p className="bs-option-text">
-                      For Chrome, Edge, Brave, Arc, Opera, Vivaldi and Firefox 128 or newer. Works with this website and as its own app.
-                    </p>
-                  </div>
-                  {runtime.extension ? (
-                    <Badge variant="success">
-                      <Check /> Connected{runtime.extensionVersion ? ` · ${runtime.extensionVersion}` : ""}
-                    </Badge>
-                  ) : null}
-                </div>
-                {needsPageAccess(runtime) ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm" onClick={() => void requestPageAccess()}>
-                      <Plug /> Allow reading pages…
-                    </Button>
-                    <span className="form-row-hint">Asked once. Needed for previews, link checks and searching inside pages.</span>
-                  </div>
-                ) : null}
-                {runtime.extensionNeedsApproval ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm" onClick={() => void requestBridgeAccess().catch(() => undefined)}>
-                      <Plug /> Allow this site…
-                    </Button>
-                    <span className="form-row-hint">The extension asks once for each local address, in its own window.</span>
-                  </div>
-                ) : !runtime.extension ? (
-                  <ol className="bs-steps">
-                    {EXTENSION_STORE_URL ? (
-                      <li>
-                        Install it from the{" "}
-                        <a href={EXTENSION_STORE_URL} target="_blank" rel="noreferrer">
-                          Chrome Web Store
-                        </a>
-                        , then come back to this tab.
-                      </li>
-                    ) : (
-                      <>
-                        <li>
-                          {hostedZip ? (
-                            <>
-                              <a href={hostedZip} download>
-                                Download the extension
-                              </a>{" "}
-                              (a small zip){IS_FIREFOX ? "." : " and unzip it."}
-                            </>
-                          ) : (
-                            <>
-                              Download <b>{EXTENSION_ZIP}</b> from the{" "}
-                              <a href={`${REPOSITORY_URL}/releases/latest`} target="_blank" rel="noreferrer">
-                                latest release
-                              </a>
-                              {IS_FIREFOX ? "." : " and unzip it."}
-                            </>
-                          )}
-                        </li>
-                        {IS_FIREFOX ? (
-                          <>
-                            <li>
-                              Open <code>about:debugging</code> and choose <b>This Firefox</b>.
-                            </li>
-                            <li>
-                              Click <b>Load Temporary Add-on</b>, pick the zip, then come back to this tab. Firefox removes
-                              an add-on loaded this way when it restarts. A signed copy (an <code>.xpi</code> file) stays:
-                              open it in Firefox to install it. The README explains how to get one for free.
-                            </li>
-                          </>
+                  <div className="bs-option">
+                    <div className="bs-option-head">
+                      <Chrome />
+                      <div className="min-w-0 flex-1">
+                        <p className="bs-option-title">The Bookmark Studio extension</p>
+                        <p className="bs-option-text">
+                          For Chrome, Edge, Brave, Arc, Opera, Vivaldi and Firefox 128 or newer. Works with this website and as its own app.
+                        </p>
+                      </div>
+                      {runtime.extension ? (
+                        <Badge variant="success">
+                          <Check /> Connected{runtime.extensionVersion ? ` · ${runtime.extensionVersion}` : ""}
+                        </Badge>
+                      ) : null}
+                    </div>
+                    {needsPageAccess(runtime) ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button size="sm" onClick={() => void requestPageAccess()}>
+                          <Plug /> Allow reading pages…
+                        </Button>
+                        <span className="form-row-hint">Asked once. Needed for previews, link checks and searching inside pages.</span>
+                      </div>
+                    ) : null}
+                    {runtime.extensionNeedsApproval ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button size="sm" onClick={() => void requestBridgeAccess().catch(() => undefined)}>
+                          <Plug /> Allow this site…
+                        </Button>
+                        <span className="form-row-hint">The extension asks once for each local address, in its own window.</span>
+                      </div>
+                    ) : !runtime.extension ? (
+                      <ol className="bs-steps">
+                        {EXTENSION_STORE_URL ? (
+                          <li>
+                            Install it from the{" "}
+                            <a href={EXTENSION_STORE_URL} target="_blank" rel="noreferrer">
+                              Chrome Web Store
+                            </a>
+                            , then come back to this tab.
+                          </li>
                         ) : (
                           <>
                             <li>
-                              Open <code>chrome://extensions</code> and switch on <b>Developer mode</b> (top right).
+                              {hostedZip ? (
+                                <>
+                                  <a href={hostedZip} download>
+                                    Download the extension
+                                  </a>{" "}
+                                  (a small zip){IS_FIREFOX ? "." : " and unzip it."}
+                                </>
+                              ) : (
+                                <>
+                                  Download <b>{EXTENSION_ZIP}</b> from the{" "}
+                                  <a href={`${REPOSITORY_URL}#the-browser-extension`} target="_blank" rel="noreferrer">
+                                    project page
+                                  </a>
+                                  {IS_FIREFOX ? "." : " and unzip it."}
+                                </>
+                              )}
                             </li>
-                            <li>
-                              Click <b>Load unpacked</b>, choose the unzipped folder, then come back to this tab.
-                            </li>
+                            {IS_FIREFOX ? (
+                              <>
+                                <li>
+                                  Open <code>about:debugging</code> and choose <b>This Firefox</b>.
+                                </li>
+                                <li>
+                                  Click <b>Load Temporary Add-on</b>, pick the zip, then come back to this tab. Firefox removes
+                                  an add-on loaded this way when it restarts. A signed copy (an <code>.xpi</code> file) stays:
+                                  open it in Firefox to install it. The README explains how to get one for free.
+                                </li>
+                              </>
+                            ) : (
+                              <>
+                                <li>
+                                  Open <code>chrome://extensions</code> and switch on <b>Developer mode</b> (top right).
+                                </li>
+                                <li>
+                                  Click <b>Load unpacked</b>, choose the unzipped folder, then come back to this tab.
+                                </li>
+                              </>
+                            )}
                           </>
                         )}
-                      </>
-                    )}
-                  </ol>
-                ) : null}
-                {runtime.browserBookmarks && !IS_EXTENSION ? (
-                  <Toggle
-                    label="Sync with this browser’s bookmarks"
-                    hint="Mirror this browser’s bookmarks here, two-way. Bookmarks you imported from files are never written to the browser."
-                    checked={wantsBrowserSync(settings)}
-                    onChange={onBrowserSync}
-                  />
-                ) : null}
-              </div>
+                      </ol>
+                    ) : null}
+                    {runtime.browserBookmarks && !IS_EXTENSION ? (
+                      <Toggle
+                        label="Sync with this browser’s bookmarks"
+                        hint="Mirror this browser’s bookmarks here, two-way. Bookmarks you imported from files are never written to the browser."
+                        checked={wantsBrowserSync(settings)}
+                        onChange={onBrowserSync}
+                      />
+                    ) : null}
+                  </div>
 
-              <div className="bs-option">
-                <div className="bs-option-head">
-                  <Server />
-                  <div className="min-w-0 flex-1">
-                    <p className="bs-option-title">Run it on your computer</p>
-                    <p className="bs-option-text">
-                      Any browser. Previews are rendered in headless Chrome or Edge, with no capture windows. Needs Node.js 22.12 or newer, or Docker.
-                    </p>
+                  <div className="bs-option">
+                    <div className="bs-option-head">
+                      <Server />
+                      <div className="min-w-0 flex-1">
+                        <p className="bs-option-title">Run it on your computer</p>
+                        <p className="bs-option-text">
+                          Any browser. Previews are rendered in headless Chrome or Edge, with no capture windows. Needs Node.js 22.12 or newer, or Docker.
+                        </p>
+                      </div>
+                      {runtime.server ? (
+                        <Badge variant="success">
+                          <Check /> Connected
+                        </Badge>
+                      ) : null}
+                    </div>
+                    {!runtime.server ? (
+                      <div className="flex flex-col gap-1.5">
+                        <CodeLine code={`git clone ${REPOSITORY_URL}.git`} />
+                        <CodeLine code="cd bookmark-studio && npm install && npm start" />
+                        <p className="form-row-hint bs-hint-wide">
+                          Then open http://127.0.0.1:5174. Your library lives in each browser separately; move it with a full backup
+                          from Data → Export.
+                        </p>
+                      </div>
+                    ) : null}
                   </div>
-                  {runtime.server ? (
-                    <Badge variant="success">
-                      <Check /> Connected
-                    </Badge>
-                  ) : null}
-                </div>
-                {!runtime.server ? (
-                  <div className="flex flex-col gap-1.5">
-                    <CodeLine code={`git clone ${REPOSITORY_URL}.git`} />
-                    <CodeLine code="cd bookmark-studio && npm install && npm start" />
-                    <p className="form-row-hint bs-hint-wide">
-                      Then open http://127.0.0.1:5174. Your library lives in each browser separately — move it with Data → Export a full
-                      backup.
-                    </p>
-                  </div>
-                ) : null}
-              </div>
+                </>
+              )}
 
               <p className="bs-settings-foot">
                 <Shield size={14} /> Requests go only to the sites in your library, never to a third party, and never with your cookies.
@@ -694,7 +703,7 @@ export function SettingsDialog({
                 <b>Bookmark Studio {APP_VERSION}</b> is a local-first bookmark manager and knowledge base. It is free and open source under
                 the MIT license.
               </p>
-              <Row label="Where your data lives" hint="In this browser’s storage (IndexedDB) — nowhere else. No account, no sync service, no analytics.">
+              <Row label="Where your data lives" hint={`${IS_DESKTOP ? "In the app’s own storage on this computer" : "In this browser’s storage (IndexedDB)"}, and nowhere else. No account, no sync service, no analytics.`}>
                 <Shield className="text-text-3" />
               </Row>
               <Row
@@ -711,7 +720,7 @@ export function SettingsDialog({
                 </Button>
               </Row>
               <Row label="Running as" hint={status.detail}>
-                <Badge variant="outline">{IS_EXTENSION ? "Extension" : runtime.server ? "Local server" : "Website"}</Badge>
+                <Badge variant="outline">{IS_EXTENSION ? "Extension" : IS_DESKTOP ? "Windows app" : runtime.server ? "Local server" : "Website"}</Badge>
               </Row>
               <Row
                 label="Diagnostics"
@@ -722,7 +731,7 @@ export function SettingsDialog({
                   variant="outline"
                   onClick={() => {
                     const report = diagnosticsReport({
-                      runningAs: IS_EXTENSION ? "extension" : runtime.server ? "local server" : "website",
+                      runningAs: IS_EXTENSION ? "extension" : IS_DESKTOP ? "windows app" : runtime.server ? "local server" : "website",
                       unsavedChanges: writeHealth().unsaved,
                     });
                     void navigator.clipboard

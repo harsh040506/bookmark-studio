@@ -148,4 +148,12 @@ describe("runtime descriptions", () => {
     expect(describeRuntime({ ...base, net: "server", server: true }).detail).toMatch(/Install Chrome or Edge/);
     expect(describeRuntime({ ...base, net: "extension" }).detail).toMatch(/two-way/);
   });
+
+  it("calls the Windows app's built-in server part of the app, not a server to install", () => {
+    const text = describeRuntime({ ...base, net: "server", server: true, screenshots: true }, true);
+    expect(text.title).toBe("Built into the app");
+    expect(text.detail).toMatch(/Edge that comes with Windows/);
+    expect(text.detail).not.toMatch(/headless Chrome|local server/i);
+    expect(describeRuntime({ ...base, net: "server", server: true }, true).detail).toMatch(/Previews need Microsoft Edge or Chrome/);
+  });
 });

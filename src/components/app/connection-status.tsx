@@ -7,7 +7,7 @@
 import { Chrome, Import, Plug, Server, Spinner } from "@/components/icons";
 import { Hint } from "@/components/ui/tooltip";
 import { requestBridgeAccess } from "@/lib/bridge";
-import { BROWSER_NAME } from "@/lib/env";
+import { BROWSER_NAME, IS_DESKTOP } from "@/lib/env";
 import { needsPageAccess, requestPageAccess, type RuntimeState } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +63,8 @@ function describe(runtime: RuntimeState): { label: string; icon: React.ReactNode
     case "bridge":
       return { label: "Extension connected", icon: <Plug size={14} />, tone: "on" };
     case "server":
-      return { label: "Local server connected", icon: <Server size={14} />, tone: "on" };
+      // The Windows app carries its own server; "local server" would read as something to start.
+      return { label: IS_DESKTOP ? "Previews and link checks on" : "Local server connected", icon: <Server size={14} />, tone: "on" };
     default:
       if (runtime.extensionNeedsApproval) return { label: "Extension found · not allowed yet", icon: <Plug size={14} />, tone: "off" };
       // Not "Offline": the network is fine, the page just has nothing to fetch previews with.
