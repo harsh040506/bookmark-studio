@@ -106,7 +106,7 @@ export const PAGES = [
         heading: "Private by design",
         blocks: [
           { p: "Your library is stored in your browser, on your device. There is no account to create, no server that holds your bookmarks, and no analytics. The app makes network requests only to the sites in your library, and only when you have connected the extension or the local server to read pages and check links. Those requests carry no cookies and no referrer." },
-          { p: "There is no AI either. Categories come from rules, tags from a list of topics, \"similar\" from word statistics and \"looks like\" from image fingerprints. Nothing you save is sent to a model. The [privacy page](/privacy) has the details." },
+          { p: "There is no AI either. Categories come from rules, tags from a list of topics, \"similar\" from word statistics and \"looks like\" from image fingerprints. Nothing you save is sent to a model, unless you connect Claude yourself and ask it about your bookmarks. The [privacy page](/privacy) has the details." },
         ],
       },
       {
@@ -195,7 +195,7 @@ export const PAGES = [
               "Bookmark Studio does not collect personal data. There is no account, no analytics and no advertising.",
               "Your bookmarks, notes, tags, previews and settings are stored on your device and nowhere else.",
               "The app sets no cookies and loads nothing from third-party services.",
-              "Nothing you save is sent to an AI model.",
+              "Nothing you save is sent to an AI model unless you connect Claude yourself, and then only what Claude reads while you ask it to.",
             ],
           },
         ],
@@ -217,6 +217,7 @@ export const PAGES = [
               "**Loading the website.** Your browser downloads the app from the host, Vercel. Like any web host, Vercel processes standard request information such as your IP address to deliver the page and protect the service. Bookmark Studio adds no tracking of its own. See [Vercel's privacy policy](https://vercel.com/legal/privacy-policy).",
               "**Reading pages and checking links.** Only when you connect the extension or the local server, the app fetches the pages in your library to make previews, read their text and check whether they still work. Those requests go straight to each site, without cookies and without a referrer, the same as if you had opened the page yourself.",
               "**Archived copies.** When a link is dead, the app can ask the Internet Archive's Wayback Machine whether it has a copy of that address.",
+              "**Claude, only if you connect it.** In **Settings → Claude** you can let Claude Desktop or Claude Code use your library. The extension then answers a small program on your own computer, which Claude starts, and only what Claude asks for (a search, the bookmarks it reads, the changes you allowed) goes to Claude, under [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy). It is off until you switch it on, and switching it off ends it.",
             ],
           },
           { p: "No bookmark, note or search ever goes to a Bookmark Studio server, because there isn't one." },
@@ -231,6 +232,7 @@ export const PAGES = [
               "**Bookmarks**, to keep your browser's bookmarks and Bookmark Studio in step.",
               "**Access to websites**, asked for the first time it is needed rather than at install, to read pages, check links and capture previews of the sites in your library. It does not read the pages you browse.",
               "**Tabs and scripting**, to capture a preview in a short-lived window when you ask for one (background capture windows are off unless you switch them on) and to connect to the Bookmark Studio website when it is open.",
+              "**Context menus**, for **Save to Bookmark Studio** when you right-click a page, link or image.",
               "**Storage**, so the library and its pictures are not cut off by the browser's default storage limit.",
               "**Offscreen pages and alarms**, to finish reading and checking the pages in your library in a hidden page while no Bookmark Studio window is open, including after the browser restarts. It stops once everything is done, and follows the switches in **Settings → Background**.",
             ],

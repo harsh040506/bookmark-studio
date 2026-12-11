@@ -19,7 +19,6 @@ import {
   AlertTriangle,
   Check,
   Chrome,
-  Copy,
   Database,
   Github,
   HardDrive,
@@ -37,7 +36,7 @@ import {
 } from "@/components/icons";
 import { confirm } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Slider, Switch, ToggleGroup, ToggleGroupItem } from "@/components/ui/controls";
+import { Slider, ToggleGroup, ToggleGroupItem } from "@/components/ui/controls";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Badge, Progress } from "@/components/ui/primitives";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -51,11 +50,12 @@ import { requestBridgeAccess } from "@/lib/bridge";
 import { describeRuntime, needsPageAccess, requestPageAccess, type RuntimeState } from "@/lib/runtime";
 import { cn, formatBytes } from "@/lib/utils";
 
-export type SettingsTab = "appearance" | "connections" | "background" | "storage" | "data" | "about";
+export type SettingsTab = "appearance" | "connections" | "claude" | "background" | "storage" | "data" | "about";
 
 const TABS: { id: SettingsTab; label: string; icon: ReactNode }[] = [
   { id: "appearance", label: "Appearance", icon: <Palette /> },
   { id: "connections", label: "Connections", icon: <Plug /> },
+  { id: "claude", label: "Claude", icon: <Sparkles /> },
   { id: "background", label: "Background", icon: <Zap /> },
   { id: "storage", label: "Storage", icon: <HardDrive /> },
   { id: "data", label: "Data", icon: <Database /> },
@@ -65,77 +65,8 @@ const TABS: { id: SettingsTab; label: string; icon: ReactNode }[] = [
 /** The build of the extension this browser can load. */
 const EXTENSION_ZIP = IS_FIREFOX ? "bookmark-studio-extension-firefox.zip" : "bookmark-studio-extension.zip";
 
-/* ---------------------------------------------------------------- atoms */
-
-function Row({ label, hint, children, cost }: { label: ReactNode; hint?: ReactNode; children?: ReactNode; cost?: string }) {
-  return (
-    <div className="form-row">
-      <div className="min-w-0">
-        <div className="form-row-label flex flex-wrap items-center gap-1.5">
-          {label}
-          {cost ? <Badge variant="outline">{cost}</Badge> : null}
-        </div>
-        {hint ? <div className="form-row-hint bs-hint-wide">{hint}</div> : null}
-      </div>
-      {children ? <div className="form-row-control">{children}</div> : null}
-    </div>
-  );
-}
-
-function Toggle({
-  label,
-  hint,
-  checked,
-  onChange,
-  cost,
-  disabled,
-}: {
-  label: string;
-  hint: ReactNode;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  cost?: string;
-  disabled?: boolean;
-}) {
-  return (
-    <Row label={label} hint={hint} cost={cost}>
-      <Switch checked={checked} onCheckedChange={onChange} aria-label={label} disabled={disabled} />
-    </Row>
-  );
-}
-
-function Heading({ children }: { children: ReactNode }) {
-  return <h3 className="bs-settings-heading">{children}</h3>;
-}
-
-function Note({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warning" | "success" | "danger" }) {
-  return <div className={cn("bs-banner", `is-${tone}`)}>{children}</div>;
-}
-
-function CodeLine({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="bs-code">
-      <code>{code}</code>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label="Copy"
-        onClick={() => {
-          void navigator.clipboard.writeText(code).then(
-            () => {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1200);
-            },
-            () => toast.error("Could not copy to the clipboard", { description: "Select the text and copy it by hand." }),
-          );
-        }}
-      >
-        {copied ? <Check size={15} /> : <Copy size={15} />}
-      </button>
-    </div>
-  );
-}
+import { ClaudeSettings } from "./claude-settings";
+import { CodeLine, Heading, Note, Row, Toggle } from "./settings-atoms";
 
 /* --------------------------------------------------------------- dialog */
 
@@ -329,6 +260,8 @@ export function SettingsDialog({
               </div>
             </section>
           ) : null}
+
+          {tab === "claude" ? <ClaudeSettings /> : null}
 
           {/* ------------------------------------------------ connections */}
           {tab === "connections" ? (

@@ -257,7 +257,27 @@ export function tagCounts(view: LibraryView): { tag: string; count: number }[] {
 export interface HeadlessHooks {
   /** After every write: let the other copy and the background queue know. */
   afterWrite?: (change: { changed: string[]; removed: string[]; shell: boolean }) => void;
+  /**
+   * The browser's own bookmarks, where this context can reach them (the extension's service
+   * worker). Rows and folders that came from the browser are changed there too; otherwise the
+   * next two-way sync would put back the browser's version, since there the browser wins.
+   */
+  browser?: BrowserMirror;
 }
+
+/** The few browser-bookmark writes a headless change needs. Each resolves false if refused. */
+export interface BrowserMirror {
+  moveBookmark(id: string, folderId: string | null): Promise<boolean>;
+  retitleBookmark(id: string, title: string): Promise<boolean>;
+  removeBookmark(id: string): Promise<boolean>;
+  moveFolder(id: string, parentId: string | null): Promise<boolean>;
+  renameFolder(id: string, name: string): Promise<boolean>;
+}
+
+/** Rows synced with the browser carry this source (see `lib/chrome-bookmarks.ts`). */
+const BROWSER_SOURCE = "chrome";
+/** Folders made by this app or an import have this prefix; the browser's own never do. */
+const isBrowserFolder = (id: string) => !id.startsWith("fld_");
 
 export interface SaveResult {
   bookmark: Bookmark;
@@ -410,6 +430,9 @@ export class HeadlessLibrary {
     const trimmed = name.trim().slice(0, 200);
     if (!trimmed) throw new Error("A folder needs a name.");
     const next = { ...folder, name: trimmed, lastModifiedAt: Date.now() };
+    if (this.hooks.browser && isBrowserFolder(id) && !(await this.hooks.browser.renameFolder(id, trimmed))) {
+      throw new Error("The browser would not rename that folder.");
+    }
     await db.putFolders([next]);
     this.changed([], [], true);
     return next;
@@ -423,6 +446,14 @@ export class HeadlessLibrary {
     const problem = folderMoveProblem(view.folders, id, parentId);
     if (problem) throw new Error(problem);
     const next = { ...folder, parentId, lastModifiedAt: Date.now() };
+    if (this.hooks.browser && isBrowserFolder(id)) {
+      if (parentId && !isBrowserFolder(parentId)) {
+        throw new Error("A folder from the browser's bookmarks can only go inside another browser folder.");
+      }
+      if (!(await this.hooks.browser.moveFolder(id, parentId))) {
+        throw new Error("The browser would not move that folder. Its own top-level folders stay where they are.");
+      }
+    }
     await db.putFolders([next]);
     this.changed([], [], true);
     return next;
@@ -444,7 +475,35 @@ export class HeadlessLibrary {
       if (next) updated.push({ ...next, changedAt: now });
     }
     await this.writeRows(updated, activity);
+    await this.mirror(rows, updated);
     return { updated, missing: unique.filter((id) => !found.has(id)) };
+  }
+
+  /**
+   * Repeats a change in the browser's bookmarks for rows that live there too. After the
+   * library write, so a refusal never loses the change here; the browser's copy then
+   * drifts and the next sync settles it, as it does for the app's own edits.
+   */
+  private async mirror(before: Bookmark[], after: Bookmark[]): Promise<void> {
+    const browser = this.hooks.browser;
+    if (!browser) return;
+    const previous = new Map(before.map((row) => [row.id, row]));
+    for (const row of after) {
+      const old = previous.get(row.id);
+      if (!old || row.sourceId !== BROWSER_SOURCE || !row.url) continue;
+      try {
+        if (row.trashedAt && !old.trashedAt) {
+          await browser.removeBookmark(row.id);
+          continue;
+        }
+        if (row.folderId !== old.folderId && (row.folderId === null || isBrowserFolder(row.folderId))) {
+          await browser.moveBookmark(row.id, row.folderId);
+        }
+        if (row.title !== old.title) await browser.retitleBookmark(row.id, row.title);
+      } catch {
+        // Best effort, as above.
+      }
+    }
   }
 
   async createSmartCollection(name: string, query: string): Promise<SmartCollection> {

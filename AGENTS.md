@@ -48,7 +48,7 @@ Run `check`, `test`, `build` and `check:site` before calling a change done. CI r
 ## Rules that matter
 
 - **Nothing leaves the browser** except requests to sites in the user's own library, and only when a backend is connected. No analytics, telemetry, third-party scripts, fonts or CDNs. The website's Content Security Policy (`vercel.json`) enforces `'self'` only.
-- **No AI or language models.** Classification is rules and a topic vocabulary (`src/lib/classify.ts`); similarity is TF-IDF and perceptual hashes.
+- **No AI or language models in the app.** Classification is rules and a topic vocabulary (`src/lib/classify.ts`); similarity is TF-IDF and perceptual hashes. The one way out to a model is the Claude connector (`server/mcp`, `src/ext/mcp-link.ts`, `src/lib/mcp-ops.ts`): off until the person switches it on in Settings → Claude, local-only (127.0.0.1, paired by key), and it answers only what Claude asks. Keep it that way: nothing reaches Claude unless Claude asked for it.
 - **Network access goes through `src/lib/api.ts`**, never a direct cross-origin `fetch` in a component. On the server, every outbound request goes through `server/safe-fetch.ts`.
 - **Never more than five browser pages loading at once**, and a browser is fully closed before another opens. `server/tab-pool.ts` and the window gate in `src/ext/background.ts` enforce this; don't bypass them.
 - **Scale:** nothing in `App.tsx` may map, filter or sort the whole library. Ask `src/lib/engine.ts` for subsets. Libraries of 100k bookmarks must stay responsive.

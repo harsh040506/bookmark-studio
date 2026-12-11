@@ -171,6 +171,18 @@ With the extension installed, saving no longer means opening the library:
 
 Pages saved this way land in the library, not in the browser's own bookmarks.
 
+### Ask Claude about your bookmarks
+
+Connect Claude Desktop or Claude Code to your library and ask it things like *"what did I save about pricing pages last year?"*, *"read the five articles in Reading and tell me which are worth my evening"* or *"sort everything untagged in Design into folders"*. Claude searches with the same engine as the app, reads the saved text of each page, and, if you allow changes, saves, tags, files and tidies. Nothing is deleted outright: the most it does is move things to the trash.
+
+1. In the extension, open **Settings → Claude** and switch on **Let Claude use this library**. Switch on **Allow changes** too if you want Claude to organise.
+2. Download the connector from that page (one file, no install) and keep it somewhere permanent. It needs [Node.js](https://nodejs.org) 22 or newer.
+3. Paste the setup shown there into Claude: **Claude Desktop** → Settings → Developer → Edit Config, then restart Claude. **Claude Code** → run the one-line `claude mcp add` command shown.
+
+The connector is a small program Claude starts on your computer. It listens only on `127.0.0.1`, and the extension dials it, so your library never leaves the browser except for what Claude asks for. The two prove to each other that they share the pairing key before anything is answered, so another program or a web page can't use the connection. Claude can call 13 tools: an overview, search, read, folders, tags and smart collections, and, with changes allowed, save, update, folder changes, smart collections and the trash. The browser needs to be open with the extension for Claude to reach the library.
+
+To build the connector yourself: `npm run build:mcp` writes `dist/mcp/bookmark-studio-mcp.mjs`.
+
 ### On your own computer
 
 Every capability in **any** browser, with previews rendered by headless Chrome or Edge. Needs [Node.js](https://nodejs.org) 22.12 or newer.
@@ -221,7 +233,7 @@ docker run --rm -p 127.0.0.1:5174:5174 bookmark-studio
 
 - **Your library never leaves your browser.** It lives in IndexedDB on your device. There's no account, no sync service and no analytics. When the website and the extension share a library, they swap changes inside the browser.
 - **The only network requests go to the sites in your library**, and only when you've connected the extension or the local server. They carry no cookies and no referrer.
-- **No AI.** Categories come from rules, tags from a list of topics, "similar" from word statistics and "looks like" from image fingerprints. Nothing you save is sent to a model.
+- **No AI built in.** Categories come from rules, tags from a list of topics, "similar" from word statistics and "looks like" from image fingerprints. Nothing you save is sent to a model unless you [connect Claude](#ask-claude-about-your-bookmarks) yourself, and then only what Claude reads while you ask it to.
 
 The [privacy page](https://bookmark-studio-app.vercel.app/privacy) explains it in plain language, and [SECURITY.md](SECURITY.md) covers the threat model, including how requests to private network addresses are blocked.
 

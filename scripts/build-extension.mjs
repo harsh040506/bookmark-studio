@@ -68,6 +68,9 @@ await esbuild({ ...common, entryPoints: [path.join(ROOT, "src/ext/bridge-content
 await esbuild({ ...common, entryPoints: [path.join(ROOT, "src/ext/approve.ts")], outfile: path.join(OUT, "approve.js") });
 await esbuild({ ...common, entryPoints: [path.join(ROOT, "src/ext/popup.ts")], outfile: path.join(OUT, "popup.js") });
 copyFileSync(path.join(ROOT, "extension", "popup.html"), path.join(OUT, "popup.html"));
+// The Claude connector, offered for download in Settings → Claude, built from the same code.
+const { OUT: CONNECTOR } = await import("./build-mcp.mjs");
+copyFileSync(CONNECTOR, path.join(OUT, "bookmark-studio-mcp.mjs"));
 copyFileSync(path.join(ROOT, "extension", "approve.html"), path.join(OUT, "approve.html"));
 
 const manifest = JSON.parse(readFileSync(path.join(ROOT, "extension", "manifest.json"), "utf8"));
@@ -83,7 +86,7 @@ else if (process.env.VERCEL_GIT_REPO_OWNER && process.env.VERCEL_GIT_REPO_SLUG) 
 }
 writeFileSync(path.join(OUT, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 
-for (const required of ["index.html", "background.js", "bridge.js", "approve.html", "approve.js", "popup.html", "popup.js", "manifest.json", "icons/icon128.png"]) {
+for (const required of ["index.html", "background.js", "bridge.js", "approve.html", "approve.js", "popup.html", "popup.js", "bookmark-studio-mcp.mjs", "manifest.json", "icons/icon128.png"]) {
   if (!existsSync(path.join(OUT, required))) {
     console.error(`[build-extension] missing ${required}`);
     process.exit(1);
