@@ -3,6 +3,7 @@
  * label on the left and `<kbd>` chips on the right, one column on phones. Opened with `?`.
  */
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { IS_DESKTOP } from "@/lib/env";
 import { shortcutParts } from "@/lib/utils";
 
 const GROUPS: { title: string; rows: { label: string; keys: string[] }[] }[] = [
@@ -52,6 +53,18 @@ const GROUPS: { title: string; rows: { label: string; keys: string[] }[] }[] = [
   },
 ];
 
+// The extension's own commands work on any tab, so they belong on this sheet even though the
+// app never sees the key press. The Windows app has no extension, so it leaves them out.
+const BROWSER_GROUP = {
+  title: "Any page, with the extension",
+  rows: [
+    { label: "Save panel for this page", keys: ["alt+shift+B"] },
+    { label: "Save this page at once", keys: ["alt+shift+S"] },
+    { label: "Open the library", keys: ["alt+shift+L"] },
+  ],
+};
+const SHOWN = IS_DESKTOP ? GROUPS : [...GROUPS, BROWSER_GROUP];
+
 export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -60,7 +73,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>
         <div className="shortcuts">
-          {GROUPS.map((group) => (
+          {SHOWN.map((group) => (
             <div key={group.title} className="shortcut-group">
               <h3>{group.title}</h3>
               <dl>

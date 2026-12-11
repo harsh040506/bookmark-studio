@@ -479,7 +479,7 @@ export function SettingsDialog({
               />
               <Toggle
                 label="Index pictures"
-                hint="A perceptual hash and colour histogram, computed in this browser from stored images. Powers look-alikes and colour search."
+                hint={`A perceptual hash and colour histogram, computed ${IS_DESKTOP ? "on this computer" : "in this browser"} from stored images. Powers look-alikes and colour search.`}
                 cost="no network"
                 checked={settings.autoIndexVisuals}
                 onChange={(value) => onChange({ autoIndexVisuals: value })}
@@ -668,8 +668,8 @@ export function SettingsDialog({
                 <div className="min-w-0">
                   <div className="form-row-label text-danger-text">Clear the whole library</div>
                   <div className="form-row-hint bs-hint-wide">
-                    Deletes every bookmark, folder, board, collection and stored image in this browser. This cannot be undone — export a
-                    backup first.
+                    Deletes every bookmark, folder, board, collection and stored image {IS_DESKTOP ? "on this computer" : "in this browser"}. This
+                    cannot be undone — export a backup first.
                     {IS_EXTENSION ? ` Your ${BROWSER_NAME} bookmarks themselves are not touched.` : ""}
                   </div>
                 </div>
@@ -682,7 +682,7 @@ export function SettingsDialog({
                       description:
                         runtime.extension && runtime.net !== "extension" && settings.shareWithExtension
                           ? "Every bookmark, folder, board, collection and stored image in this browser will be deleted, here and in the connected extension, which shares this library. This cannot be undone."
-                          : "Every bookmark, folder, board, collection and stored image in this browser will be deleted. This cannot be undone.",
+                          : `Every bookmark, folder, board, collection and stored image ${IS_DESKTOP ? "on this computer" : "in this browser"} will be deleted. This cannot be undone.`,
                       confirmLabel: "Delete everything",
                       destructive: true,
                     });
