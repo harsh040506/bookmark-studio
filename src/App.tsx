@@ -23,6 +23,7 @@
 import {
   Copy,
   Download,
+  Filter,
   Import as ImportIcon,
   Inbox,
   Keyboard,
@@ -77,6 +78,7 @@ import { useLibrary } from "./hooks/useLibrary";
 import { useAppSafeguards } from "./hooks/useAppSafeguards";
 import { useRuntime } from "./hooks/useRuntime";
 import { useTheme } from "./hooks/useTheme";
+import { emptyCopy } from "./lib/empty-copy";
 import { materialise, select, type Scope } from "./lib/engine";
 import { expandQuery } from "./lib/fuzzy";
 import { folderAncestors, folderSubtree } from "./lib/library";
@@ -1160,32 +1162,47 @@ export default function App() {
         />
       );
     }
+    const copy = emptyCopy(route, format, Object.values(quickFilters).some(Boolean));
     return (
       <Empty
-        icon={<Inbox />}
-        title="Nothing here yet"
-        description="This place has no bookmarks in it. Move some in from the grid, or add one."
+        icon={copy.action === "everything" ? <Filter /> : <Inbox />}
+        title={copy.title}
+        description={copy.description}
         actions={
-          <Button size="sm" variant="outline" onClick={() => setShowAdd(true)}>
-            <Plus /> Add a link
-          </Button>
+          copy.action === "add" ? (
+            <Button size="sm" variant="outline" onClick={() => setShowAdd(true)}>
+              <Plus /> Add a link
+            </Button>
+          ) : copy.action === "everything" ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setQuickFilters(EMPTY_QUICK_FILTERS);
+                setFormat("all");
+              }}
+            >
+              Show everything
+            </Button>
+          ) : undefined
         }
       />
     );
-  }, [facets.total, missingPlace, navigate, search, parsed.chips.length, inTrash, route, settings.lookalikeStrength, settings.browserSync, settings.browserSyncChosen, runtime, loadingSample, openImport, loadSample, library]);
+  }, [facets.total, missingPlace, navigate, search, parsed.chips.length, inTrash, route, format, quickFilters, settings.lookalikeStrength, settings.browserSync, settings.browserSyncChosen, runtime, loadingSample, openImport, loadSample, library]);
 
   /* ----------------------------------------------------------------- render */
 
   /**
-   * How much the background pipeline still has to do, as one number.
+   * How many bookmarks the background pipeline is still working on, as one number.
    *
-   * `pending` is per-pass — screenshots, page reads, link checks, picture indexing,
-   * offline copies — and the toolbar wants the total. Summed here rather than in the
-   * pipeline because the split is genuinely useful elsewhere (a pass can be off).
+   * `pending` is per pass (screenshots, page reads, link checks, picture indexing, offline
+   * copies), and one bookmark usually waits in several of them. A sum counted it once per
+   * pass, so an 89-bookmark library read "filling in 170". The largest pass is the closest
+   * cheap figure that never exceeds the number of bookmarks actually waiting.
    */
   const pipelineBusy = library.pipeline.running;
   const pipelinePending = useMemo(
-    () => Object.values(library.pipeline.pending).reduce((sum, count) => sum + count, 0),
+    () => Math.max(0, ...Object.values(library.pipeline.pending)),
     [library.pipeline.pending],
   );
 
@@ -1354,9 +1371,9 @@ export default function App() {
             hydrating={library.hydrating}
             libraryEmpty={libraryEmpty}
             status={
-              pipelineBusy && pipelinePending ? (
-                <span className="inline-flex items-center gap-1">filling in {pipelinePending.toLocaleString()}</span>
-              ) : undefined
+              // No count here: the figure covers the whole library, and next to a folder's
+              // "9 items" it read as if the folder had more waiting than it holds.
+              pipelineBusy && pipelinePending ? <span className="inline-flex items-center gap-1">filling in details</span> : undefined
             }
             search={search}
             onSearch={setSearch}
