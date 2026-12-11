@@ -1,6 +1,33 @@
 # Changelog
 
-## 6.1.0
+## 7.0.0
+
+Bookmark Studio 7 saves from anywhere in the browser, connects your library to Claude, finds bookmarks by meaning on your own device, and runs as a Windows app with nothing else to install. Libraries from 6.x open as they are; nothing needs migrating.
+
+### Saving
+- **Save from the toolbar.** The extension's button opens a small save panel for the current page: title, folder (searchable, works from the keyboard), tags and a note. A page already in the library opens as itself, to change rather than save twice. **Open library** is one click away in the same panel.
+- **Save from the right-click menu.** Pages, links and images each have **Save to Bookmark Studio**. The toolbar button shows a tick when the save lands, or a mark when the page can't be saved.
+- **Save all tabs** puts every tab in the window into a new folder named for the date and time. Tabs already saved and browser pages are skipped.
+- **Keyboard shortcuts:** Alt+Shift+B opens the save panel, Alt+Shift+S saves the page at once, Alt+Shift+L opens the library.
+- Saving works with no Bookmark Studio window open. An open window picks the new bookmark up straight away.
+
+### Claude
+- **Ask Claude about your bookmarks.** Settings → Claude connects Claude Desktop or Claude Code to the library through a small connector (MCP) that runs on your computer. Claude can get an overview, search with the app's own search, read saved pages, and list folders, tags and smart collections.
+- **Let Claude organise, if you allow it.** With **Allow changes** on, Claude can save pages, add and remove tags, file and retitle bookmarks, add notes, make, rename and move folders, make smart collections and move bookmarks to the trash. Nothing is deleted outright, and every change appears in the activity log.
+- Off until you switch it on. The connector listens only on 127.0.0.1, the extension dials it, and both prove they hold the same pairing key before anything is answered. A new key cuts off every earlier setup.
+- Changes Claude makes to bookmarks that came from the browser are made in the browser's bookmarks too, as when you make them in the app.
+
+### Search by meaning
+- **Find bookmarks by what they're about, not only by their words.** Switch on **Search by meaning** in Settings → Appearance and a search for "cheap flights" also finds the budget airline you saved under another name. Word matches still come first; matches by meaning fill in after them, and every filter applies to both.
+- It runs on your device. Switching it on downloads a small model (potion-base-8M by Minish Lab, MIT licence, about 30 MB) from Hugging Face once; after that nothing is fetched and nothing you save or search is sent anywhere. **Turn off and remove the model** takes it off again.
+- Claude's searches use it too when it's on, and say when a result came from meaning.
+- "No AI" is now "no cloud AI" across the app, the README and the website.
+
+### Windows app
+- **Bookmark Studio as a Windows program.** An installer puts it in the Start menu with its own window. It has the local server built in, so previews, link checks and full-text search work with nothing else installed: no Node.js, no browser extension. Screenshots use the Edge that comes with Windows.
+- **Claude without a download.** Settings → Claude in the app hands Claude a setup that runs the connector the app already carries, on the app's own program.
+- The installer is per user, needs no administrator rights, and isn't signed, so Windows asks once before running it (**More info → Run anyway**). The **Windows app** workflow builds it on GitHub and keeps it as a download on the run's page; `npm run dist:win` builds it on a Windows computer.
+- The app keeps its own library. Move one across with a backup file (Settings → Data).
 
 ### Importing
 - **Six more places to import from:** Omnivore, mymind, Karakeep (formerly Hoarder), Linkwarden, Toby and OneTab, for 34 sources in all. Each keeps what that app keeps: Toby's lists and Linkwarden's collections become folders, Omnivore's labels and Karakeep's tags become tags, notes, favourites and archived items come across, and OneTab's groups of tabs become a folder each. The dialog recognises each file without being told which app it came from.
@@ -13,37 +40,12 @@
 ### Rediscover
 - **A view of what you forgot you saved:** bookmarks added over three months ago and never opened. It appears in the sidebar and the command palette once there are any, and Claude can ask for it too.
 
-### Checks
-- Every pull request now loads the built extension in a real Chrome on GitHub and drives it end to end, as `npm run test:smoke` does locally.
-
-### Windows app
-- **Bookmark Studio as a Windows program.** An installer puts it in the Start menu with its own window. It has the local server built in, so previews, link checks and full-text search work with nothing else installed: no Node.js, no browser extension. Screenshots use the Edge that comes with Windows.
-- **Claude without a download.** Settings → Claude in the app hands Claude a setup that runs the connector the app already carries, on the app's own program.
-- The installer is per user, needs no administrator rights, and isn't signed, so Windows asks once before running it (**More info → Run anyway**). The **Windows app** workflow builds it on GitHub and keeps it as a download on the run's page; `npm run dist:win` builds it on a Windows computer.
-- The app keeps its own library. Move one across with a backup file (Settings → Data).
-
-### Search by meaning
-- **Find bookmarks by what they're about, not only by their words.** Switch on **Search by meaning** in Settings → Appearance and a search for "cheap flights" also finds the budget airline you saved under another name. Word matches still come first; matches by meaning fill in after them, and every filter applies to both.
-- It runs on your device. Switching it on downloads a small model (potion-base-8M by Minish Lab, MIT licence, about 30 MB) from Hugging Face once; after that nothing is fetched and nothing you save or search is sent anywhere. **Turn off and remove the model** takes it off again.
-- Claude's searches use it too when it's on, and say when a result came from meaning.
-- "No AI" is now "no cloud AI" across the app, the README and the website.
-
-### Claude
-- **Ask Claude about your bookmarks.** Settings → Claude connects Claude Desktop or Claude Code to the library through a small connector (MCP) that runs on your computer. Claude can get an overview, search with the app's own search, read saved pages, and list folders, tags and smart collections.
-- **Let Claude organise, if you allow it.** With **Allow changes** on, Claude can save pages, add and remove tags, file and retitle bookmarks, add notes, make, rename and move folders, make smart collections and move bookmarks to the trash. Nothing is deleted outright, and every change appears in the activity log.
-- Off until you switch it on. The connector listens only on 127.0.0.1, the extension dials it, and both prove they hold the same pairing key before anything is answered. A new key cuts off every earlier setup.
-- Changes Claude makes to bookmarks that came from the browser are made in the browser's bookmarks too, as when you make them in the app.
-
-### Saving
-- **Save from the toolbar.** The extension's button opens a small save panel for the current page: title, folder (searchable, works from the keyboard), tags and a note. A page already in the library opens as itself, to change rather than save twice. **Open library** is one click away in the same panel.
-- **Save from the right-click menu.** Pages, links and images each have **Save to Bookmark Studio**. The toolbar button shows a tick when the save lands, or a mark when the page can't be saved.
-- **Save all tabs** puts every tab in the window into a new folder named for the date and time. Tabs already saved and browser pages are skipped.
-- **Keyboard shortcuts:** Alt+Shift+B opens the save panel, Alt+Shift+S saves the page at once, Alt+Shift+L opens the library.
-- Saving works with no Bookmark Studio window open. An open window picks the new bookmark up straight away.
-
 ### Firefox
 - **A Firefox install that stays.** `npm run sign:firefox` and a manual **Sign Firefox extension** workflow get the build signed by Mozilla for free, without publishing it, so it survives a restart. The README walks through it.
 - The Firefox build states that it collects no data, which Mozilla now requires before it signs an add-on.
+
+### Checks
+- Every pull request now loads the built extension in a real Chrome on GitHub and drives it end to end, as `npm run test:smoke` does locally.
 
 ## 6.0.0
 

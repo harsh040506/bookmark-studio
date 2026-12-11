@@ -6,7 +6,7 @@
  * more place to forget on every release. `server/__tests__/version.test.ts` fails if this
  * and `package.json` ever disagree.
  */
-export const VERSION = "6.1.0";
+export const VERSION = "7.0.0";
 
-/** "6", for the name the local server gives the sites it reads. */
+/** "7", for the name the local server gives the sites it reads. */
 export const MAJOR_VERSION = VERSION.split(".")[0];

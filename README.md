@@ -6,14 +6,14 @@
 
 ### You saved it for a reason. Now you can find it.
 
-A free, private bookmark manager that runs in your browser. Bring in years of bookmarks from any browser or service,<br>
+A free, private bookmark manager that runs in your browser or as a Windows app. Bring in years of bookmarks from any browser or service,<br>
 then search them properly, see every page at a glance, and clear out the dead links and duplicates.
 
 [![CI](https://github.com/harsh040506/bookmark-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh040506/bookmark-studio/actions/workflows/ci.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-1f1e1d)](LICENSE)
-[![Version 6.1.0](https://img.shields.io/badge/version-6.1.0-1f1e1d)](CHANGELOG.md)
+[![Version 7.0.0](https://img.shields.io/badge/version-7.0.0-1f1e1d)](CHANGELOG.md)
 
-**[Open the app](https://bookmark-studio-app.vercel.app)** · [Get the extension](#the-browser-extension) · [Run it yourself](#on-your-own-computer) · [Privacy](https://bookmark-studio-app.vercel.app/privacy)
+**[Open the app](https://bookmark-studio-app.vercel.app)** · [Get the extension](#the-browser-extension) · [Windows app](#the-windows-app) · [Run it yourself](#on-your-own-computer) · [Privacy](https://bookmark-studio-app.vercel.app/privacy)
 
 No account · No tracking · No cloud AI · Works offline
 
@@ -41,10 +41,12 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 | When this happens | Bookmark Studio |
 | --- | --- |
 | Your bookmarks are spread across browsers and apps | Imports from **34 sources**, including every major browser, Pocket, Instapaper, Omnivore, Raindrop, Pinboard, Karakeep, Linkwarden, Toby, OneTab, Notion and plain CSV. It shows exactly what will arrive first, and any import can be undone. |
-| You remember the idea, not the title | Searches the **text of the page itself**, forgives typos, and understands filters like `site:github.com`, `kind:video` or "saved last month". |
+| Saving a page means a trip to the bookmark manager | **Saves in one click** from the toolbar, the right-click menu or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, straight into a folder with tags and a note. |
+| You remember the idea, not the title | Searches the **text of the page itself**, forgives typos, understands filters like `site:github.com`, `kind:video` or "saved last month", and can **search by meaning** on your own device. |
 | A list of links tells you nothing | Shows **every page as a preview**, in a grid, masonry or compact list. Only what's on screen is drawn, so big libraries stay smooth. |
 | Links have quietly died | **Checks every link**, flags dead and moved pages, and finds the Internet Archive's copy. |
 | Duplicates pile up | **Finds and merges duplicates** in one step, and the merge can be undone. |
+| You want help sorting it all | **Connects to Claude**, so you can ask what you saved about a topic or have Claude tag and file things. Off until you switch it on. |
 | You're worried about where your data goes | Keeps your library **in your browser, on your device**. No account, no server holding your bookmarks, no analytics, no cloud AI. |
 
 <table>
@@ -127,7 +129,7 @@ It's the same app every way. Pick whichever suits you.
 
 Nothing to install. Import, search, organise, tag and export. Install it from the address bar and it works offline like a regular app.
 
-A web page can't read other websites on its own, so page previews, link checks and full-text search need the extension or the local server. The app tells you plainly which one you're using and what each adds.
+A web page can't read other websites on its own, so page previews, link checks and full-text search need the extension, the Windows app or the local server. The app tells you plainly which one you're using and what each adds.
 
 ### The browser extension
 
@@ -179,7 +181,7 @@ Connect Claude Desktop or Claude Code to your library and ask it things like *"w
 2. Download the connector from that page (one file, no install) and keep it somewhere permanent. It needs [Node.js](https://nodejs.org) 22 or newer. The Windows app skips this step: its setup runs the connector it already has.
 3. Paste the setup shown there into Claude: **Claude Desktop** → Settings → Developer → Edit Config, then restart Claude. **Claude Code** → run the one-line `claude mcp add` command shown.
 
-The connector is a small program Claude starts on your computer. It listens only on `127.0.0.1`, and the extension dials it, so your library never leaves the browser except for what Claude asks for. The two prove to each other that they share the pairing key before anything is answered, so another program or a web page can't use the connection. Claude can call 13 tools: an overview, search, read, folders, tags and smart collections, and, with changes allowed, save, update, folder changes, smart collections and the trash. The browser needs to be open with the extension for Claude to reach the library.
+The connector is a small program Claude starts on your computer. It listens only on `127.0.0.1`, and the extension dials it, so your library never leaves the browser except for what Claude asks for. The two prove to each other that they share the pairing key before anything is answered, so another program or a web page can't use the connection. Claude can call 13 tools: an overview, search, read, folders, tags and smart collections, and, with changes allowed, save, update, folder changes, smart collections and the trash. Claude reaches the library while the browser with the extension, or the Windows app, is open.
 
 To build the connector yourself: `npm run build:mcp` writes `dist/mcp/bookmark-studio-mcp.mjs`.
 
@@ -248,8 +250,8 @@ docker run --rm -p 127.0.0.1:5174:5174 bookmark-studio
 
 ## Private by design
 
-- **Your library never leaves your browser.** It lives in IndexedDB on your device. There's no account, no sync service and no analytics. When the website and the extension share a library, they swap changes inside the browser.
-- **The only network requests go to the sites in your library**, and only when you've connected the extension or the local server. They carry no cookies and no referrer. The one exception is opt-in: switching on search by meaning downloads its model from Hugging Face once.
+- **Your library never leaves your device.** It lives in your browser's IndexedDB, or inside the Windows app. There's no account, no sync service and no analytics. When the website and the extension share a library, they swap changes inside the browser.
+- **The only network requests go to the sites in your library**, and only when you've connected the extension, the Windows app or the local server. They carry no cookies and no referrer. The one exception is opt-in: switching on search by meaning downloads its model from Hugging Face once.
 - **No cloud AI.** Categories come from rules, tags from a list of topics, "similar" from word statistics and "looks like" from image fingerprints. Search by meaning, if you switch it on, runs a small model on your own device. Nothing you save is sent to a model unless you [connect Claude](#ask-claude-about-your-bookmarks) yourself, and then only what Claude reads while you ask it to.
 
 The [privacy page](https://bookmark-studio-app.vercel.app/privacy) explains it in plain language, and [SECURITY.md](SECURITY.md) covers the threat model, including how requests to private network addresses are blocked.
@@ -265,7 +267,7 @@ Yes. It's open source under the MIT licence, with no paid tier and no account.
 <details>
 <summary><b>What happens if I clear my browser data?</b></summary>
 
-The library is stored by your browser, so clearing this site's data deletes it. Export a backup from **Settings** now and then. It's one file you can import anywhere.
+The library is stored by your browser, so clearing this site's data deletes it. Keep a backup: the app offers one when a month has gone by without one, and **Settings → Data** makes one any time. It's one file you can import anywhere.
 </details>
 
 <details>
@@ -279,7 +281,7 @@ Within one browser, the website and the extension share a library: while the ext
 <details>
 <summary><b>Can I get my bookmarks out again?</b></summary>
 
-Always. Export to the standard bookmarks HTML file that every browser imports, a complete JSON backup, or CSV.
+Always. Export to the standard bookmarks HTML file that every browser imports, a complete JSON backup, CSV or Markdown.
 </details>
 
 <details>
