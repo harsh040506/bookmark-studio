@@ -15,7 +15,7 @@ export const SITE = {
   locale: "en_US",
   tagline: "A calm home for everything you save.",
   summary:
-    "Bookmark Studio is a free, open-source bookmark manager that runs in your browser. It imports bookmarks from any browser or service, searches them properly, finds dead links and duplicates, and shows every page as a preview. Your library stays on your device: there is no account, no tracking and no cloud AI.",
+    "Bookmark Studio is a free, open-source bookmark manager that runs in your browser or as a Windows app. It imports bookmarks from any browser or service, searches them properly, finds dead links and duplicates, and shows every page as a preview. Your library stays on your device: there is no account, no tracking and no cloud AI.",
 };
 
 /**
@@ -76,6 +76,8 @@ export const PAGES = [
         blocks: [
           { h3: "Bring everything in" },
           { p: "Import from **34 sources**: Chrome, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari and other browsers; Pocket, Instapaper, Readwise Reader, Omnivore and mymind; Raindrop.io, Pinboard, Karakeep, Linkwarden, Toby, OneTab and other bookmarking services; Notion and Evernote exports; and plain HTML, CSV, JSON or a list of links. The source is detected, you preview exactly what will arrive, and any import can be undone later. Folders, dates, tags and your own ordering carry over." },
+          { h3: "Save in one click" },
+          { p: "With the extension, the toolbar button opens a small save panel for the page you are on: title, folder, tags and a note, already filled in. Pages, links and images can be saved from the right-click menu, every tab in a window can go into a new folder at once, and `Alt Shift S` saves without a second look." },
           { h3: "Find anything" },
           {
             ul: [
@@ -83,6 +85,8 @@ export const PAGES = [
               "Filters you can type: `tag:design`, `site:github.com`, `is:dead`, `kind:video`, `before:2024`.",
               "Plain English works too: \"saved last month\", \"never opened\", \"older than a year\".",
               "A command palette (`Ctrl K` or `⌘ K`) for every bookmark, folder and command.",
+              "Search by meaning, if you switch it on: \"cheap flights\" also finds the budget airline you saved under another name. It runs on your own device.",
+              "Rediscover brings back bookmarks you saved months ago and never opened.",
             ],
           },
           { h3: "See every page" },
@@ -97,8 +101,10 @@ export const PAGES = [
           },
           { h3: "Organise your way" },
           { p: "Folders nested as deep as you like, boards and tags, smart collections that fill themselves from a saved search, notes and highlights. Every folder shows the path above it, and moving a bookmark or a whole folder is a searchable list, not a scroll. Every destructive action can be undone, and an activity log shows what changed." },
+          { h3: "Ask Claude about your bookmarks" },
+          { p: "Connect Claude Desktop or Claude Code in **Settings → Claude** and ask what you saved about a topic, or have Claude tag, file and tidy your library. It reads only what it asks for, makes changes only if you allow them, and nothing is ever deleted outright. The connection runs on your own computer and is off until you switch it on." },
           { h3: "Take it with you" },
-          { p: "Export to the standard bookmarks file every browser imports, a complete JSON backup or CSV, or share a view as a single web page with the pictures inside. Your library is never locked in." },
+          { p: "Export to the standard bookmarks file every browser imports, a complete JSON backup, CSV or Markdown, or a pack sized to paste into an AI chat. Share a view as a single web page with the pictures inside. The Windows app keeps a daily backup on its own, and the website reminds you when one is due. Your library is never locked in." },
         ],
       },
       {
@@ -111,7 +117,7 @@ export const PAGES = [
       },
       {
         id: "ways-to-use",
-        heading: "Three ways to use it",
+        heading: "Four ways to use it",
         blocks: [
           {
             table: {
@@ -119,11 +125,12 @@ export const PAGES = [
               rows: [
                 ["**The website**", "Nothing to install. Import, search, organise and export. Install it as an app from the address bar and it works offline."],
                 ["**The browser extension**", "For Chrome, Edge, Brave, Arc, Opera, Vivaldi and Firefox 128 or newer. Adds page previews, link checks and full-text search, keeps your browser's bookmarks in sync both ways, and shares one library with the website."],
+                ["**The Windows app**", "Installs from one file and opens in its own window, with previews, link checks, full-text search and Claude built in. Nothing else to install, and a backup is kept every day."],
                 ["**On your own computer**", "Every capability in any browser, with previews rendered by headless Chrome. Needs Node.js 22.12 or newer, or Docker."],
               ],
             },
           },
-          { p: "A web page cannot read other websites by itself, so previews and link checks need the extension or the local server. The app tells you plainly which one you are using and what each adds." },
+          { p: "A web page cannot read other websites by itself, so previews and link checks need the extension, the Windows app or the local server. The app tells you plainly which one you are using and what each adds." },
         ],
       },
       {
@@ -149,7 +156,7 @@ export const PAGES = [
           { h3: "Do I need an account?" },
           { p: "No. There is nothing to sign up for." },
           { h3: "Where are my bookmarks stored?" },
-          { p: "In your browser's own storage (IndexedDB), on your device. Clearing this site's data in your browser deletes the library, so export a backup from **Settings** now and then." },
+          { p: "In your browser's own storage (IndexedDB), on your device. Clearing this site's data in your browser deletes the library, so keep a backup: the app reminds you when one is due, and the Windows app saves one every day." },
           { h3: "Can I use it on more than one device?" },
           { p: "Each browser keeps its own library. To move a library, export a backup on one device and import it on the other. With the extension, each browser's own bookmark sync (such as Chrome sync) carries your bookmarks between devices. Within one browser, the website and the extension share a library." },
           { h3: "Does it work offline?" },
@@ -159,7 +166,7 @@ export const PAGES = [
           { h3: "How big a library can it handle?" },
           { p: "It is tested at 10,000 bookmarks in folders eight levels deep. Only what is on screen is drawn, so larger libraries stay smooth, and reading pages for previews never loads more than five at once." },
           { h3: "Can I get my bookmarks out again?" },
-          { p: "Always. Export to the standard bookmarks HTML file, JSON or CSV at any time." },
+          { p: "Always. Export to the standard bookmarks HTML file, JSON, CSV or Markdown at any time." },
         ],
       },
       {
@@ -183,8 +190,8 @@ export const PAGES = [
     og: { image: "og/privacy-3.png", alt: "Your library never leaves your browser. Bookmark Studio privacy." },
     eyebrow: "Privacy",
     heading: "Your library never leaves your browser",
-    lede: "This page explains, in plain language, what Bookmark Studio stores, what it sends over the network, and how you stay in control. It covers the website, the browser extension and the local server.",
-    updated: "2026-11-10",
+    lede: "This page explains, in plain language, what Bookmark Studio stores, what it sends over the network, and how you stay in control. It covers the website, the browser extension, the Windows app and the local server.",
+    updated: "2026-12-11",
     sections: [
       {
         id: "summary",
@@ -206,6 +213,7 @@ export const PAGES = [
         blocks: [
           { p: "Your library lives in your browser's IndexedDB storage, and a few preferences (such as the theme) live in its local storage. Both belong to this site in your browser only. They are needed for the app to do what you ask, so the app does not show a cookie banner." },
           { p: "If you use the extension, it keeps its copy of the library in the extension's own storage, in the same browser profile. While the extension is connected to this site, the two copies swap changes so they stay the same (you can switch this off in **Settings → Background**). That exchange happens inside your browser and never touches the network. Screenshots and offline copies stay in the copy that made them. If you run the local server, rendered previews are cached on your own disk, in a folder you can delete." },
+          { p: "The Windows app keeps its library inside the app's own storage on your computer. With automatic backups on (**Settings → Data**), it also writes one backup file a day to **Documents › Bookmark Studio backups** and keeps the last seven. Nothing leaves the computer." },
         ],
       },
       {
@@ -218,7 +226,7 @@ export const PAGES = [
               "**Reading pages and checking links.** Only when you connect the extension or the local server, the app fetches the pages in your library to make previews, read their text and check whether they still work. Those requests go straight to each site, without cookies and without a referrer, the same as if you had opened the page yourself.",
               "**Archived copies.** When a link is dead, the app can ask the Internet Archive's Wayback Machine whether it has a copy of that address.",
               "**Hugging Face, only if you switch on search by meaning.** Switching it on in **Settings → Appearance** downloads a small public language model (about 30 MB) from Hugging Face once, and your browser keeps it. The request carries no bookmark, search or cookie; Hugging Face sees what any download sees, such as your IP address, under [its privacy policy](https://huggingface.co/privacy). After that, search by meaning runs entirely on your device.",
-              "**Claude, only if you connect it.** In **Settings → Claude** you can let Claude Desktop or Claude Code use your library. The extension then answers a small program on your own computer, which Claude starts, and only what Claude asks for (a search, the bookmarks it reads, the changes you allowed) goes to Claude, under [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy). It is off until you switch it on, and switching it off ends it.",
+              "**Claude, only if you connect it.** In **Settings → Claude** you can let Claude Desktop or Claude Code use your library. The extension, or the Windows app, then answers a small program on your own computer, which Claude starts, and only what Claude asks for (a search, the bookmarks it reads, the changes you allowed) goes to Claude, under [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy). It is off until you switch it on, and switching it off ends it.",
             ],
           },
           { p: "No bookmark, note or search ever goes to a Bookmark Studio server, because there isn't one." },
@@ -246,7 +254,7 @@ export const PAGES = [
         blocks: [
           {
             ul: [
-              "**Export** everything at any time from **Settings** as HTML, JSON or CSV.",
+              "**Export** everything at any time from **Settings** as HTML, JSON, CSV or Markdown.",
               "**Delete** everything with **Settings → Clear library**, or by clearing this site's data in your browser. While the website and the extension share a library, clearing it in one clears both. Removing the extension deletes its copy.",
               "**Copy diagnostics** in **Settings → About** copies recent errors for a bug report. It stays on your clipboard until you choose to paste it somewhere, and web addresses in it are cut to the site name.",
             ],

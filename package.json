@@ -1,10 +1,10 @@
 {
   "name": "bookmark-studio",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "A local-first bookmark manager and knowledge base. Runs as a website, a Chrome extension, or a small local server, all from one codebase. No account, no cloud AI, no tracking.",
+  "description": "A local-first bookmark manager and knowledge base. Runs as a website, a browser extension, a Windows app or a small local server, all from one codebase. No account, no cloud AI, no tracking.",
   "keywords": [
     "bookmarks",
     "bookmark-manager",
