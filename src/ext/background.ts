@@ -49,6 +49,8 @@ import {
   originOf,
   promptForApproval,
 } from "./bridge-host";
+import { browserMirror } from "./browser-mirror";
+import { installLink, linkStatus } from "./mcp-link";
 import { HeadlessLibrary } from "../lib/headless";
 import { answerPopup, installMenus, installQuickSave, type PopupRequest } from "./quick-save";
 
@@ -379,6 +381,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === "claude-status") {
+    // Settings → Claude, in an extension window.
+    if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return undefined;
+    void linkStatus().then(sendResponse);
+    return true;
+  }
+
   if (message.type === "popup") {
     // The toolbar popup: an extension page, so it is trusted to save, never a site.
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return undefined;
@@ -486,6 +495,7 @@ chrome.action.onClicked.addListener(() => void openApp());
   queue is woken to read the new page.
 */
 const library = new HeadlessLibrary({
+  browser: browserMirror,
   afterWrite: ({ changed }) => {
     void announceLibraryChange().catch(() => undefined);
     if (changed.length) void noteWorkPending();
@@ -493,6 +503,8 @@ const library = new HeadlessLibrary({
 });
 const quickSaveDeps = { library, openApp };
 installQuickSave(quickSaveDeps);
+// The connection to Claude (Settings → Claude), off until the person switches it on.
+installLink(library);
 
 chrome.runtime.onInstalled.addListener((details) => {
   installMenus();

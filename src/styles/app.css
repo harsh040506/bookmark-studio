@@ -359,6 +359,8 @@ input[type="file"].sr-only { position: absolute; }
 .bs-steps code, .bs-settings-text code { font: .875em var(--font-mono); padding: .1em .3em; border-radius: 4px; background: var(--code-bg); }
 .bs-code { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 8px; background: var(--pre-bg); color: var(--pre-fg); }
 .bs-code code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: 12.5px/1.6 var(--font-mono); font-variant-ligatures: none; }
+.bs-code.is-block { align-items: flex-start; padding-top: 8px; padding-bottom: 8px; }
+.bs-code.is-block code { white-space: pre; }
 .bs-activity { display: flex; flex-direction: column; max-height: 180px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .bs-activity li { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 12.5px; border-top: 1px solid var(--border); }
 .bs-activity li:first-child { border-top: 0; }

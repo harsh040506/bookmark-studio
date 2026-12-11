@@ -2,6 +2,12 @@
 
 ## 6.1.0
 
+### Claude
+- **Ask Claude about your bookmarks.** Settings → Claude connects Claude Desktop or Claude Code to the library through a small connector (MCP) that runs on your computer. Claude can get an overview, search with the app's own search, read saved pages, and list folders, tags and smart collections.
+- **Let Claude organise, if you allow it.** With **Allow changes** on, Claude can save pages, add and remove tags, file and retitle bookmarks, add notes, make, rename and move folders, make smart collections and move bookmarks to the trash. Nothing is deleted outright, and every change appears in the activity log.
+- Off until you switch it on. The connector listens only on 127.0.0.1, the extension dials it, and both prove they hold the same pairing key before anything is answered. A new key cuts off every earlier setup.
+- Changes Claude makes to bookmarks that came from the browser are made in the browser's bookmarks too, as when you make them in the app.
+
 ### Saving
 - **Save from the toolbar.** The extension's button opens a small save panel for the current page: title, folder (searchable, works from the keyboard), tags and a note. A page already in the library opens as itself, to change rather than save twice. **Open library** is one click away in the same panel.
 - **Save from the right-click menu.** Pages, links and images each have **Save to Bookmark Studio**. The toolbar button shows a tick when the save lands, or a mark when the page can't be saved.

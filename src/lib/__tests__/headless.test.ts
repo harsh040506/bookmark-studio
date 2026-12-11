@@ -160,4 +160,40 @@ describe("HeadlessLibrary", () => {
   it("names a tabs folder by the moment", () => {
     expect(headless.tabsFolderName(new Date(2026, 11, 11, 14, 5))).toBe("Tabs · 11 Dec 2026, 14:05");
   });
+
+  it("repeats changes to the browser's own bookmarks in the browser", async () => {
+    const browser = {
+      moveBookmark: vi.fn(async () => true),
+      retitleBookmark: vi.fn(async () => true),
+      removeBookmark: vi.fn(async () => true),
+      moveFolder: vi.fn(async () => true),
+      renameFolder: vi.fn(async () => true),
+    };
+    const library = new headless.HeadlessLibrary({ browser });
+    await db.putFolders([
+      { id: "10", name: "Bar folder", parentId: null, addedAt: 1 },
+      { id: "11", name: "Other", parentId: null, addedAt: 1 },
+    ]);
+    const synced = { ...headless.bookmarkForSave({ url: "https://synced.example/" }, new Map()), id: "42", sourceId: "chrome" };
+    const local = headless.bookmarkForSave({ url: "https://local.example/" }, new Map());
+    await db.putBookmarks([synced, local]);
+    library.invalidate();
+
+    await library.patch(["42", local.id], (row) => ({ ...row, folderId: "10", title: "Renamed" }), { kind: "move", summary: "t" });
+    expect(browser.moveBookmark).toHaveBeenCalledTimes(1);
+    expect(browser.moveBookmark).toHaveBeenCalledWith("42", "10");
+    expect(browser.retitleBookmark).toHaveBeenCalledTimes(1);
+    expect(browser.retitleBookmark).toHaveBeenCalledWith("42", "Renamed");
+
+    await library.patch(["42"], (row) => ({ ...row, trashedAt: Date.now() }), { kind: "trash", summary: "t" });
+    expect(browser.removeBookmark).toHaveBeenCalledTimes(1);
+    expect(browser.removeBookmark).toHaveBeenCalledWith("42");
+
+    await library.renameFolder("10", "Reading");
+    expect(browser.renameFolder).toHaveBeenCalledWith("10", "Reading");
+    const mine = await library.createFolder("Mine");
+    await expect(library.moveFolder("10", mine.id)).rejects.toThrow(/browser folder/);
+    browser.moveFolder.mockResolvedValueOnce(false);
+    await expect(library.moveFolder("10", "11")).rejects.toThrow(/would not move/);
+  });
 });
