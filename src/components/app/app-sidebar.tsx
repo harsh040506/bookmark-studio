@@ -322,8 +322,8 @@ function FolderTree({
 
   /*
     Open the tree down to wherever the person is. A folder reached from search, the command
-    palette, a bookmark's detail panel or a reload used to leave the tree closed, so in a
-    library nested several levels deep nothing showed where they were. Only when the place
+    palette, a bookmark's detail panel or a reload would otherwise leave the tree closed, so in a
+    library nested several levels deep nothing would show where they were. Only when the place
     changes: folders they have since closed stay closed.
   */
   useEffect(() => {

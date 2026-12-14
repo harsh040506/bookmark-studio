@@ -284,8 +284,8 @@ export function useBrowserSync(core: LibraryCore) {
   /*
     Start browser sync when the extension turns up after the library opened: it was
     installed or allowed while the tab was open, or its bridge answered after the first
-    probe. Sync used to be attempted once, on mount, and a late extension meant new
-    bookmarks only appeared after a reload.
+    probe. Trying only once, on mount, would leave a late extension's new bookmarks
+    hidden until a reload.
   */
   useEffect(() => {
     if (loading || IS_EXTENSION) return;

@@ -556,8 +556,8 @@ function blockedBecause(): PipelineState["reason"] {
   if (yielded) return "yielded";
   if (!TASK_KINDS.some((kind) => enabled(kind))) return "off";
   /*
-    A hidden tab keeps working. Pausing it meant a library only filled in while someone
-    sat watching it, which on a few thousand bookmarks is never. `hidden` now only
+    A hidden tab keeps working. Pausing it would mean a library only filled in while
+    someone sat watching it, which on a few thousand bookmarks is never. `hidden` only
     changes ordering (nothing is "on screen"), and the token bucket keeps the pace polite.
   */
   return "working";

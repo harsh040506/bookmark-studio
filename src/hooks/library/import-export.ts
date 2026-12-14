@@ -430,7 +430,7 @@ export function useImportExport(core: LibraryCore) {
 
       /*
         An export is built as one string in memory. A very large library can exceed what the
-        browser allows for a single string, and that used to end the click with nothing: no
+        browser allows for a single string, and that would end the click with nothing: no
         file, no message. Caught here so the person is told, and told what still works.
       */
       try {

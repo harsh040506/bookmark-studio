@@ -447,13 +447,13 @@ api.get("/metadata", fetchLimiter, async (req, res) => {
       }
 
       /*
-        Capped read, and now actually capped.
+        A capped read, capped while reading.
 
-        This previously buffered the whole body and *then* sliced it, which bounded the
-        string handed to the parser but not the memory used to produce it: a page that
-        streams without a `Content-Length` — or lies about one — was downloaded in full
-        before the slice ran. `readTruncated` stops pulling at the ceiling and cancels the
-        rest, so an enormous document costs one chunk past the limit instead of all of it.
+        Buffering the whole body and *then* slicing it would bound the string handed to the
+        parser but not the memory used to produce it: a page that streams without a
+        `Content-Length`, or lies about one, would be downloaded in full before the slice
+        ran. `readTruncated` stops pulling at the ceiling and cancels the rest, so an
+        enormous document costs one chunk past the limit instead of all of it.
 
         A truncated document is still worth parsing: titles, meta tags and the opening
         headings are what this extracts, and every one of them is near the top. Cheerio is
@@ -696,12 +696,12 @@ api.get("/image", assetLimiter, async (req, res) => {
     }
 
     /*
-      One bounded read replaces the declared-length check plus a full buffer.
+      One bounded read, rather than a declared-length check plus a full buffer.
 
-      The old pair looked like a belt-and-braces size guard and was neither: the header
-      check only fired when the remote server volunteered a length, and the check after
-      `arrayBuffer()` ran once the bytes were already in the heap — which is the exact
-      moment it was supposed to prevent. `readCapped` performs both halves, and enforces
+      That pair looks like a belt-and-braces size guard and is neither: the header check
+      only fires when the remote server volunteers a length, and a check after
+      `arrayBuffer()` runs once the bytes are already in the heap, which is the exact
+      moment it is supposed to prevent. `readCapped` performs both halves, and enforces
       the second one against the bytes as they arrive.
     */
     const buffer = await readCapped(response, MAX_IMAGE_BYTES);

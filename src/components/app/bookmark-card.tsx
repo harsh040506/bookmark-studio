@@ -159,11 +159,10 @@ function CardBase({ bookmark, selected, selecting, chrome }: ItemProps) {
             The footer, which is deliberately two lines and never three.
              
             A card in a grid is an identifier, not a summary: what the reader needs is
-            "which page is this" — a mark, a title, and where it came from. The
-            description used to sit here as a third block and it did two bad things at
-            once: it pushed the picture out of the card's own frame, and because
-            descriptions vary wildly in length it made every card a slightly different
-            shape. It is still shown when pictures are off, where the card has nothing
+            "which page is this": a mark, a title, and where it came from. The
+            description as a third block would do two bad things at once: push the
+            picture out of the card's own frame, and, because descriptions vary wildly
+            in length, make every card a slightly different shape. It is still shown when pictures are off, where the card has nothing
             else to go on, and it is always in the detail panel and the list.
           */}
           <div className="bs-item-body">

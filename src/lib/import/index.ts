@@ -199,8 +199,8 @@ export async function runImport(options: RunImportOptions): Promise<ImportOutcom
 
     /*
       A worker that dies (out of memory on a huge file, a script that failed to load) sends
-      no reply at all. Without this the import never finished: the progress bar stayed up,
-      could not be cancelled, and held back all background work for as long as the tab lived.
+      no reply at all. Without this the import would never finish: the progress bar would stay
+      up, could not be cancelled, and would hold back all background work for as long as the tab lived.
     */
     const onCrash = () => {
       log.warn("import.worker-crashed", { parser: parsers[0], size: text.length });

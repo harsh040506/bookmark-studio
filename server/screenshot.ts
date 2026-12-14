@@ -266,14 +266,14 @@ async function render(page: Page, rawUrl: string, device: DeviceName): Promise<C
 
     ## Why this resolves DNS
 
-    The previous filter rejected `localhost`, `*.local`, `*.internal` and literal private
-    IPs — and nothing else. That leaves the entire attack open, because the interesting
+    Rejecting only `localhost`, `*.local`, `*.internal` and literal private IPs would
+    leave the entire attack open, because the interesting
     case is not a page asking for `http://127.0.0.1:6379`; it is a page asking for
     `http://assets.example.com/x.png` where that name has an A record pointing at
     127.0.0.1. The name passes every pattern above, and Chrome then makes the request to
     the loopback interface on the host running this server.
 
-    The main document is protected — `capture` calls `assertPublicUrl` before navigating —
+    The main document is protected (`capture` calls `assertPublicUrl` before navigating),
     but a document is not the only request a page makes, and a redirect or a client-side
     navigation reaches here rather than there. So every request is resolved and checked
     against the same rules the outbound fetcher uses.
