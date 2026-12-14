@@ -33,7 +33,7 @@ export const PAGES = [
     title: "Bookmark Studio: a private bookmark manager in your browser",
     description:
       "Import bookmarks from any browser or service, search them properly, find dead links and duplicates, and see every page at a glance. Free, open source, no account.",
-    og: { image: "og/home-4.png", alt: "Bookmark Studio: a calm home for everything you save. A colourful masonry of page previews." },
+    og: { image: "og/home-4.png", alt: "Bookmark Studio: a calm home for everything you save, beside a colourful masonry of page previews." },
     markdownIntro: [
       { p: "Bookmark Studio is the app itself. Open it, drop in a bookmarks file (or load the sample library), and start searching. Everything is stored in your browser." },
     ],
@@ -187,7 +187,7 @@ export const PAGES = [
     title: "Privacy: Bookmark Studio",
     description:
       "Bookmark Studio keeps your library on your device. No account, analytics, cookies or cloud AI. What is stored, what the network sees, and how to delete everything.",
-    og: { image: "og/privacy-4.png", alt: "Your library never leaves your browser. Bookmark Studio privacy." },
+    og: { image: "og/privacy-4.png", alt: "Your library stays in your browser. Bookmark Studio privacy." },
     eyebrow: "Privacy",
     heading: "Your library never leaves your device",
     lede: "This page explains, in plain language, what Bookmark Studio stores, what it sends over the network, and how you stay in control. It covers the website, the browser extension, the Windows app and the local server.",

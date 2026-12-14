@@ -127,7 +127,7 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 </tr>
 </table>
 
-<img src="docs/media/v7-light-and-dark.webp" alt="The same detail panel shown half in the light theme and half in the dark theme, split on a diagonal.">
+<img src="docs/media/v7-light-and-dark.webp" alt="The same detail panel in two windows, one in the light theme and one in the dark theme.">
 
 <p align="center">
   <img src="docs/media/showcase-mobile-light.webp" width="300" alt="Bookmark Studio on a phone: a folder as a two-column grid of previews.">

@@ -62,8 +62,8 @@ Bookmark Studio 7 saves from anywhere in the browser, connects your library to C
 - The Windows app check picks each theme from the menu and reopens the toolbar menus several times, and fails if a menu or a label is left on screen.
 
 ### README and website pictures
-- **New screenshots from a real library of 1,155 bookmarks.** The README shows 18 new pictures: colour search, the three layouts, light and dark, the detail panel, the command palette, Rediscover, Needs review, look-alikes, selecting many, filters, import, keyboard shortcuts and the background settings.
-- The website's link previews and the about page's screenshot use the same library. The link previews have new names (`home-4.png`, `about-4.png`, `privacy-4.png`), so sites that cached the old ones fetch them again.
+- **New screenshots from a real library of 1,155 bookmarks.** The README shows 18 new pictures: colour search, the three layouts, light and dark, the detail panel, the command palette, Rediscover, Needs review, look-alikes, selecting many, filters, import, keyboard shortcuts and the background settings. Each sits in a window on a soft, grainy colour backdrop matched to the screenshot.
+- The website's link previews use the same style, with headlines set in Bricolage Grotesque, and the about page's screenshot comes from the same library. The link previews have new names (`home-4.png`, `about-4.png`, `privacy-4.png`), so sites that cached the old ones fetch them again.
 
 ## 6.0.0
 
