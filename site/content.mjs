@@ -33,7 +33,7 @@ export const PAGES = [
     title: "Bookmark Studio: a private bookmark manager in your browser",
     description:
       "Import bookmarks from any browser or service, search them properly, find dead links and duplicates, and see every page at a glance. Free, open source, no account.",
-    og: { image: "og/home-3.png", alt: "Bookmark Studio: a calm home for everything you save. A grid of page previews." },
+    og: { image: "og/home-4.png", alt: "Bookmark Studio: a calm home for everything you save. A colourful masonry of page previews." },
     markdownIntro: [
       { p: "Bookmark Studio is the app itself. Open it, drop in a bookmarks file (or load the sample library), and start searching. Everything is stored in your browser." },
     ],
@@ -46,12 +46,12 @@ export const PAGES = [
     title: "About Bookmark Studio: find the things you saved",
     description:
       "Years of bookmarks across browsers and services, and you still cannot find the one you need. What Bookmark Studio does about it, and how it stays private.",
-    og: { image: "og/about-3.png", alt: "You saved it for a reason. Bookmark Studio helps you find it again." },
+    og: { image: "og/about-4.png", alt: "You saved it for a reason. Bookmark Studio helps you find it again." },
     eyebrow: "About",
     heading: "You saved it for a reason. Now you can find it.",
     lede:
       "Bookmark Studio is a free, open-source bookmark manager that runs in your browser or as a Windows app. It brings in everything you have saved, from any browser or service, and makes it searchable, visible and tidy, without an account and without sending your library anywhere.",
-    hero: { image: "media/library-light.webp", fallback: "media/library-light.png", width: 1440, height: 900, alt: "Bookmark Studio showing a library as a grid of page previews, with folders in the sidebar." },
+    hero: { image: "media/library-light.webp", fallback: "media/library-light.png", width: 1440, height: 900, alt: "Bookmark Studio searching a library of 1,155 bookmarks for colour:purple, shown as a masonry of page previews with folders in the sidebar." },
     sections: [
       {
         id: "problem",
@@ -187,7 +187,7 @@ export const PAGES = [
     title: "Privacy: Bookmark Studio",
     description:
       "Bookmark Studio keeps your library on your device. No account, analytics, cookies or cloud AI. What is stored, what the network sees, and how to delete everything.",
-    og: { image: "og/privacy-3.png", alt: "Your library never leaves your browser. Bookmark Studio privacy." },
+    og: { image: "og/privacy-4.png", alt: "Your library never leaves your browser. Bookmark Studio privacy." },
     eyebrow: "Privacy",
     heading: "Your library never leaves your device",
     lede: "This page explains, in plain language, what Bookmark Studio stores, what it sends over the network, and how you stay in control. It covers the website, the browser extension, the Windows app and the local server.",

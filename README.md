@@ -51,45 +51,86 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/showcase-search-light.webp" alt="Searching for 'agents' across a library finds eight AI startups, including Frontrunner, Cofounder, HydraDB, Supermemory and Operate, each shown with a preview of its page."></td>
-<td width="50%"><img src="docs/media/showcase-project-detail.webp" alt="The detail panel for Solid State, a free course in solid state chemistry: a large preview, the page's own description and its tags."></td>
+<td width="50%"><img src="docs/media/v7-search-operators.webp" alt="Dark mode: the search tag:design colour:blue is:live finds 126 bookmarks, shown as a grid of bright blue page previews such as Lusion, Canvas UI, Cavalry and Muzli."></td>
+<td width="50%"><img src="docs/media/v7-detail-panel.webp" alt="The detail panel for Muzli, a design inspiration hub: a large page image, Open and Copy link buttons, the page's own description, tags, a note field and highlights."></td>
 </tr>
 <tr>
-<td><sub><b>Search what pages say.</b> "agents" finds eight startups, most of which never use the word in their title.</sub></td>
+<td><sub><b>Search what pages say, and how they look.</b> <code>tag:design colour:blue is:live</code> narrows 1,155 bookmarks to 126.</sub></td>
 <td><sub><b>Everything about a page in one place:</b> preview, its own description, tags, notes and highlights.</sub></td>
 </tr>
 </table>
 
 ## A real library
 
-Two dozen AI startups saved while reading the news, and a few personal projects. One import, and every page arrived with its picture, its own description and its tags.
+1,155 bookmarks in 102 folders, gathered over years of reading about design, AI and the web. One import, and every page arrived with its picture, its own description and its tags.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/showcase-startups-dark.webp">
-  <img src="docs/media/showcase-startups-light.webp" alt="A folder of 24 AI startup bookmarks shown as a grid of page previews: Wishlabs, Almanac, Frontrunner, Etched, Abridge, Daylight, Zero, Cofounder, Poly, Littlebird and more.">
-</picture>
+<img src="docs/media/v7-colour-purple.webp" alt="The search colour:purple over a library of 1,155 bookmarks: 202 results in the masonry layout, from Lab Pro and Natively to BuildShip and Postman, every preview in shades of purple.">
+
+<p align="center"><sub><b>Search by colour.</b> Type <code>colour:purple</code> and every purple page comes up, in any folder.</sub></p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/showcase-masonry-light.webp" alt="The AI startups folder in the masonry layout, where each preview keeps its own height."></td>
-<td width="50%"><img src="docs/media/showcase-list-light.webp" alt="The AI startups folder as a compact list, with each page's description, folder and the date it was saved. Pages that now redirect are marked Moved."></td>
+<td width="50%"><img src="docs/media/v7-colour-mosaic.webp" alt="Five colour searches side by side: purple, blue, green, orange and pink, each a column of page previews in that colour."></td>
+<td width="50%"><img src="docs/media/v7-three-layouts.webp" alt="The same library in the three layouts: Grid, Masonry and List."></td>
 </tr>
 <tr>
-<td><sub><b>Masonry</b> keeps each picture's shape, like a mood board.</sub></td>
-<td><sub><b>List</b> fits more on screen, with each page's own summary. "Moved" marks sites that now redirect.</sub></td>
+<td><sub><b>Colours come from each page's own picture,</b> worked out on your device.</sub></td>
+<td><sub><b>Grid, Masonry or List.</b> Press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to switch.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/media/showcase-detail-dark.webp" alt="Dark mode: the detail panel for Daylight, a more caring computer, over the AI startups grid."></td>
-<td><img src="docs/media/showcase-palette-light.webp" alt="The command palette open over the library, with 'memory' typed and Supermemory and HydraDB listed."></td>
+<td width="50%"><img src="docs/media/v7-agencies-dark.webp" alt="Dark mode: a folder of design and creative agency websites as a grid of large, bold page previews."></td>
+<td width="50%"><img src="docs/media/v7-award-winning.webp" alt="A folder of award-winning, experimental websites in the light theme: Atlas, Mosby's Files, Bruno Simon, Persepolis Reimagined and more."></td>
 </tr>
 <tr>
-<td><sub><b>Light and dark,</b> following your system or your choice.</sub></td>
+<td><sub><b>Dark mode,</b> following your system or your choice.</sub></td>
+<td><sub><b>Every page as a preview,</b> so you recognise it before you read it.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/media/v7-list-health.webp" alt="Dark mode: a folder of AI labs as a compact list, with each page's summary, folder and date, and Moved badges on pages that now redirect."></td>
+<td width="50%"><img src="docs/media/v7-palette.webp" alt="The command palette open over the library, listing places to go and actions such as adding a link, importing and exporting."></td>
+</tr>
+<tr>
+<td><sub><b>List</b> fits more on screen. "Moved" and "Dead" mark links that changed.</sub></td>
 <td><sub><b>The command palette</b> (<code>Ctrl K</code> or <code>⌘ K</code>) jumps to any bookmark, folder or command.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/media/v7-rediscover.webp" alt="The Rediscover view: older bookmarks brought back as page previews, some marked Dead or Moved."></td>
+<td width="50%"><img src="docs/media/v7-needs-review.webp" alt="Dark mode: the Needs review view, listing 171 bookmarks that need a look, such as dead or moved links."></td>
+</tr>
+<tr>
+<td><sub><b>Rediscover</b> brings back pages you saved and forgot.</sub></td>
+<td><sub><b>Needs review</b> gathers what needs a look in one place.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/media/v7-look-alikes.webp" alt="Look-alikes for one bookmark: 34 pages whose pictures look like it, from Mockups Design and Kibo UI to CNBC and DealBook."></td>
+<td width="50%"><img src="docs/media/v7-multi-select.webp" alt="Dark mode: three bookmarks selected in a folder, with a bar at the bottom to act on them together."></td>
+</tr>
+<tr>
+<td><sub><b>Find look-alikes:</b> pages whose pictures look like this one, matched on your device.</sub></td>
+<td><sub><b>Select many</b> with <kbd>Ctrl</kbd> or <kbd>Shift</kbd> and act on them at once.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/media/v7-filters.webp" alt="The Filters menu open over the library."></td>
+<td width="50%"><img src="docs/media/v7-import.webp" alt="The Import bookmarks dialog: drop an export from any of 34 sources, and nothing leaves the browser."></td>
+</tr>
+<tr>
+<td><sub><b>Filters</b> narrow the library in a couple of clicks.</sub></td>
+<td><sub><b>Import from 34 sources.</b> Nothing leaves your browser.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/media/v7-shortcuts.webp" alt="Dark mode: the keyboard shortcuts sheet."></td>
+<td width="50%"><img src="docs/media/v7-background.webp" alt="Dark mode: the Background settings, with switches for reading each page, capturing screenshots, sharing one library with the extension and checking links."></td>
+</tr>
+<tr>
+<td><sub><b>Keyboard shortcuts</b> for everything. Press <kbd>?</kbd> to see them.</sub></td>
+<td><sub><b>Background work you control:</b> page reading, screenshots and link checks, each with its own switch.</sub></td>
 </tr>
 </table>
 
+<img src="docs/media/v7-light-and-dark.webp" alt="The same detail panel shown half in the light theme and half in the dark theme, split on a diagonal.">
+
 <p align="center">
-  <img src="docs/media/showcase-mobile-light.webp" width="300" alt="Bookmark Studio on a phone: the AI startups folder as a two-column grid of previews.">
+  <img src="docs/media/showcase-mobile-light.webp" width="300" alt="Bookmark Studio on a phone: a folder as a two-column grid of previews.">
 </p>
 
 ## Start in a minute
