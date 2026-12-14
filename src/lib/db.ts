@@ -9,12 +9,11 @@
  *
  * ## Letting the database do the work
  *
- * For a long time this store had exactly two indexes and every other question — which rows
- * are in the trash, which arrived in this import, what are the newest two hundred — was
- * answered by reading the entire library into memory and filtering it in JavaScript. That
- * is fine at a thousand rows and is the reason the first paint is slow at ten thousand.
- *
- * Two things had to change together for indexes to actually help:
+ * Answering every question (which rows are in the trash, which arrived in this import, what
+ * are the newest two hundred) by reading the entire library into memory and filtering it in
+ * JavaScript is fine at a thousand rows and makes the first paint slow at ten thousand. So
+ * the store keeps indexes for those questions, and two things have to hold together for
+ * them to actually help:
  *
  *   · **Compound indexes over fields that are always present.** IndexedDB silently omits a
  *     record from an index when any part of its key path is `undefined`, so an index on
@@ -22,7 +21,7 @@
  *     precisely the rows nobody wants to page through. Indexing an optional field is not a
  *     weaker version of indexing a required one; it is an index over the complement.
  *
- *   · **A written-down state.** So the row that reaches storage carries a small denormalised
+ *   · **A written-down state.** The row that reaches storage carries a small denormalised
  *     field, stamped on write, saying which of the three mutually exclusive places it is
  *     in. That is what `state_added` is built on, and it is why the first screenful can be
  *     read by cursor instead of by reading everything and sorting it.
@@ -61,13 +60,14 @@ import { repairBookmark, repairFolders, repairSettings, type RepairReport } from
 
 const DB_NAME = "smart-bookmark-studio";
 /**
- * v6 added the compound indexes and the smart-collection store; v7 **removes** four stores
- * whose features are gone — the canvas plane and its edges, the clipboard shelf, and saved
- * tab sessions.
+ * The database schema version. v6 added the compound indexes and the smart-collection
+ * store; v7 removed four stores whose features are gone (the canvas plane and its edges,
+ * the clipboard shelf, and saved tab sessions); v8 added the tombstones store and the
+ * `sync` indexes used to swap changes with the other copy of the library.
  *
- * Deleting them rather than leaving them orphaned is the point of the version bump: an
- * unreferenced store is invisible, un-inspectable and still occupying the origin's storage
- * quota — which on a library that had the canvas populated is not a rounding error. Every
+ * Deleting retired stores rather than leaving them orphaned matters: an unreferenced store
+ * is invisible, un-inspectable and still occupying the origin's storage quota, which on a
+ * library that had the canvas populated is not a rounding error. Every
  * store is created behind a `contains` check and deleted behind the same one, so an upgrade
  * from v1 and a fresh install take the identical path and no version needs its own branch.
  */
@@ -76,6 +76,7 @@ const DB_VERSION = 8;
 /** Stores that existed once and no longer do. Dropped on upgrade, never recreated. */
 const RETIRED_STORES = ["canvasNotes", "canvasEdges", "clips", "sessions"] as const;
 
+/** The object store names. Renaming one orphans its data, so these never change. */
 export const STORES = {
   bookmarks: "bookmarks",
   folders: "folders",
@@ -86,12 +87,11 @@ export const STORES = {
   /**
    * Downloaded bytes — screenshots, preview images, favicons.
    *
-   * The app used to lean on the browser's HTTP cache for these, which is the wrong place
-   * for them in every respect: it is opaque (nothing can report how much is stored or
-   * clear a single entry), it is evicted on the browser's schedule rather than the
-   * library's, it is per-browser-profile rather than per-library, and it means a library
-   * that works offline in every other respect shows grey rectangles the moment the
-   * network goes. Owning the bytes fixes all four.
+   * The browser's HTTP cache is the wrong place for these in every respect: it is opaque
+   * (nothing can report how much is stored or clear a single entry), it is evicted on the
+   * browser's schedule rather than the library's, it is per-browser-profile rather than
+   * per-library, and it means a library that works offline in every other respect shows
+   * grey rectangles the moment the network goes. Owning the bytes fixes all four.
    */
   assets: "assets",
   /** Sizes and last-use times, kept apart from the blobs so eviction can be planned
@@ -209,6 +209,7 @@ function unstampRecord<T>(record: T): T {
 
 const tombstoneKey = (store: string, id: string) => `${store}:${id}`;
 
+/** Which of the three places a bookmark is in. Trash outranks archive. */
 export function rowState(bookmark: Bookmark): RowState {
   if (bookmark.trashedAt) return "trash";
   if (bookmark.archived) return "archive";
@@ -226,15 +227,12 @@ function stampState(bookmark: Bookmark, stamp: Stamp): StoredBookmark {
 }
 
 /**
- * Strips the index scaffolding on the way out.
- *
- * Leaving it on would be harmless today and corrosive later: the fields would flow into
- * exports, into backups, and into the undo stack, and the first time one of them
- * disagreed with the row it describes there would be no way to tell which was right.
- */
-/**
- * A stored row, minus its index stamps, repaired to today's shape (see `repair.ts`).
+ * A stored row, minus its index stamps, repaired to the current shape (see `repair.ts`).
  * `null` only for a record with no usable id.
+ *
+ * Leaving the stamps on would be harmless at first and corrosive later: the fields would
+ * flow into exports, into backups, and into the undo stack, and the first time one of them
+ * disagreed with the row it describes there would be no way to tell which was right.
  */
 function unstamp(row: StoredBookmark | Bookmark, report?: RepairReport): Bookmark | null {
   if (!row || typeof row !== "object") {
@@ -587,8 +585,10 @@ let sequence = 0;
 let inFlight = 0;
 let lastFailure: WriteFailureKind | null = null;
 
+/** Why writes are failing: a full disk, blocked storage, or anything else. */
 export type WriteFailureKind = "quota" | "blocked" | "other";
 
+/** A summary of background writes, for warning the person about unsaved changes. */
 export interface WriteHealth {
   /** Records whose latest change is not on disk. */
   unsaved: number;
@@ -600,10 +600,12 @@ export interface WriteHealth {
 
 const healthListeners = new Set<(health: WriteHealth) => void>();
 
+/** The current write health. `failure` is reported only while something is unsaved. */
 export function writeHealth(): WriteHealth {
   return { unsaved: unsaved.size, inFlight, failure: unsaved.size ? lastFailure : null };
 }
 
+/** Calls `listener` whenever write health changes; returns the unsubscribe function. */
 export function subscribeWriteHealth(listener: (health: WriteHealth) => void): () => void {
   healthListeners.add(listener);
   return () => {
@@ -622,6 +624,7 @@ function emitHealth(): void {
   }
 }
 
+/** Sorts a write error into one of the `WriteFailureKind` cases. */
 export function classifyWriteFailure(error: unknown): WriteFailureKind {
   const name = (error as { name?: string } | null)?.name ?? "";
   const message = String((error as { message?: string } | null)?.message ?? "");
@@ -644,6 +647,7 @@ export function markReported<T>(error: T): T {
   return error;
 }
 
+/** Whether `markReported` has already been applied to this error. */
 export function isReported(error: unknown): boolean {
   return Boolean(error && typeof error === "object" && (error as { bsReported?: boolean }).bsReported);
 }
@@ -658,6 +662,7 @@ const writeListeners = new Set<WriteListener>();
 const LIBRARY_STORES = new Set<string>([STORES.bookmarks, STORES.tombstones, ...SHELL_STORES]);
 let applyingReplica = false;
 
+/** Subscribes to library writes; returns the unsubscribe function. */
 export function onLibraryWrite(listener: WriteListener): () => void {
   writeListeners.add(listener);
   return () => writeListeners.delete(listener);
@@ -762,6 +767,7 @@ function readAll<T>(storeName: StoreName): Promise<T[]> {
   );
 }
 
+/** The whole library as plain rows, as loaded at start-up or written by import and restore. */
 export interface Snapshot {
   bookmarks: Bookmark[];
   folders: Folder[];
@@ -780,7 +786,7 @@ export interface Snapshot {
  * included — before the app can render a single card. The user is looking at a skeleton
  * for the whole of that, and what they are waiting for is about forty rows.
  *
- * So the opening sequence is now: read the newest few hundred by cursor, paint, then read
+ * So the opening sequence is: read the newest few hundred by cursor, paint, then read
  * the remainder and fold it in. The grid the user sees first is the grid they would have
  * seen anyway, because the default sort is newest-first and this is that same order,
  * asked of the index rather than of a full in-memory sort.
@@ -909,6 +915,10 @@ export async function getBookmarks(ids: string[]): Promise<Bookmark[]> {
   return rows;
 }
 
+/**
+ * Reads the whole library, repairing each row on the way out. The full-store path, which
+ * also covers rows written before the compound indexes existed.
+ */
 export async function loadSnapshot(): Promise<Snapshot> {
   const [rows, shell] = await Promise.all([
     readAll<StoredBookmark>(STORES.bookmarks),
@@ -1007,36 +1017,44 @@ async function deleteRecords(store: StoreName, ids: string[]): Promise<void> {
   await writeKeyed(store, ids.map((id) => ({ key: id, value: DELETE })));
 }
 
+/** Saves sources, stamped for the other copy. */
 export async function putSources(sources: Source[]): Promise<void> {
   await putRecords(STORES.sources, sources);
 }
 
+/** Deletes a source and leaves a tombstone for it. */
 export async function deleteSource(id: string): Promise<void> {
   await deleteRecords(STORES.sources, [id]);
 }
 
 /* ---------------------------------------------------- smart collections -- */
 
+/** Reads every smart collection, without the write stamps. */
 export async function loadSmartCollections(): Promise<SmartCollection[]> {
   return (await readAll<SmartCollection>(STORES.smart)).map(unstampRecord);
 }
 
+/** Saves smart collections, stamped for the other copy. */
 export async function putSmartCollections(collections: SmartCollection[]): Promise<void> {
   await putRecords(STORES.smart, collections);
 }
 
+/** Deletes a smart collection and leaves a tombstone for it. */
 export async function deleteSmartCollection(id: string): Promise<void> {
   await deleteRecords(STORES.smart, [id]);
 }
 
+/** Saves import batches, stamped for the other copy. */
 export async function putImports(batches: ImportBatch[]): Promise<void> {
   await putRecords(STORES.imports, batches);
 }
 
+/** Deletes an import batch record and leaves a tombstone for it. The rows stay. */
 export async function deleteImport(id: string): Promise<void> {
   await deleteRecords(STORES.imports, [id]);
 }
 
+/** Saves bookmarks with their index fields and one shared write stamp. */
 export async function putBookmarks(bookmarks: Bookmark[]): Promise<void> {
   if (!bookmarks.length) return;
   const stamp = await freshStamp();
@@ -1046,22 +1064,27 @@ export async function putBookmarks(bookmarks: Bookmark[]): Promise<void> {
   );
 }
 
+/** Deletes bookmarks for good and leaves a tombstone for each. Moving to the trash is a put. */
 export async function deleteBookmarks(ids: string[]): Promise<void> {
   await deleteRecords(STORES.bookmarks, ids);
 }
 
+/** Saves folders, stamped for the other copy. */
 export async function putFolders(folders: Folder[]): Promise<void> {
   await putRecords(STORES.folders, folders);
 }
 
+/** Deletes folders and leaves a tombstone for each. Their bookmarks are not touched here. */
 export async function deleteFolders(ids: string[]): Promise<void> {
   await deleteRecords(STORES.folders, ids);
 }
 
+/** Saves boards, stamped for the other copy. */
 export async function putBoards(boards: Board[]): Promise<void> {
   await putRecords(STORES.boards, boards);
 }
 
+/** Deletes a board and leaves a tombstone for it. */
 export async function deleteBoard(id: string): Promise<void> {
   await deleteRecords(STORES.boards, [id]);
 }
@@ -1072,6 +1095,7 @@ export async function deleteBoard(id: string): Promise<void> {
 const PAGE_ROWS = 400;
 const PAGE_BYTES = 3_000_000;
 
+/** One page of changes for the other copy, with the cursor to resume from. */
 export interface ChangePage extends ChangeBatch {
   cursor: ReplicaCursor;
   /** Nothing more to read right now. */
@@ -1341,6 +1365,10 @@ export async function applyChanges(
   return { changed, removed, shell: shellWrites.size > 0 };
 }
 
+/**
+ * Empties the library through `replaceAll`, so every removed row is recorded for the other
+ * copy too. Settings, activity and stored images are kept.
+ */
 export async function clearLibrary(): Promise<void> {
   await replaceAll({
     bookmarks: [],
@@ -1352,6 +1380,7 @@ export async function clearLibrary(): Promise<void> {
   });
 }
 
+/** Reads one value from the key-value `meta` store. */
 export async function getMeta<T>(key: string): Promise<T | undefined> {
   const db = await openDatabase();
   return new Promise<T | undefined>((resolve, reject) => {
@@ -1361,6 +1390,7 @@ export async function getMeta<T>(key: string): Promise<T | undefined> {
   });
 }
 
+/** Writes one value to the `meta` store through the tracked write queue. */
 export async function setMeta(key: string, value: unknown): Promise<void> {
   await writeKeyed(STORES.meta, [{ key, value }]);
 }
@@ -1368,6 +1398,7 @@ export async function setMeta(key: string, value: unknown): Promise<void> {
 /** Activity log — newest first, trimmed so it cannot grow without bound. */
 const ACTIVITY_LIMIT = 200;
 
+/** The newest activity entries, up to `ACTIVITY_LIMIT`, newest first. */
 export async function loadActivity(): Promise<ActivityEntry[]> {
   const db = await openDatabase();
   const store = db.transaction(STORES.activity, "readonly").objectStore(STORES.activity);
@@ -1397,10 +1428,10 @@ export async function loadActivity(): Promise<ActivityEntry[]> {
 /**
  * Appends one entry, and trims from the old end without reading the log.
  *
- * ## What this replaces
+ * ## Why it does not read the log back
  *
- * It used to write the entry, then read *every* entry back to decide whether the log had
- * grown too long — a full store read per logged action, which is per delete, per move, per
+ * Writing the entry, then reading *every* entry back to decide whether the log has grown
+ * too long, costs a full store read per logged action, which is per delete, per move, per
  * bulk tag. The information needed to make that decision is a count and the position of
  * the oldest few, and both are things the database can answer directly.
  *
@@ -1440,12 +1471,14 @@ export async function appendActivity(entry: ActivityEntry): Promise<void> {
   });
 }
 
+/** Empties the activity log. */
 export async function clearActivity(): Promise<void> {
   await transact(STORES.activity, "readwrite", ([store]) => {
     store.clear();
   });
 }
 
+/** Reads settings, repaired to the current shape; defaults when missing or unreadable. */
 export async function loadSettings(): Promise<Settings> {
   const stored = await getMeta<unknown>("settings").catch((error: unknown) => {
     // Unreadable settings must not stop the library opening; the defaults are safe.
@@ -1455,6 +1488,7 @@ export async function loadSettings(): Promise<Settings> {
   return repairSettings(stored);
 }
 
+/** Saves settings to the `meta` store. */
 export async function saveSettings(settings: Settings): Promise<void> {
   await setMeta("settings", settings);
 }
@@ -1491,6 +1525,7 @@ export function loadAssetMeta(): Promise<AssetMeta[]> {
   return readAll<AssetMeta>(STORES.assetMeta);
 }
 
+/** Reads one asset's bytes, or undefined when the key is not stored. */
 export async function readAsset(key: string): Promise<Blob | undefined> {
   const db = await openDatabase();
   return new Promise<Blob | undefined>((resolve, reject) => {
@@ -1522,6 +1557,7 @@ export async function touchAssets(entries: AssetMeta[]): Promise<void> {
   });
 }
 
+/** Removes assets' bytes and bookkeeping together. */
 export async function deleteAssets(keys: string[]): Promise<void> {
   if (!keys.length) return;
   await transact([STORES.assets, STORES.assetMeta], "readwrite", ([assets, assetMeta]) => {
@@ -1532,6 +1568,7 @@ export async function deleteAssets(keys: string[]): Promise<void> {
   });
 }
 
+/** Empties the asset store, bytes and bookkeeping alike. */
 export async function clearAssets(): Promise<void> {
   await transact([STORES.assets, STORES.assetMeta], "readwrite", ([assets, assetMeta]) => {
     assets.clear();

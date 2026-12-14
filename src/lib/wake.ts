@@ -3,7 +3,7 @@
  *
  * Chrome slows chained `setTimeout` calls in a page that has been hidden for a few
  * minutes to about one wake-up a minute. The background queue is a chain of short
- * timers, so a library left in a background tab crawled to a near halt: one batch a
+ * timers, so a library left in a background tab would crawl to a near halt: one batch a
  * minute instead of a few a second. Timers inside a dedicated worker are not slowed that
  * way, so while the page is hidden the wake-up comes from a tiny worker instead.
  *

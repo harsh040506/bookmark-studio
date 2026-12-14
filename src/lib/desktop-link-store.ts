@@ -19,6 +19,7 @@ export interface DesktopInfo {
   platform: string;
 }
 
+/** The preload script's paths, or null outside the Windows app or if they are missing. */
 export function desktopInfo(): DesktopInfo | null {
   if (!IS_DESKTOP) return null;
   const info = (globalThis as { bookmarkStudioDesktop?: Partial<DesktopInfo> }).bookmarkStudioDesktop;
@@ -27,6 +28,7 @@ export function desktopInfo(): DesktopInfo | null {
     : null;
 }
 
+/** The stored switch and key, or null when nothing valid is stored (no key, bad JSON). */
 export function readDesktopLinkSettings(storage: Storage | undefined = globalThis.localStorage): LinkSettings | null {
   try {
     const stored = JSON.parse(storage?.getItem(STORAGE_KEY) ?? "null") as Partial<LinkSettings> | null;
@@ -37,11 +39,13 @@ export function readDesktopLinkSettings(storage: Storage | undefined = globalThi
   }
 }
 
+/** Stores the switch and key and tells the running link, which re-pairs with them. */
 export function writeDesktopLinkSettings(settings: LinkSettings, storage: Storage | undefined = globalThis.localStorage): void {
   storage?.setItem(STORAGE_KEY, JSON.stringify(settings));
   events.dispatchEvent(new Event(CHANGED));
 }
 
+/** Calls `listener` after every `writeDesktopLinkSettings`; returns the unsubscribe function. */
 export function onDesktopLinkSettings(listener: () => void): () => void {
   events.addEventListener(CHANGED, listener);
   return () => events.removeEventListener(CHANGED, listener);
@@ -54,6 +58,7 @@ export function provideDesktopLinkStatus(source: () => Promise<LinkStatus>): voi
   statusSource = source;
 }
 
+/** The running link's status, or undefined before `desktop-link.ts` has started it. */
 export async function desktopLinkStatus(): Promise<LinkStatus | undefined> {
   return statusSource ? statusSource() : undefined;
 }

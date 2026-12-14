@@ -1,13 +1,23 @@
+/**
+ * Confirmation dialogs, drawn as the design system's `.dialog` but narrower (400 px), with Cancel
+ * as the ghost button and the confirming action as primary or destructive.
+ *
+ * Radix's alert dialog is used rather than the plain dialog because it does not close on a scrim
+ * click and moves focus to Cancel, so a stray click can never confirm a deletion. Most callers
+ * reach it through `confirm()` below rather than rendering it themselves.
+ */
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
 
+/** Root of a confirmation dialog; controls whether it is open. */
 function AlertDialog(props: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
 }
 
+/** The dialog card with its scrim, rendered in a portal above the rest of the app. */
 function AlertDialogContent({
   className,
   ...props
@@ -25,6 +35,7 @@ function AlertDialogContent({
   );
 }
 
+/** The question being asked, read out first by screen readers. */
 function AlertDialogTitle({
   className,
   ...props
@@ -37,6 +48,7 @@ function AlertDialogTitle({
   );
 }
 
+/** The consequence of confirming, in a sentence. */
 function AlertDialogDescription({
   className,
   ...props
@@ -49,6 +61,7 @@ function AlertDialogDescription({
   );
 }
 
+/** The confirming button; `variant="destructive"` colours it for actions that delete things. */
 function AlertDialogAction({
   className,
   variant = "default",
@@ -64,6 +77,7 @@ function AlertDialogAction({
   );
 }
 
+/** The button that dismisses the dialog without acting; it takes focus when the dialog opens. */
 function AlertDialogCancel({
   className,
   ...props
@@ -104,6 +118,10 @@ export function confirm(request: ConfirmRequest): Promise<boolean> {
   return new Promise<boolean>((resolve) => openConfirm?.(request, resolve));
 }
 
+/**
+ * The single dialog that `confirm()` drives. Mount it once near the root of the app; settling
+ * the dialog any way other than the confirm button resolves the promise with `false`.
+ */
 export function ConfirmHost() {
   const [state, setState] = React.useState<{ request: ConfirmRequest; resolve: Resolver } | null>(
     null,

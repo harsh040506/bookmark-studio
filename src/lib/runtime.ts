@@ -27,17 +27,20 @@ import {
 import { log } from "./log";
 import { IS_DESKTOP, IS_EXTENSION } from "./env";
 
+/** Who fetches other sites' pages for this tab; the table above says when each applies. */
 export type NetBackend = "extension" | "bridge" | "server" | "offline";
 
+/** What this tab can reach right now, as the last probe found it. */
 export interface RuntimeState {
   /** Who fetches other sites' pages for us. */
   net: NetBackend;
-  /** Whether screenshots can be captured, and by what. */
+  /** Whether screenshots can be captured; `net` says which backend would take them. */
   screenshots: boolean;
   /** Whether `chrome.bookmarks` is reachable (directly or through the bridge). */
   browserBookmarks: boolean;
   /** Whether the companion extension is reachable from this page. */
   extension: boolean;
+  /** The connected extension's manifest version, or `null` when none is connected. */
   extensionVersion: string | null;
   /** The extension is installed but this local site still needs to be allowed in it. */
   extensionNeedsApproval: boolean;
@@ -88,10 +91,12 @@ function chromeVersion(): string | null {
   }
 }
 
+/** The current state, without waiting for a probe. */
 export function getRuntime(): RuntimeState {
   return state;
 }
 
+/** Calls `listener` whenever any field changes. Returns a function that stops listening. */
 export function subscribeRuntime(listener: (next: RuntimeState) => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -263,8 +268,10 @@ export function requestPageAccess(): Promise<boolean> {
     });
 }
 
-/** Human description of the current backend, for Settings and toasts. */
-/** `desktop` is the Windows app, whose server is built in rather than something the person started. */
+/**
+ * Human description of the current backend, for Settings and toasts. `desktop` is the
+ * Windows app, whose server is built in rather than something the person started.
+ */
 export function describeRuntime(current: RuntimeState = state, desktop = IS_DESKTOP): { title: string; detail: string } {
   if (needsPageAccess(current)) {
     return {

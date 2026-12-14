@@ -9,8 +9,11 @@
  */
 const DAY = 24 * 60 * 60 * 1000;
 
+/** How often the Windows app writes a dated backup file. */
 export const DESKTOP_BACKUP_EVERY = DAY;
+/** How long a browser library may go without a full backup before the app offers one. */
 export const REMIND_AFTER = 30 * DAY;
+/** Quiet period after a reminder, whether the person took the backup or dismissed it. */
 export const REMIND_AGAIN_AFTER = 7 * DAY;
 /** Below this a library is quick to rebuild, and a reminder would only be noise. */
 export const REMIND_FROM_SIZE = 25;
@@ -19,6 +22,10 @@ const LAST_BACKUP_KEY = "bookmark-studio:last-backup-at";
 const LAST_REMINDER_KEY = "bookmark-studio:last-backup-reminder-at";
 const FIRST_SEEN_KEY = "bookmark-studio:first-seen-at";
 
+/**
+ * The backup calls the Windows app's preload script exposes on
+ * `globalThis.bookmarkStudioDesktop.backups`. `write` returns the path of the file it made.
+ */
 export interface DesktopBackups {
   status(): Promise<{ folder: string; latestAt: number | null } | null>;
   write(text: string): Promise<string>;
@@ -33,10 +40,12 @@ export function desktopBackups(): DesktopBackups | null {
     : null;
 }
 
+/** Whether the Windows app should write today's backup; true when none exists yet. */
 export function desktopBackupDue(latestAt: number | null, now: number): boolean {
   return latestAt === null || now - latestAt >= DESKTOP_BACKUP_EVERY;
 }
 
+/** Everything `reminderDue` needs, gathered so the decision itself stays pure and testable. */
 export interface ReminderState {
   size: number;
   lastBackupAt: number | null;
@@ -72,6 +81,10 @@ function writeTime(storage: Storage | undefined, key: string, at: number): void 
   }
 }
 
+/**
+ * Reads the reminder timestamps from local storage, recording the first-seen time on the
+ * first call so a fresh library starts its month from today.
+ */
 export function readReminderState(size: number, now: number, storage: Storage | undefined = globalThis.localStorage): ReminderState {
   let firstSeenAt = readTime(storage, FIRST_SEEN_KEY);
   if (firstSeenAt === null) {
@@ -86,10 +99,12 @@ export function readReminderState(size: number, now: number, storage: Storage | 
   };
 }
 
+/** Records a completed full backup, which resets the reminder clock. */
 export function markBackedUp(at = Date.now(), storage: Storage | undefined = globalThis.localStorage): void {
   writeTime(storage, LAST_BACKUP_KEY, at);
 }
 
+/** Records that a reminder was shown, starting the quiet period. */
 export function markReminded(at = Date.now(), storage: Storage | undefined = globalThis.localStorage): void {
   writeTime(storage, LAST_REMINDER_KEY, at);
 }

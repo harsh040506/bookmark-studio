@@ -10,8 +10,10 @@
  * origin and long strings are cut, so a pasted report never reveals which pages someone saved.
  */
 
+/** How serious an entry is; it also picks the console method it goes to. */
 export type Severity = "debug" | "info" | "warn" | "error";
 
+/** One recorded event, its details already redacted. */
 export interface LogEntry {
   at: number;
   severity: Severity;
@@ -85,6 +87,7 @@ function write(severity: Severity, event: string, details: Record<string, unknow
   }
 }
 
+/** The logger. Call with a stable event name and a small details object; never throws. */
 export const log = {
   debug: (event: string, details?: Record<string, unknown>) => write("debug", event, details),
   info: (event: string, details?: Record<string, unknown>) => write("info", event, details),
@@ -92,6 +95,7 @@ export const log = {
   error: (event: string, details?: Record<string, unknown>) => write("error", event, details),
 };
 
+/** A copy of the in-memory ring, oldest first. */
 export function recentLog(): readonly LogEntry[] {
   return ring.slice();
 }

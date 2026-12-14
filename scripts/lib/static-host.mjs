@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 
+/** Content types by file extension; anything unlisted is sent as application/octet-stream. */
 export const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -29,6 +30,10 @@ function headerRules(config) {
   return (config.headers ?? []).map((rule) => ({ pattern: new RegExp(`^${rule.source}$`), headers: rule.headers }));
 }
 
+/**
+ * An HTTP server for the built site in `root`, following the `cleanUrls`, `trailingSlash` and
+ * `headers` settings of a parsed vercel.json. Paths that resolve outside `root` count as missing.
+ */
 export function createStaticHost(root, config) {
   const rules = headerRules(config);
   const fileAt = (relative) => {
@@ -74,6 +79,7 @@ export function createStaticHost(root, config) {
   });
 }
 
+/** Starts the server on a free port on 127.0.0.1 and resolves to its base URL. */
 export function listen(server) {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${server.address().port}`)));
 }

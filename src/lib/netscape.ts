@@ -22,6 +22,7 @@
  */
 import { sanitizeText } from "./embeds";
 
+/** A folder read from an export, with an id minted on the way in and its parent by that id. */
 export interface ParsedFolder {
   id: string;
   name: string;
@@ -33,6 +34,7 @@ export interface ParsedFolder {
   order: number;
 }
 
+/** A bookmark read from an export, filed by `folderId` under one of the parsed folders. */
 export interface ParsedBookmark {
   url: string;
   title: string;
@@ -52,6 +54,7 @@ export interface ParsedBookmark {
   order: number;
 }
 
+/** Everything one export yielded, in document order, plus a count of what was left out. */
 export interface ParseResult {
   folders: ParsedFolder[];
   bookmarks: ParsedBookmark[];
@@ -68,6 +71,10 @@ const NAMED_ENTITIES: Record<string, string> = {
   nbsp: " ",
 };
 
+/**
+ * Decodes the HTML entities browsers write into titles and attributes: numeric ones and the
+ * handful of named ones exports use. Anything unrecognised or out of range is kept as written.
+ */
 export function decodeEntities(input: string): string {
   if (!input.includes("&")) return input;
   return input.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, body: string) => {
@@ -89,6 +96,7 @@ export function decodeEntities(input: string): string {
   });
 }
 
+/** Escapes the five characters that matter in HTML text and quoted attribute values. */
 export function escapeHtml(value: string): string {
   return value.replace(
     /[&<>"']/g,
@@ -288,6 +296,10 @@ export function parseNetscapeBookmarks(html: string): ParseResult {
   return { folders, bookmarks, skipped };
 }
 
+/**
+ * What an export is written from. The rows are structural subsets of the library's own
+ * types, so a caller can pass folders and bookmarks without converting them.
+ */
 export interface SerializeInput {
   folders: {
     id: string;

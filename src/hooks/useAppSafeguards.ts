@@ -1,3 +1,6 @@
+/**
+ * Safeguards for a long-running session in the app's main window, gathered in one hook.
+ */
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
@@ -17,8 +20,11 @@ import { log } from "@/lib/log";
  * - **Connectivity.** Losing the network is announced once, plainly: the library keeps working.
  * - **Unexpected errors.** Logged with a tag for bug reports; surfaced at most once every 15 s so
  *   a failing background task cannot bury the screen in toasts.
- * - **Unsaved changes.** A change the device refused to store is said so plainly, retried on
- *   its own, and protected by a warning before the tab closes.
+ * - **Unsaved changes.** A change the device refused to store is said so plainly and retried
+ *   on its own. The warning before the tab closes lives in `main.tsx`, outside the error
+ *   boundary, so it still works if the interface has crashed.
+ * - **Browser mirror failures.** A change that could not be copied to the browser's own
+ *   bookmarks is reported once per burst, since a bulk move fails for every row at once.
  */
 
 const SAVE_TOAST = "save-health";
@@ -46,6 +52,12 @@ function saveMessage(health: WriteHealth): { title: string; description: string 
       };
   }
 }
+/**
+ * Installs every safeguard described at the top of this file.
+ *
+ * @param itemCount How many bookmarks the library holds; persistent storage is requested
+ *   only once there is something worth keeping.
+ */
 export function useAppSafeguards({ itemCount }: { itemCount: number }): void {
   const askedPersist = useRef(false);
 

@@ -82,6 +82,10 @@ const COLUMN_ROLES: { key: keyof ColumnMap; label: string; required?: boolean }[
   { key: "archived", label: "Archived" },
 ];
 
+/**
+ * What the wizard needs from the library: a dry run for the preview step and the real import.
+ * Both take the text already read, so the file is not read twice.
+ */
 export interface ImportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -111,6 +115,10 @@ export interface ImportDialogProps {
   }) => Promise<ImportOutcome | null>;
 }
 
+/**
+ * The import wizard, from choosing a file to the result. Returns to the first step each time
+ * it is closed.
+ */
 export function ImportDialog(props: ImportDialogProps) {
   const [step, setStep] = useState<Step>("file");
   const [file, setFile] = useState<File | null>(null);

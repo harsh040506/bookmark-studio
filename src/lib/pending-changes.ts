@@ -3,9 +3,9 @@
  *
  * The browser reports one event per bookmark. Its own sync signing in on a new device, a
  * folder dragged in the bookmark manager or another extension tidying up can each deliver
- * thousands in a burst. Applying them one at a time meant rebuilding the library's index,
- * redrawing and opening a database transaction for every single one, so they are collected
- * here and applied in one step a moment later (`hooks/library/browser-sync.ts`).
+ * thousands in a burst. Applying them one at a time would mean rebuilding the library's
+ * index, redrawing and opening a database transaction for every single one, so they are
+ * collected here and applied in one step a moment later (`hooks/library/browser-sync.ts`).
  *
  * A change to an existing record is kept as *what changed*, not as a whole record, and is
  * applied to the record as it is when the batch is taken. A whole record built when the
@@ -16,6 +16,7 @@ export class PendingChanges<T extends { id: string }> {
   private patches = new Map<string, Partial<T>>();
   private removed = new Set<string>();
 
+  /** Whether nothing is waiting. */
   get empty(): boolean {
     return !this.created.size && !this.patches.size && !this.removed.size;
   }
@@ -31,6 +32,7 @@ export class PendingChanges<T extends { id: string }> {
     this.patches.set(id, { ...this.patches.get(id), ...patch });
   }
 
+  /** Records that were deleted. Drops anything still waiting for them. */
   remove(ids: readonly string[]): void {
     for (const id of ids) {
       this.created.delete(id);

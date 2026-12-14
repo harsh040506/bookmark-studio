@@ -7,18 +7,22 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/** Root of a popover; controls whether it is open. */
 function Popover(props: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
+/** The element that opens the popover. */
 function PopoverTrigger(props: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
+/** Positions the popover against an element other than its trigger. */
 function PopoverAnchor(props: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
   return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
 }
 
+/** The floating panel, start-aligned to its trigger and kept 8 px clear of the window edge. */
 function PopoverContent({
   className,
   align = "start",

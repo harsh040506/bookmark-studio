@@ -3,7 +3,7 @@
  *
  * Four capabilities live here, and only four: reading a page's own metadata, checking
  * whether a link still resolves, locating an archived copy when it does not, and
- * rendering a screenshot. Everything else — search, tagging, similarity, organisation —
+ * rendering a screenshot. Everything else (search, tagging, similarity, organisation)
  * runs in the browser against local data. No model, no third-party AI service, and no
  * user data ever leaves the machine through this server.
  *
@@ -18,8 +18,8 @@
  * ## Caching contract
  *
  * Responses are cached in-process, bounded in both age and entry count. Caches are a
- * courtesy to the sites being read — a library sweep passes over the same URLs
- * repeatedly — and are intentionally not durable: a restart should re-read the web
+ * courtesy to the sites being read (a library sweep passes over the same URLs
+ * repeatedly) and are intentionally not durable: a restart should re-read the web
  * rather than serve answers of unknown age.
  */
 import { VERSION } from "../shared/version";
@@ -53,6 +53,10 @@ import {
 } from "./screenshot";
 import { CircuitOpenError } from "./breaker";
 
+/**
+ * Every `/api` route, mounted by `createApiApp`. It ends with a JSON 404, so an unknown API
+ * path never falls through to the page.
+ */
 export const api = Router();
 
 /**
@@ -94,8 +98,8 @@ const MAX_URL_LENGTH = 2048;
 /**
  * How much of an HTML document is read before the transfer is cut off.
  *
- * Everything `extractMetadata` looks for — `<title>`, meta tags, the first headings, the
- * opening paragraphs — lives near the top of the document. Reading further buys nothing
+ * Everything `extractMetadata` looks for (`<title>`, meta tags, the first headings, the
+ * opening paragraphs) lives near the top of the document. Reading further buys nothing
  * and, on a page that streams indefinitely, costs everything.
  */
 const MAX_HTML_BYTES = 1_500_000;
@@ -169,7 +173,7 @@ const fetchLimiter = rateLimit({ windowMs: 60_000, max: 240, scope: "fetch" });
  * Rendering is far more expensive than fetching, so it gets its own, smaller budget.
  *
  * This covers *captures only*. Reading an already-captured screenshot off disk is not a
- * render and must not be charged as one — see `assetLimiter`.
+ * render and must not be charged as one; see `assetLimiter`.
  */
 const renderLimiter = rateLimit({ windowMs: 60_000, max: 60, scope: "render" });
 
@@ -177,15 +181,15 @@ const renderLimiter = rateLimit({ windowMs: 60_000, max: 60, scope: "render" });
  * Budget for reading cached bytes back out: screenshots, proxied images, favicons.
  *
  * These are the requests a *page of the grid* makes, and there are as many of them as
- * there are cards on screen — twenty, plus twenty more when the next page is warmed on
+ * there are cards on screen: twenty, plus twenty more when the next page is warmed on
  * hover. Two pages of ordinary browsing therefore issue eighty requests inside a few
  * seconds, which is unremarkable for static files and instantly fatal under a budget
- * sized for outbound rendering. Charging them to the render limiter is what made a
- * fast-scrolling grid fill with fallbacks: the images were on disk the whole time, and
- * the server was answering 429 to a request that would have been a file read.
+ * sized for outbound rendering. Charged to the render limiter, a fast-scrolling grid would
+ * fill with fallbacks: the images on disk the whole time, and the server answering 429 to a
+ * request that would have been a file read.
  *
- * The ceiling is high because the work is cheap and bounded — every one of these is
- * either a local file or a hard-cached proxy response — but it is not absent, because
+ * The ceiling is high because the work is cheap and bounded (every one of these is
+ * either a local file or a hard-cached proxy response), but it is not absent, because
  * the proxy routes can still reach the network on a cold cache.
  */
 const assetLimiter = rateLimit({ windowMs: 60_000, max: 1200, scope: "asset" });
@@ -262,7 +266,7 @@ function extractMetadata(html: string, finalUrl: string): Omit<PageMetadata, "ur
     $('link[type="application/atom+xml"]').attr("href") ||
     undefined;
 
-  // Cheap, deterministic technology fingerprinting — useful for filtering dev bookmarks.
+  // Cheap, deterministic technology fingerprinting, useful for filtering dev bookmarks.
   const generator = meta('meta[name="generator"]') ?? "";
   const rawHtml = $.html();
   const tech = [
@@ -321,7 +325,7 @@ function extractMetadata(html: string, finalUrl: string): Omit<PageMetadata, "ur
    * Deduplicated by hostname and stripped of self-references: a page linking to its own
    * sections forty times says nothing about where else to look, and keeping every one of
    * them would bury the handful of genuinely outbound links under the site's own
-   * navigation. Capped hard — a directory page can carry thousands.
+   * navigation. Capped hard, because a directory page can carry thousands.
    */
   const selfHost = (() => {
     try {
@@ -512,7 +516,7 @@ function describeFetchFailure(error: unknown): string {
  * Resolves the health of one URL.
  *
  * Strategy: a `HEAD` first, because it is the cheapest way to learn a status code, then
- * a ranged `GET` when the server mishandles `HEAD` — a large minority answer 405, 501
+ * a ranged `GET` when the server mishandles `HEAD`: a large minority answer 405, 501
  * or a 5xx to it while serving the page perfectly well, and judging those as dead would
  * mark healthy links broken.
  *
@@ -597,7 +601,7 @@ api.post("/health", fetchLimiter, async (req, res) => {
  * Offered only for links the health check has already declared dead, so a bookmark that
  * outlived its site still leads somewhere. Failure is answered as a 200 with no
  * `archiveUrl`: "no snapshot exists" and "archive.org is unreachable" are the same
- * outcome from the user's side — there is nothing to open — and the client shows the
+ * outcome from the user's side (there is nothing to open), and the client shows the
  * same message for both.
  */
 api.get("/archive", fetchLimiter, async (req, res) => {
@@ -613,7 +617,7 @@ api.get("/archive", fetchLimiter, async (req, res) => {
       return;
     }
 
-    // Bounded read, then parse — `response.json()` would read whatever it was sent.
+    // Bounded read, then parse: `response.json()` would read whatever it was sent.
     const payload = JSON.parse(
       (await readCapped(response, MAX_JSON_BYTES)).toString("utf8") || "{}",
     ) as unknown;
@@ -654,9 +658,9 @@ api.get("/archive", fetchLimiter, async (req, res) => {
  *
  * Counter-intuitive on an image endpoint, and deliberate. The client stores every asset it
  * fetches in its own IndexedDB store (see `src/lib/assets.ts`), which is what makes the
- * library work offline, survive a cache eviction and be able to report — and clear — its
+ * library work offline, survive a cache eviction and be able to report (and clear) its
  * own storage. Letting the browser *also* hold these bytes would mean every screenshot
- * was stored twice on the same disk, with the second copy invisible to the app and to the
+ * is stored twice on the same disk, with the second copy invisible to the app and to the
  * user, evicted on a schedule neither of them controls.
  *
  * So: exactly one cache, and it is the one the app can account for.
@@ -704,7 +708,7 @@ api.get("/image", assetLimiter, async (req, res) => {
 
     res.setHeader("content-type", contentType);
     res.setHeader("content-length", String(buffer.byteLength));
-    // See `noStore` — the client owns this cache now.
+    // See `noStore`: the client owns this cache.
     noStore(res);
     // The bytes come from an arbitrary remote host: never let a browser sniff them into
     // something executable, and never let them be framed.
@@ -726,7 +730,7 @@ api.get("/image", assetLimiter, async (req, res) => {
  * far more than a metadata read and belongs under the tighter ceiling.
  *
  * The body is `text/html` but is served with `no-store` and a download disposition, and
- * the *client* never renders it into this origin — it is stored as bytes and opened in a
+ * the *client* never renders it into this origin: it is stored as bytes and opened in a
  * sandboxed frame. Serving it inline here would put arbitrary third-party markup on this
  * origin, which is the one thing every other route in this file is careful to avoid.
  */
@@ -794,9 +798,9 @@ api.get("/media", assetLimiter, async (req, res) => {
       return;
     }
 
-    // Bounded as it arrives rather than measured after the fact — see `/api/image`. The
-    // ceiling here is two orders of magnitude higher, which makes the unbounded version
-    // that much more dangerous: a chunked response with no declared length had no limit
+    // Bounded as it arrives rather than measured after the fact; see `/api/image`. The
+    // ceiling here is two orders of magnitude higher, which makes an unbounded read that
+    // much more dangerous: a chunked response with no declared length would have no limit
     // at all, and this route exists to fetch video.
     const buffer = await readCapped(response, MAX_MEDIA_BYTES);
 
@@ -818,7 +822,7 @@ api.get("/media", assetLimiter, async (req, res) => {
  * Can this URL be embedded in an iframe?
  *
  * The browser cannot answer this for itself: a blocked frame still fires `load`, and
- * cross-origin rules forbid inspecting what rendered — which is exactly how a preview
+ * cross-origin rules forbid inspecting what rendered, which is exactly how a preview
  * ends up labelled "live" while showing an empty box. The response headers give a
  * definitive answer, so the client asks here before choosing a preview tier.
  */
@@ -849,6 +853,10 @@ api.get("/frameable", fetchLimiter, async (req, res) => {
   }
 });
 
+/**
+ * Decides from a page's `X-Frame-Options` and `Content-Security-Policy` headers whether it may
+ * be shown in a frame on another site, with a reason the client can show when it may not.
+ */
 export function evaluateFraming(
   xFrameOptions: string | null,
   csp: string | null,
@@ -880,7 +888,7 @@ export function evaluateFraming(
 /**
  * Screenshot preview.
  *
- * `mode=cached` (the default) never renders — it answers only from disk, so a grid of
+ * `mode=cached` (the default) never renders: it answers only from disk, so a grid of
  * hundreds of cards costs nothing. `mode=render` captures on demand and is used by the
  * detail panel and the batch capture job.
  */
@@ -975,7 +983,7 @@ api.post("/screenshot/batch", renderLimiter, async (req, res) => {
     return;
   }
 
-  // Dispatched together; the screenshot gate — not this loop — decides how many tabs
+  // Dispatched together; the screenshot gate, not this loop, decides how many tabs
   // actually open at once.
   const results = await Promise.all(
     targets.map(async (url) => {
@@ -1010,7 +1018,7 @@ api.delete("/screenshot/cache", async (_req, res) => {
  * Chrome embeds a favicon for most bookmarks, but not all, and the gaps tend to be the
  * bookmarks a user is least able to recognise by title alone. Falling back to a public
  * favicon service would hand a third party the full list of domains someone has saved,
- * which contradicts the point of a local-first library — so the icon is fetched from the
+ * which contradicts the point of a local-first library, so the icon is fetched from the
  * site itself, through this origin.
  *
  * A confirmed absence is cached as emphatically as a hit. Without that, every render of
@@ -1042,7 +1050,7 @@ api.get("/favicon", assetLimiter, async (req, res) => {
         await drain(response);
         continue;
       }
-      // An empty or implausibly large "icon" is a misconfigured server, not an icon — and
+      // An empty or implausibly large "icon" is a misconfigured server, not an icon, and
       // the ceiling is enforced during the transfer, so a host answering `/favicon.ico`
       // with a gigabyte cannot make this route hold a gigabyte before rejecting it.
       const body = await readCapped(response, MAX_FAVICON_BYTES).catch(() => null);
@@ -1064,7 +1072,7 @@ api.get("/favicon", assetLimiter, async (req, res) => {
  *
  * Callers pass hostnames, but a stray scheme or path would otherwise be spliced straight
  * into the candidate URLs above. Anything that is not a plausible hostname is rejected
- * rather than repaired — guessing at malformed input is how a proxy grows an open
+ * rather than repaired: guessing at malformed input is how a proxy grows an open
  * redirect.
  */
 function normaliseDomain(value: unknown): string | null {
@@ -1088,7 +1096,7 @@ function sendFavicon(res: Response, body: Buffer, type: string): void {
  *
  * The client polls this to decide whether server-backed features are offered at all, and
  * reports `screenshots` separately because a machine without Chrome can still read pages
- * and check links — degrading one capability must not disable the rest.
+ * and check links; degrading one capability must not disable the rest.
  */
 api.get("/ping", (_req, res) => {
   res.json({

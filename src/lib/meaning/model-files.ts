@@ -17,6 +17,7 @@
 import { readTokenizer } from "./tokenizer";
 import { readSafetensors, StaticModel } from "./static-model";
 
+/** Where a model's two files live, and what Settings says about it before downloading. */
 export interface MeaningModelInfo {
   /** Shown in Settings so people know what they are downloading and whose it is. */
   name: string;
@@ -28,6 +29,10 @@ export interface MeaningModelInfo {
   weightsUrl: string;
 }
 
+/**
+ * The model meaning search uses: small enough to download once and fast enough to embed a
+ * whole library in plain JavaScript.
+ */
 export const MEANING_MODEL: MeaningModelInfo = {
   name: "potion-base-8M by Minish Lab",
   page: "https://huggingface.co/minishlab/potion-base-8M",
@@ -40,8 +45,10 @@ export const MEANING_MODEL: MeaningModelInfo = {
 /** Versioned so a later model can replace this one without reading stale bytes. */
 export const MODEL_CACHE = "bookmark-studio-meaning-v1";
 
+/** Told how much of the download has arrived, from 0 to 1. */
 export type DownloadProgress = (fraction: number) => void;
 
+/** The model could not be fetched; the message says why in words fit to show. */
 export class ModelDownloadError extends Error {}
 
 function cacheStorage(): CacheStorage | null {

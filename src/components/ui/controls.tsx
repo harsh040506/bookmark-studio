@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 /* --------------------------------------------------------------- checkbox */
 
+/** A checkbox that also shows a dash when `checked` is `"indeterminate"`, as in select-all. */
 function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (
     <CheckboxPrimitive.Root data-slot="checkbox" className={cn("bs-check peer", className)} {...props}>
@@ -33,6 +34,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
 
 /* ----------------------------------------------------------------- switch */
 
+/** An on/off switch for settings that take effect immediately. */
 function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
   return (
     <SwitchPrimitive.Root data-slot="switch" className={cn("switch", className)} {...props}>
@@ -43,6 +45,10 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
 
 /* ----------------------------------------------------------------- slider */
 
+/**
+ * A slider with one thumb per value. The `aria-label` is moved onto each thumb, which is the
+ * element screen readers announce.
+ */
 function Slider({ className, "aria-label": label, ...props }: React.ComponentProps<typeof SliderPrimitive.Root>) {
   const thumbCount = Array.isArray(props.value ?? props.defaultValue) ? (props.value ?? props.defaultValue ?? []).length : 1;
   return (
@@ -60,18 +66,22 @@ function Slider({ className, "aria-label": label, ...props }: React.ComponentPro
 
 /* ------------------------------------------------------------------- tabs */
 
+/** Root of a set of tabs, stacked above their panels. */
 function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
   return <TabsPrimitive.Root data-slot="tabs" className={cn("flex flex-col gap-3", className)} {...props} />;
 }
 
+/** The segmented control that holds the tab triggers. */
 function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
   return <TabsPrimitive.List data-slot="tabs-list" className={cn("segmented", className)} {...props} />;
 }
 
+/** One segment of the tab strip. */
 function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
   return <TabsPrimitive.Trigger data-slot="tabs-trigger" className={cn("seg", className)} {...props} />;
 }
 
+/** The panel shown for the selected tab. */
 function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
   return <TabsPrimitive.Content data-slot="tabs-content" className={cn("flex-1 outline-none", className)} {...props} />;
 }
@@ -80,6 +90,10 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
 
 const ToggleGroupContext = React.createContext<{ size: "sm" | "default" }>({ size: "default" });
 
+/**
+ * A segmented control for choosing between a few options, such as grid or list view. `size`
+ * picks the compact variant used in toolbars.
+ */
 function ToggleGroup({
   className,
   size = "default",
@@ -97,6 +111,7 @@ function ToggleGroup({
   );
 }
 
+/** One option in a toggle group. */
 function ToggleGroupItem({ className, children, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Item>) {
   return (
     <ToggleGroupPrimitive.Item data-slot="toggle-group-item" className={cn("seg", className)} {...props}>

@@ -29,6 +29,10 @@ import {
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 
+/**
+ * The site's absolute base URL, always ending in a slash. Anything but https is refused,
+ * except on localhost, so a typo cannot put plain-http addresses into the sitemap and tags.
+ */
 export function resolveSiteUrl(env = process.env) {
   const raw =
     env.SITE_URL ||

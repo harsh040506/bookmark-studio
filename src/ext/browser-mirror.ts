@@ -24,6 +24,10 @@ async function attempt(write: () => Promise<unknown>): Promise<boolean> {
   }
 }
 
+/**
+ * Mirrors headless edits into the browser's bookmarks. Each call reports whether the browser
+ * accepted it instead of throwing, so the caller decides whether a refusal matters.
+ */
 export const browserMirror: BrowserMirror = {
   moveBookmark: async (id, folderId) =>
     attempt(async () => chrome.bookmarks.move(id, { parentId: folderId ?? (await otherBookmarksId()) })),

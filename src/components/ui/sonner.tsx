@@ -7,6 +7,10 @@ import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 import { Check, Info, Spinner, Warning } from "@/components/icons";
 
+/**
+ * Where toasts appear. Mount once; anything can then call `toast()` from sonner. Follows the
+ * system light or dark theme unless given one.
+ */
 function Toaster({ theme = "system", ...props }: ToasterProps) {
   return (
     <Sonner

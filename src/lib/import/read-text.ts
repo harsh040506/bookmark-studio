@@ -14,8 +14,11 @@
  * mostly-ASCII text; then a strict UTF-8 decode, falling back to Windows-1252 only when the
  * bytes are not valid UTF-8 at all. A leading BOM is never left in the text.
  */
+
+/** The encodings detection can report, each a label `TextDecoder` accepts. */
 export type DetectedEncoding = "utf-8" | "utf-16le" | "utf-16be" | "windows-1252";
 
+/** Guesses how a file's bytes were encoded, by the order of certainty described above. */
 export function detectEncoding(bytes: Uint8Array): DetectedEncoding {
   if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return "utf-8";
   if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return "utf-16le";
@@ -43,6 +46,7 @@ export function detectEncoding(bytes: Uint8Array): DetectedEncoding {
   }
 }
 
+/** Decodes bytes in their detected encoding, without a leading byte-order mark. */
 export function decodeText(bytes: Uint8Array): { text: string; encoding: DetectedEncoding } {
   const encoding = detectEncoding(bytes);
   // `ignoreBOM: false` (the default) strips a matching BOM; the replace catches any other.
@@ -50,6 +54,7 @@ export function decodeText(bytes: Uint8Array): { text: string; encoding: Detecte
   return { text, encoding };
 }
 
+/** Reads a whole file as text, reporting which encoding it turned out to be in. */
 export async function readImportText(file: Blob): Promise<{ text: string; encoding: DetectedEncoding }> {
   const buffer = await file.arrayBuffer();
   return decodeText(new Uint8Array(buffer));

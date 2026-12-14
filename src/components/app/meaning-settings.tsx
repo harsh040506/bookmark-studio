@@ -11,6 +11,10 @@ import { meaningStore, type MeaningStatus } from "@/lib/meaning/meaning-store";
 import { MEANING_MODEL } from "@/lib/meaning/model-files";
 import { Note, Toggle } from "./settings-atoms";
 
+/**
+ * One line on what search by meaning is doing, and the tone to show it in, or `null` while it is
+ * off. Kept apart from the component so the wording can be tested on its own.
+ */
 export function describeMeaning(status: MeaningStatus): { text: string; tone: "neutral" | "success" | "danger" } | null {
   switch (status.phase) {
     case "off":
@@ -31,6 +35,7 @@ export function describeMeaning(status: MeaningStatus): { text: string; tone: "n
   }
 }
 
+/** The switch, the download notice, and progress or recovery controls for each phase. */
 export function MeaningSettings({ enabled, onChange }: { enabled: boolean; onChange: (enabled: boolean) => void }) {
   const status = useMeaningStatus();
   const described = enabled ? describeMeaning(status) : null;

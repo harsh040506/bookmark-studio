@@ -1,3 +1,8 @@
+/**
+ * React's view of meaning search: its progress, and the switch that starts and stops the
+ * shared store in `lib/meaning/meaning-store.ts`. The store lives outside React so the model
+ * and its index survive remounts.
+ */
 import { useEffect, useSyncExternalStore } from "react";
 import type { LibraryIndex } from "../lib/engine";
 import { meaningSources, meaningStore, type MeaningStatus } from "../lib/meaning/meaning-store";

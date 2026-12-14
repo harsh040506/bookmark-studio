@@ -1,8 +1,8 @@
 /**
  * The sidebar's footer: how this copy of the app reaches the web, in one line, plus Import.
  *
- * "Offline" is not an error — import, search, organise and export all work — so it is said
- * plainly in tertiary text with a way to switch the network passes on, never as a warning.
+ * Having nothing to fetch pages with is not an error (import, search, organise and export all
+ * still work), so the line says plainly what is missing and never shows it as a warning.
  */
 import { Chrome, Import, Plug, Server, Spinner } from "@/components/icons";
 import { Hint } from "@/components/ui/tooltip";
@@ -11,6 +11,10 @@ import { BROWSER_NAME, IS_DESKTOP } from "@/lib/env";
 import { needsPageAccess, requestPageAccess, type RuntimeState } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 
+/**
+ * The Import button, any permission prompts still waiting, and a status line that opens
+ * Settings → Connections. While background work is queued it shows that count instead.
+ */
 export function ConnectionStatus({
   runtime,
   busy,

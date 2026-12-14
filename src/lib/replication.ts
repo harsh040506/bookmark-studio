@@ -29,7 +29,9 @@ interface PeerState {
   push: ReplicaCursor | null;
 }
 
+/** Where copying stands: resting between rounds, running one, or backing off after a failure. */
 export type ReplicationState = "idle" | "copying" | "failed";
+/** What the interface shows about copying between the website and the extension. */
 export interface ReplicationStatus {
   state: ReplicationState;
   /** When the last complete round finished. */
@@ -53,10 +55,12 @@ function setStatus(next: ReplicationStatus): void {
   for (const listener of statusListeners) listener(status);
 }
 
+/** The current status, for a first render before any change arrives. */
 export function replicationStatus(): ReplicationStatus {
   return status;
 }
 
+/** Calls `listener` on every status change. Returns a function that stops listening. */
 export function onReplicationStatus(listener: (status: ReplicationStatus) => void): () => void {
   statusListeners.add(listener);
   return () => statusListeners.delete(listener);

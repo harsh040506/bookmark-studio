@@ -1,6 +1,12 @@
+/**
+ * The colour theme: the person's choice, what it resolves to, and keeping `<html>` and the
+ * browser's theme colour in step with it.
+ */
 import { useCallback, useEffect, useState } from "react";
 
+/** What the person picked in Settings; "system" follows the operating system. */
 export type ThemePreference = "system" | "light" | "dark";
+/** The theme actually on screen once "system" is resolved. */
 export type Theme = "light" | "dark";
 
 /** Shared with `public/theme-init.js`, which reads it before the first paint. */

@@ -13,8 +13,8 @@
  *
  * A grid mounts eighty of these and a scroll gesture re-renders the container sixty times a
  * second. Without `memo` every card re-renders on every frame; with it, none do — but only
- * if the props are referentially stable. That is why handlers arrive as one `actions`
- * object built once by the parent, and why selection is passed as a boolean rather than as
+ * if the props are referentially stable. That is why handlers and shared lists arrive as one
+ * `chrome` object built once by the parent, and why selection is passed as a boolean rather than as
  * the selection set: passing the set would change identity on every click and defeat the
  * memo for every card at once.
  */
@@ -31,6 +31,10 @@ import { cn, formatDate } from "@/lib/utils";
 import { Favicon, Thumbnail } from "./media";
 import { ItemContextContent, ItemDropdownContent, type ItemActions } from "./item-actions";
 
+/**
+ * Everything a card or row needs that is the same for every item on screen. Built once per
+ * render of the list and shared, so the memoised items keep stable props.
+ */
 export interface CardChrome {
   actions: ItemActions;
   folders: Folder[];
@@ -247,6 +251,7 @@ function CardBase({ bookmark, selected, selecting, chrome }: ItemProps) {
   );
 }
 
+/** A bookmark as a grid card: picture, title, site and folder, with its menus and checkbox. */
 export const BookmarkCard = memo(CardBase);
 
 /* -------------------------------------------------------------------- row */
@@ -383,6 +388,7 @@ function RowBase({ bookmark, selected, selecting, chrome }: ItemProps) {
   );
 }
 
+/** A bookmark as a list row: the same item as the card, laid out on one line. */
 export const BookmarkRow = memo(RowBase);
 
 /* ---------------------------------------------------------------- loading */
@@ -400,6 +406,7 @@ export function CardSkeleton({ showImages = true }: { showImages?: boolean }) {
   );
 }
 
+/** The row's own placeholder, matching the real row's layout while the library loads. */
 export function RowSkeleton() {
   return (
     <div className="bs-item-row is-placeholder" aria-hidden>

@@ -2,9 +2,10 @@
  * Bookmark Studio for Claude: an MCP server that Claude Desktop or Claude Code starts.
  *
  * It speaks MCP over stdin/stdout to Claude, and listens on 127.0.0.1 for the Bookmark Studio
- * extension, which answers from the library in the browser. It keeps nothing itself: no copy
- * of the library, no log file. The pairing key comes from the BOOKMARK_STUDIO_KEY environment
- * variable, which Settings → Claude puts in the setup it gives the person.
+ * extension or Windows app, which answers from the library in the browser. It keeps nothing
+ * itself: no copy of the library, no log file. The pairing key comes from the
+ * BOOKMARK_STUDIO_KEY environment variable, which Settings → Claude puts in the setup it
+ * gives the person.
  *
  * stdout belongs to MCP, so everything this program says goes to stderr.
  */

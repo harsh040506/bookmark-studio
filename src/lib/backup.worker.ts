@@ -3,14 +3,14 @@
  *
  * ## The problem this solves
  *
- * `MAX_BACKUP_BYTES` is 150 MB and the restore path called `JSON.parse` on the whole
- * string. `JSON.parse` cannot be interrupted, so for however long that takes the tab is
+ * `MAX_BACKUP_BYTES` is 150 MB and a restore calls `JSON.parse` on the whole string.
+ * `JSON.parse` cannot be interrupted, so for however long that takes the tab is
  * frozen solid: no paint, no scroll, no Escape, no way to cancel and no way to tell
  * whether the app is working or has died. On a large backup that is tens of seconds of an
  * interface that looks crashed, at the end of a gesture the user cannot take back.
  *
  * Moving it here does not make it faster. It makes it *cancellable and observable*, which
- * is the property that was actually missing: the window keeps painting, the progress
+ * is the property that actually matters: the window keeps painting, the progress
  * copy keeps saying what is happening, and the user can close the dialog.
  *
  * ## Why the file is read here too
@@ -26,11 +26,16 @@
  */
 import { parseBackup, type RestoreResult } from "./backup";
 
+/** One restore job posted to the worker; `id` pairs the answer with its request. */
 export interface BackupRequest {
   id: number;
   file: File;
 }
 
+/**
+ * The worker's answer. On failure, `format` says whether the file simply is not a backup,
+ * so the main thread can rebuild a `BackupFormatError` with the right wording.
+ */
 export type BackupResponse =
   | { id: number; ok: true; result: RestoreResult }
   | { id: number; ok: false; error: string; format: boolean };
@@ -38,10 +43,10 @@ export type BackupResponse =
 /**
  * Guarded for the same reason `index.worker.ts` is.
  *
- * This module is only ever loaded as a worker today, but the guard costs three lines and
- * removes a whole class of failure: the moment anybody imports a helper from here — which
- * is exactly what happened to the index worker — an unguarded `self.addEventListener`
- * throws at import time and takes the importing module down with it.
+ * This module is only ever loaded as a worker, but the guard costs three lines and removes
+ * a whole class of failure: the moment anybody imports a helper from here, as `indexer.ts`
+ * does from the index worker, an unguarded `self.addEventListener` throws at import time
+ * and takes the importing module down with it.
  */
 const isWorker =
   typeof self !== "undefined" &&

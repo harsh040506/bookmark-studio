@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { desktopBackups } from "../../lib/auto-backup";
 import { Row, Toggle } from "./settings-atoms";
 
+/** The backup switch, with the Windows app's last backup time and an Open folder button. */
 export function AutoBackupSetting({ enabled, onChange }: { enabled: boolean; onChange: (value: boolean) => void }) {
   const desktop = desktopBackups();
   const [latestAt, setLatestAt] = useState<number | null>(null);

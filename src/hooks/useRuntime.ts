@@ -1,3 +1,7 @@
+/**
+ * Lets components follow which backend is answering as it changes, for example when the
+ * extension is installed or the local server started while the app is open.
+ */
 import { useSyncExternalStore } from "react";
 
 import { getRuntime, subscribeRuntime, type RuntimeState } from "@/lib/runtime";

@@ -23,6 +23,11 @@ interface BackupSource {
 const FIRST_CHECK_AFTER = 60_000;
 const CHECK_EVERY = 60 * 60_000;
 
+/**
+ * Checks a minute after the library is ready, then hourly in the Windows app. In a browser
+ * the monthly reminder is weighed once per page load, so a dismissed toast stays away for
+ * the rest of the visit.
+ */
 export function useAutoBackup(source: BackupSource): void {
   const latest = useRef(source);
   latest.current = source;

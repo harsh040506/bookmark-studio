@@ -1,12 +1,10 @@
 /**
  * Test configuration, kept apart from the build.
  *
- * Vitest's defaults would collect from the whole tree. The suite is therefore pinned to
- * this project's own source rather than left to discovery — which is what kept a vendored
- * reference app's `node --test` suite from being collected here and reporting eighteen
- * failures that had nothing to do with this codebase. That folder is gone, but an
- * explicit include is the right default regardless: a test run that is always red is one
- * nobody reads.
+ * Vitest's defaults would collect from the whole tree, including any stray test files in
+ * folders that are not part of the app. The suite is therefore pinned to this project's own
+ * source rather than left to discovery: a test run that is red for reasons outside the
+ * codebase is one nobody reads.
  *
  * A separate file rather than a `test` key in `vite.config.ts` so the build config keeps
  * its own type and needs no triple-slash reference to widen it.

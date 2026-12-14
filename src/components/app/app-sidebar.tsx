@@ -65,6 +65,10 @@ const SECTION_LIMIT = 12;
 /** And how many it will show at most, even while filtering. */
 const SECTION_MAX = 60;
 
+/**
+ * What the rail shows and the callbacks its row menus call. The app shell owns every action;
+ * the rail only reports which row was chosen.
+ */
 export interface SidebarProps {
   route: Route;
   navigate: (route: Route) => void;
@@ -451,6 +455,10 @@ function FolderTree({
 
 /* ------------------------------------------------------------------ sidebar */
 
+/**
+ * The rail: library scopes, collections, sources, folders, boards, tags, imports and topics,
+ * the open-ended sections capped as described above, with the footer pinned below.
+ */
 export function AppSidebar(props: SidebarProps) {
   const { route, navigate, facets } = props;
   const [tagFilter, setTagFilter] = useState("");

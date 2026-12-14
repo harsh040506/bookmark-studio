@@ -3,7 +3,7 @@
  *
  * ## Why the actions are data
  *
- * The same eleven actions are reachable from the card's ⋯ button, from a right-click, from
+ * The same actions are reachable from the card's ⋯ button, from a right-click, from
  * the detail panel and from the keyboard. Writing them out per surface is how a right-click
  * menu ends up missing "Save offline" for six months without anybody noticing, and how the
  * shortcut printed beside an item stops matching the shortcut that is actually bound.
@@ -16,8 +16,8 @@
  *
  * "Move to folder" and "Add to board" are genuinely hierarchical, so they are submenus. But
  * a library can have five hundred folders, and a submenu with five hundred rows is not a
- * menu — it is a list nobody can use. The submenu therefore offers the handful most
- * recently used plus "Choose folder…", which opens a searchable picker. That is the shape
+ * menu but a list nobody can use. The submenu therefore offers the first few folders by
+ * path plus "Choose folder…", which opens a searchable picker. That is the shape
  * that stays usable whether there are four folders or four thousand.
  */
 import {
@@ -83,6 +83,10 @@ export interface ItemActions {
   showSimilar: (bookmark: Bookmark) => void;
 }
 
+/**
+ * The rows an action applies to, the handlers it calls, and the folders and boards the
+ * submenus list.
+ */
 export interface ActionContext {
   /** The rows the action applies to. One for a card menu, many for a selection. */
   targets: Bookmark[];
@@ -131,6 +135,10 @@ function isHeading(entry: Entry): entry is { id: string; heading: string } {
  */
 const INLINE_FOLDERS = 8;
 
+/**
+ * The menu entries for the given rows, in display order. In the Trash view the list is only
+ * Put back and Delete forever.
+ */
 export function buildActions(context: ActionContext): Entry[] {
   const { targets, actions, folders, boards, folderPaths, inTrash } = context;
   if (!targets.length) return [];
@@ -326,6 +334,7 @@ export function buildActions(context: ActionContext): Entry[] {
 
 /* ------------------------------------------------------------- renderers */
 
+/** The actions as the ⋯ button's dropdown, right-aligned to it by default. */
 export function ItemDropdownContent(props: ActionContext & { align?: "start" | "end" }) {
   const entries = buildActions(props);
   return (
@@ -371,6 +380,7 @@ export function ItemDropdownContent(props: ActionContext & { align?: "start" | "
   );
 }
 
+/** The actions as a right-click menu, headed with the count when several rows are selected. */
 export function ItemContextContent(props: ActionContext) {
   const entries = buildActions(props);
   return (

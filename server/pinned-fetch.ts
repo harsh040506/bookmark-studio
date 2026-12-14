@@ -11,7 +11,7 @@
  * socket actually connects with, so the address that is checked is the address that is
  * dialled.
  *
- * The result is a standard `Response`, so callers read bodies exactly as before.
+ * The result is a standard `Response`, so callers read bodies exactly as they would from `fetch`.
  */
 import dns from "node:dns";
 import http from "node:http";
@@ -20,6 +20,7 @@ import { Readable } from "node:stream";
 import type { LookupFunction } from "node:net";
 import { isPrivateAddress } from "../shared/ip";
 
+/** Raised from the lookup when any address a name resolves to is private or local. */
 export class PrivateAddressError extends Error {
   constructor() {
     super("Resolves to a private address");
@@ -52,6 +53,7 @@ export const publicOnlyLookup: LookupFunction = (hostname, options, callback) =>
   });
 };
 
+/** The subset of `fetch`'s options that `pinnedRequest` supports. */
 export interface PinnedInit {
   method?: string;
   headers?: Record<string, string>;
@@ -72,7 +74,8 @@ export function pinnedRequest(url: URL, init: PinnedInit = {}): Promise<Response
         method: init.method ?? "GET",
         headers: init.headers,
         lookup: publicOnlyLookup,
-        // Bounded, so one hostile host cannot hold an unbounded number of sockets.
+        // No shared pool: each request gets its own socket, closed when it ends, so no kept-alive
+        // connection outlives the lookup that checked it.
         agent: false,
       },
       (incoming) => {
@@ -110,6 +113,7 @@ export function pinnedRequest(url: URL, init: PinnedInit = {}): Promise<Response
   });
 }
 
+/** An error shaped like the one `fetch` throws on abort, so callers can treat both alike. */
 function abortError(): Error {
   const error = new Error("The request was aborted");
   error.name = "AbortError";

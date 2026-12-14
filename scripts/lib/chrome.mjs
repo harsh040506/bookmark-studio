@@ -23,6 +23,7 @@ const CANDIDATES = [
   "/snap/bin/chromium",
 ].filter(Boolean);
 
+/** The first browser on the list that exists on this machine, or null when there is none. */
 export function findChrome() {
   for (const candidate of CANDIDATES) {
     if (candidate && existsSync(candidate)) return candidate;

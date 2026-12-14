@@ -41,6 +41,10 @@ import { groupLookalikes, indexImage } from "../../lib/visual";
 import { IDLE_JOB, JOB_CAPTURE_BATCH, JOB_ENRICH_BATCH, JOB_HEALTH_BATCH } from "./shared";
 import type { LibraryCore } from "./core";
 
+/**
+ * Jobs the person starts (link checks, previews, page reading, picture indexing, offline
+ * copies) and the background pipeline that does the same work unasked, a little at a time.
+ */
 export function useBackgroundWork(core: LibraryCore) {
   const {
     bookmarks,
@@ -251,10 +255,9 @@ export function useBackgroundWork(core: LibraryCore) {
   /**
    * Reads one page and folds what it says into the bookmark.
    *
-   * This is the whole "intelligence" of the app in one function, and none of it is a
-   * model: the description is the page's own, the tags are its keywords and headings, and
-   * the body text is stored so search can find a bookmark by words that appear nowhere in
-   * its title.
+   * Plain extraction, with no model involved: the description is the page's own, the tags
+   * are its keywords and headings, and the body text is stored so search can find a
+   * bookmark by words that appear nowhere in its title.
    */
   const enrichOne = useCallback(async (bookmark: Bookmark): Promise<Bookmark> => {
     const metadata = await api.fetchMetadata(bookmark.url);
@@ -642,7 +645,7 @@ export function useBackgroundWork(core: LibraryCore) {
    */
   useEffect(() => {
     configurePipeline({
-      // Rows, not URLs: a URL-keyed lookup kept one bookmark per page and dropped the rest.
+      // Rows, not URLs: a URL-keyed lookup would keep one bookmark per page and drop the rest.
       capture: async (rows, device) => (rows.length ? captureBatch(rows, device) : []),
       enrich: async (rows) => (await enrichBatch(rows, true)).recorded,
       check: async (rows) => (await checkBatch(rows)).updated,

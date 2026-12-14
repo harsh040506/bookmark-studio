@@ -32,6 +32,10 @@ import type { LibraryCore } from "./core";
 /** Long enough to gather a burst, short enough that one starred page appears at once. */
 const EVENT_BATCH_MS = 80;
 
+/**
+ * Keeps the library and the browser's bookmarks in step while sync is on: applies the
+ * browser's changes as they happen and starts sync whenever the extension becomes reachable.
+ */
 export function useBrowserSync(core: LibraryCore) {
   const {
     setBookmarks,
@@ -66,7 +70,7 @@ export function useBrowserSync(core: LibraryCore) {
       const nextById = new Map(next.map((row) => [row.id, row]));
       const removing = new Set(remove);
       // A set, not a search of the list per row: reconciling ten thousand bookmarks against
-      // ten thousand was a hundred million comparisons on the main thread.
+      // ten thousand would be a hundred million comparisons on the main thread.
       const known = new Set(current.map((row) => row.id));
       const survivors = current.filter((row) => !removing.has(row.id)).map((row) => nextById.get(row.id) ?? row);
       const created = next.filter((row) => !known.has(row.id) && !removing.has(row.id));
@@ -80,8 +84,8 @@ export function useBrowserSync(core: LibraryCore) {
     [reindexRows],
   );
 
-  /** The folder-tree counterpart, mirroring how `createFolder`/`renameFolder` already
-   *  write outside `commit` — folders have never gone through the undo stack. */
+  /** The folder-tree counterpart, written outside `commit` like `createFolder` and
+   *  `renameFolder`, because folders do not go through the undo stack. */
   const applyChromeFolderChanges = useCallback((next: Folder[], remove: string[] = []) => {
     if (!next.length && !remove.length) return;
     const current = foldersRef.current;

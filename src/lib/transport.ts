@@ -14,12 +14,14 @@ import { base64ToBytes, bridgeCall } from "./bridge";
 import { IS_EXTENSION } from "./env";
 import { getRuntime } from "./runtime";
 
+/** A response together with where it ended up, which a rebuilt `Response` cannot hold. */
 export interface NetResult {
   response: Response;
   finalUrl: string;
   redirected: boolean;
 }
 
+/** The parts of a request that can cross the bridge: no body, GET or HEAD only. */
 export interface NetInit {
   method?: "GET" | "HEAD";
   headers?: Record<string, string>;
@@ -41,10 +43,16 @@ interface BridgeFetchReply {
 /** Statuses a `Response` must be constructed without a body. */
 const NULL_BODY = new Set([101, 103, 204, 205, 304]);
 
+/** Whether fetches from this page are relayed through the extension rather than made here. */
 export function viaBridge(): boolean {
   return !IS_EXTENSION && getRuntime().net === "bridge";
 }
 
+/**
+ * Fetches `url` through the bridge when that is the backend, and directly otherwise, with
+ * no cookies and no referrer either way. The timeout covers the wait for a response; over
+ * the bridge it is padded so the extension's own timeout fires first.
+ */
 export async function netFetch(url: string, init: NetInit = {}): Promise<NetResult> {
   const { method = "GET", headers = {}, timeoutMs = 10_000, maxBytes = 2_000_000 } = init;
 

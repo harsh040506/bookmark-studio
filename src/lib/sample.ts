@@ -186,6 +186,10 @@ function dateFor(index: number, total: number, now: number): number {
   return Math.floor(now / 1000) - ageDays * DAY - (index % 17) * 3600;
 }
 
+/**
+ * The sample library as the text of a Netscape bookmarks file. Dates are worked out from
+ * `now`, so the same call always gives the same file.
+ */
 export function buildSampleBookmarksHtml(now = Date.now()): string {
   let counter = 0;
   const total = LIBRARY.reduce(function count(sum: number, folder: SampleFolder): number {
@@ -225,6 +229,7 @@ export function sampleBookmarksFile(): File {
   return new File([buildSampleBookmarksHtml()], "Sample library.html", { type: "text/html" });
 }
 
+/** How many links the sample holds, counted from the same list the file is written from. */
 export const SAMPLE_LINK_COUNT = LIBRARY.reduce(function count(sum: number, folder: SampleFolder): number {
   return sum + folder.links.length + (folder.folders ?? []).reduce(count, 0);
 }, 0);

@@ -42,6 +42,10 @@ import { isVideoUrl, thumbnailUrl } from "../../lib/embeds";
 import { normalizeUserUrl } from "../../lib/url-input";
 import type { LibraryCore } from "./core";
 
+/**
+ * The person's own edits: adding, changing, moving, trashing and restoring bookmarks, and
+ * managing folders, boards, smart collections and sources.
+ */
 export function useEditing(core: LibraryCore) {
   const {
     setFolders,
@@ -472,7 +476,7 @@ export function useEditing(core: LibraryCore) {
   /**
    * A folder's path is part of what each bookmark in it is found by, so renaming or moving a
    * folder changes the search text of rows that did not change themselves. Rebuilt off the
-   * main thread; until this was done, a search for the new name found nothing until a reload.
+   * main thread; without it, a search for the new name would find nothing until a reload.
    */
   const reindexForFolders = useCallback(
     (next: Folder[]) => void rebuildTextIndex(bookmarksRef.current, buildFolderPaths(next)),

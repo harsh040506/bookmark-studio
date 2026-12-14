@@ -1,12 +1,12 @@
 /**
  * Whether an IP address is somewhere a fetch on the user's behalf must never go.
  *
- * One implementation for the server, its headless renderer and the extension. There used
- * to be three copies, and all three recognised an IPv4-mapped IPv6 address only in its
- * dotted spelling (`::ffff:127.0.0.1`). The WHATWG URL parser never produces that
- * spelling: `new URL("http://[::ffff:127.0.0.1]/").hostname` is `[::ffff:7f00:1]`, so
- * the check ran against the hex form and called loopback public. A redirect to that
- * address reached services bound to 127.0.0.1 on a dual-stack host.
+ * One implementation for the server, its headless renderer and the extension, so a fix in one
+ * place covers all three. The classic pitfall is matching an IPv4-mapped IPv6 address only in
+ * its dotted spelling (`::ffff:127.0.0.1`). The WHATWG URL parser never produces that
+ * spelling: `new URL("http://[::ffff:127.0.0.1]/").hostname` is `[::ffff:7f00:1]`, so a
+ * text match sees the hex form and calls loopback public, and a redirect to that address
+ * reaches services bound to 127.0.0.1 on a dual-stack host.
  *
  * So IPv6 is parsed to its sixteen bytes rather than matched as text, and every range
  * that embeds an IPv4 address (mapped, translated, compatible, NAT64, 6to4, Teredo) is

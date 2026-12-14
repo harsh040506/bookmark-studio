@@ -9,14 +9,17 @@ import type * as React from "react";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
+/** Root of a select; holds the chosen value. */
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }
 
+/** The chosen option's label, shown inside the trigger. */
 function SelectValue(props: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
+/** The ghost button that opens the list; `size="sm"` for toolbars. */
 function SelectTrigger({
   className,
   size = "default",
@@ -38,6 +41,10 @@ function SelectTrigger({
   );
 }
 
+/**
+ * The list of options. Positioned below the trigger and at least as wide, with scroll buttons
+ * when it is taller than the space available.
+ */
 function SelectContent({
   className,
   children,
@@ -70,6 +77,7 @@ function SelectContent({
   );
 }
 
+/** One option, ticked when it is the current value. */
 function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
   return (
     <SelectPrimitive.Item data-slot="select-item" className={cn("menu-item bs-menu-item", className)} {...props}>
@@ -83,14 +91,17 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
   );
 }
 
+/** A small heading above a group of options. */
 function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
   return <SelectPrimitive.Label className={cn("menu-header", className)} {...props} />;
 }
 
+/** A hairline between groups of options. */
 function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Separator>) {
   return <SelectPrimitive.Separator className={cn("menu-sep", className)} {...props} />;
 }
 
+/** Groups related options under a label. */
 function SelectGroup(props: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />;
 }

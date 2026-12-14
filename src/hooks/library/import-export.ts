@@ -35,6 +35,10 @@ import { runImport, type ImportOutcome } from "../../lib/import";
 import { IDLE_JOB, ImportRunOptions, keptOnReplace, previewBackup } from "./shared";
 import type { LibraryCore } from "./core";
 
+/**
+ * Imports from files and other apps, backup and restore, exports, uploaded files, and
+ * renaming or removing a past import.
+ */
 export function useImportExport(core: LibraryCore) {
   const {
     folders,

@@ -8,13 +8,12 @@
  * description, its headings and body text for the index, its keywords for tagging, a
  * screenshot to look at, and whether the link is even alive — has to be fetched.
  *
- * This used to be three separate, mostly manual efforts: a screenshot queue that fired
- * only when a card discovered its own preview was missing, a page-reading trickle that
- * was off by default, and a link check nobody ran until something looked broken. The
- * result was a library that stayed grey and unsearchable until the user thought to press
- * three different buttons.
+ * Left as separate, manual jobs (a screenshot queue that fires only when a card notices its
+ * preview is missing, a page-reading trickle that is off by default, a link check nobody
+ * runs until something looks broken), the library stays grey and unsearchable until the
+ * user thinks to press three different buttons.
  *
- * The rule now is simple: **a page is processed as soon as it appears in the app.** Not
+ * So the rule is simple: **a page is processed as soon as it appears in the app.** Not
  * when its card notices something missing, not when a batch job is started — the moment a
  * bookmark exists, all three passes are queued for it.
  *
@@ -43,8 +42,8 @@
  * ## Being a good citizen
  *
  * Paced with a token bucket well under the server's own limits, capped in flight per kind,
- * suspended when the tab is hidden or the server is unreachable, yielded entirely while a
- * user-initiated job is running, and backed off per URL after a failure. It also stops
+ * suspended while the server is unreachable, yielded entirely while a user-initiated job
+ * is running, and backed off per URL after a failure. It also stops
  * asking about anything that has already been answered — the durable record of that is
  * the bookmark itself, so a reload never redoes a page.
  */
@@ -54,7 +53,7 @@ import { wakeAfter } from "./wake";
 /**
  * The passes the queue runs.
  *
- * `visual` and `offline` were added when the library stopped being links-only. They sit
+ * `visual` and `offline` serve pictures and offline copies rather than links. They sit
  * in the same queue as the rest for the reason the module note gives: they compete for
  * the same server, the same rate budget and the same attention, and three schedulers that
  * cannot see each other discover that only by failing.
@@ -69,10 +68,9 @@ export type TaskKind = "shot" | "meta" | "health" | "visual" | "offline";
 /**
  * Every pass, in the order the pump considers them.
  *
- * One array rather than a literal repeated at each loop: the list was written out four
- * times, and adding a pass meant finding all four. The two that were missed would have
- * been silent — a queue that fills and is never drained looks exactly like a queue with
- * nothing in it.
+ * One array rather than a literal repeated at each loop, so adding a pass means adding it
+ * once. A loop that misses a pass fails silently: a queue that fills and is never drained
+ * looks exactly like a queue with nothing in it.
  */
 export const TASK_KINDS: TaskKind[] = ["shot", "meta", "health", "visual", "offline"];
 
@@ -94,6 +92,10 @@ export interface PipelineWorkers {
    * was already correctly completed.
    */
   enrich: (bookmarks: Bookmark[]) => Promise<number>;
+  /**
+   * Checks whether each link is alive. Resolves to rows checked; zero means the whole
+   * batch failed and every row in it is retried.
+   */
   check: (bookmarks: Bookmark[]) => Promise<number>;
   /**
    * Builds the perceptual hash and colour histogram. Resolves to rows recorded.
@@ -102,15 +104,16 @@ export interface PipelineWorkers {
    * decode is still counted as recorded, so it drops out of the queue rather than
    * cycling forever.
    *
-   * Optional, like `offline` below, so a caller that only wants the three original passes
-   * — every existing test among them — configures the pipeline exactly as it always did.
-   * A pass with no worker simply never drains, and `blockedBecause` reports it as off.
+   * Optional, like `offline` below, so a caller that only wants the three page passes (as
+   * most tests do) need not supply it. A pass with no worker counts as switched off, so its
+   * queue never fills, and `blockedBecause` reports "off" when no pass is left running.
    */
   indexVisual?: (bookmarks: Bookmark[]) => Promise<number>;
   /** Fetches a self-contained offline copy. Resolves to rows recorded. */
   offline?: (bookmarks: Bookmark[]) => Promise<number>;
 }
 
+/** Which passes are switched on, and the viewport screenshots are taken at. */
 export interface PipelineSettings {
   shots: boolean;
   meta: boolean;
@@ -125,7 +128,7 @@ export interface PipelineSettings {
  *
  * ## Why a count was not enough
  *
- * The toolbar said "12 skipped · retry", which is true and unusable. Twelve failures out
+ * A toolbar that says "12 skipped · retry" is true and unusable. Twelve failures out
  * of twelve is a server that is not running; twelve out of four thousand is a handful of
  * dead links. Those need completely different responses from the user, and the count
  * cannot tell them apart — nor can it say *which* twelve, so there is no way to look at
@@ -144,6 +147,7 @@ export interface PipelineFailure {
   at: number;
 }
 
+/** A snapshot of the queue for status readouts, as `subscribePipeline` delivers it. */
 export interface PipelineState {
   /** Units of work left, per kind. */
   pending: Record<TaskKind, number>;
@@ -231,9 +235,9 @@ const inFlight: Record<TaskKind, number> = { shot: 0, meta: 0, health: 0, visual
  * Ids being worked on right now, per pass.
  *
  * `take` removes an entry from its queue, and every library change re-runs
- * `observeLibrary`; without this set the row being worked on still looked unfinished and
- * was queued again, with its attempt count back at zero, so the same page was fetched
- * twice at once and the failure limit never applied.
+ * `observeLibrary`; without this set the row being worked on would still look unfinished and
+ * be queued again, with its attempt count back at zero, so the same page would be fetched
+ * twice at once and the failure limit would never apply.
  */
 const running: Record<TaskKind, Set<string>> = {
   shot: new Set(),
@@ -247,11 +251,10 @@ const spent: Record<TaskKind, number[]> = { shot: [], meta: [], health: [], visu
 /**
  * URLs abandoned this session, per pass.
  *
- * Per pass, and that distinction is load-bearing. It was briefly one shared set, and the
- * effect was that a page whose *metadata* could not be read — an ordinary 404, which a
- * large real library has hundreds of — was then never screenshotted and never link-checked
- * either. Three independent capabilities were being switched off by the failure of one,
- * silently, in the background.
+ * Per pass, and that distinction is load-bearing. With one shared set, a page whose
+ * *metadata* could not be read (an ordinary 404, which a large real library has hundreds
+ * of) would never be screenshotted or link-checked either. Three independent capabilities
+ * would be switched off by the failure of one, silently, in the background.
  */
 const abandoned: Record<TaskKind, Set<string>> = {
   shot: new Set(),
@@ -293,11 +296,13 @@ let notifyTimer: ReturnType<typeof setTimeout> | null = null;
 
 /* --------------------------------------------------------------- lifecycle */
 
+/** Supplies the workers that do the real work, and starts the pump. */
 export function configurePipeline(next: PipelineWorkers): void {
   workers = next;
   schedule(0);
 }
 
+/** Applies a change of settings. A pass switched off has its queue emptied at once. */
 export function setPipelineSettings(next: Partial<PipelineSettings>): void {
   const previousDevice = settings.device;
   settings = { ...settings, ...next };
@@ -321,6 +326,7 @@ export function setPipelineSettings(next: Partial<PipelineSettings>): void {
   schedule(0);
 }
 
+/** Records whether the local server is reachable; nothing runs while it is not. */
 export function setPipelineOnline(value: boolean): void {
   if (online === value) return;
   online = value;
@@ -353,7 +359,7 @@ export function setPipelineHidden(value: boolean): void {
   schedule(0);
 }
 
-/** Whether the tab is hidden. Read by the scheduler only. */
+/** Whether the tab is hidden, as last reported to `setPipelineHidden`. */
 export function pipelineHidden(): boolean {
   return hidden;
 }
@@ -464,10 +470,9 @@ function enqueueNeeded(bookmark: Bookmark, priority: number): void {
  * up on together. The row's id for the picture index, since rows without a page all share
  * the empty address and would otherwise give up on each other.
  *
- * One function for both the check and the record. They were written separately, and the
- * record always used the address: a picture that could not be indexed was written down
- * under a key nothing ever looked up, so it was queued again on every change to the library,
- * forever, with its attempts back at zero.
+ * One function for both the check and the record. If the two ever disagree, a picture that
+ * could not be indexed is written down under a key nothing looks up, so it is queued again
+ * on every change to the library, forever, with its attempts back at zero.
  */
 function fingerprintOf(kind: TaskKind, unit: { id: string; url: string }): string {
   return kind === "visual" ? unit.id : unit.url;
@@ -487,21 +492,20 @@ function push(kind: TaskKind, bookmark: Bookmark, priority: number): void {
 
 /* ------------------------------------------------------------ what is left */
 
-/**
- * Whether a pass still owes this bookmark anything.
- *
- * Each answer is read from the bookmark itself rather than from a session-local set,
- * which is what makes the work survive a reload: a page read yesterday is not read again
- * today, and closing the tab halfway through a library loses only the unfinished part.
+/*
+ * Each check below says whether a pass still owes a bookmark anything. The answer is read
+ * from the bookmark itself rather than from a session-local set, which is what makes the
+ * work survive a reload: a page read yesterday is not read again today, and closing the
+ * tab halfway through a library loses only the unfinished part.
  */
+
 /**
  * A screenshot is owed unless one exists *at the viewport currently being displayed*.
  *
  * The device comparison is the load-bearing half. Cards key their preview on
- * `shot:<device>:<url>`, so a desktop capture is invisible to a grid asking for mobile —
- * and a device-blind `shotAt` check reported that page as finished, permanently. Rows
- * captured before the viewport was recorded are read as desktop, which is what every
- * capture path defaulted to at the time they were written.
+ * `shot:<device>:<url>`, so a desktop capture is invisible to a grid asking for mobile,
+ * and a device-blind `shotAt` check would report that page as finished, permanently. Rows
+ * with no recorded viewport are read as desktop, the default every capture path uses.
  */
 function needsShot(bookmark: Bookmark): boolean {
   if (bookmark.health.status === "dead") return false;
@@ -664,7 +668,7 @@ async function run(kind: TaskKind, batch: Entry[]): Promise<void> {
  * Retries only the rows that still need the pass, judged from the library as it is now.
  *
  * A count of "recorded" rows cannot say *which* ones were recorded, and slicing the batch
- * by that count retried the wrong rows whenever a missing or archived row had been
+ * by that count would retry the wrong rows whenever a missing or archived row had been
  * filtered out first.
  */
 function retryUnfinished(kind: TaskKind, batch: Entry[]): void {
@@ -721,12 +725,14 @@ function spendToken(kind: TaskKind): boolean {
 
 /* ------------------------------------------------------------- subscribers */
 
+/** Calls `listener` with the current state at once, then on each coalesced change. */
 export function subscribePipeline(listener: (state: PipelineState) => void): () => void {
   subscribers.add(listener);
   listener(pipelineState());
   return () => subscribers.delete(listener);
 }
 
+/** The queue's state as of this moment, uncoalesced. */
 export function pipelineState(): PipelineState {
   const active = TASK_KINDS.reduce((sum, kind) => sum + inFlight[kind], 0);
   return {

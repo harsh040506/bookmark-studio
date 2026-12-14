@@ -7,12 +7,18 @@
 import { MeaningIndex, scoresById, type MeaningSource } from "./meaning-index";
 import { forgetModel, loadModel, modelIsStored } from "./model-files";
 
+/**
+ * Where meaning search stands: switched off, reading the model from this device, fetching
+ * it, embedding the library, usable, or stopped by an error.
+ */
 export type MeaningPhase = "off" | "loading" | "downloading" | "indexing" | "ready" | "failed";
 
+/** What the settings panel and the search box show about meaning search. */
 export interface MeaningStatus {
   phase: MeaningPhase;
   /** 0..1 while downloading. */
   progress: number;
+  /** Why the last start failed, in words fit to show. */
   error: string | null;
   /** Rows with a vector. */
   indexed: number;
@@ -24,6 +30,10 @@ export { meaningSources } from "./meaning-index";
 
 const INITIAL: MeaningStatus = { phase: "off", progress: 0, error: null, indexed: 0, version: 0 };
 
+/**
+ * Owns the model and the index for one page. Starting and stopping can overlap; a session
+ * number makes sure only the latest start ever writes its result.
+ */
 export class MeaningStore {
   private status: MeaningStatus = INITIAL;
   private readonly listeners = new Set<() => void>();
@@ -72,6 +82,7 @@ export class MeaningStore {
     }
   }
 
+  /** Drops the index and returns to "off". The downloaded model stays on the device. */
   stop(): void {
     this.wanted = false;
     this.session += 1;
@@ -120,10 +131,12 @@ export class MeaningStore {
     return scoresById(this.index.search(text));
   }
 
+  /** Rows closest in meaning to one bookmark, by id, or null when not ready. */
   similar(id: string): Map<string, number> | null {
     if (!this.index || this.status.phase !== "ready") return null;
     return scoresById(this.index.similar(id));
   }
 }
 
+/** The page's one store, read by `useMeaning`, the settings panel and the search box. */
 export const meaningStore = new MeaningStore();

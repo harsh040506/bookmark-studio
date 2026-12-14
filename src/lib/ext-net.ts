@@ -1,7 +1,8 @@
 /**
- * The extension's browser-native answer to four network capabilities a page cannot
- * provide for itself: reading a page's own metadata, checking link health, finding an
- * archived copy, and (via `ext-shots.ts`) rendering a screenshot.
+ * The extension's browser-native answer to the network capabilities a page cannot provide
+ * for itself: reading a page's own metadata, checking link health, finding an archived
+ * copy, testing whether a site may be framed, fetching favicons and building offline
+ * snapshots. Screenshots live beside it in `ext-shots.ts`.
  *
  * A browser page ordinarily cannot read another origin's response headers or body under
  * CORS, and cannot drive a headless renderer. An extension page or service worker with
@@ -241,6 +242,10 @@ function extractMetadata(html: string, finalUrl: string): Omit<PageMetadata, "ur
   };
 }
 
+/**
+ * Reads a page and extracts its metadata, cached for the session. Failures come back as
+ * `PageMetadata` with `error` set rather than as a rejection, as the server's route does.
+ */
 export async function extFetchMetadata(target: string): Promise<PageMetadata> {
   const cached = metadataCache.get(target);
   if (cached) return cached;
@@ -324,6 +329,7 @@ async function checkOne(url: string): Promise<HealthResult> {
   }
 }
 
+/** Checks up to 100 distinct URLs, eight at a time, matching the server's batch limit. */
 export async function extCheckHealth(urls: string[]): Promise<{ results: HealthResult[] }> {
   const targets = [...new Set(urls)].slice(0, 100);
   const results = await mapWithConcurrency(targets, 8, checkOne);
@@ -332,6 +338,7 @@ export async function extCheckHealth(urls: string[]): Promise<{ results: HealthR
 
 /* --------------------------------------------------------------- archive */
 
+/** Asks the Wayback Machine for its closest copy of a page; empty when there is none. */
 export async function extFetchArchiveUrl(
   target: string,
 ): Promise<{ archiveUrl?: string; timestamp?: string }> {
@@ -362,6 +369,10 @@ export async function extFetchArchiveUrl(
 
 /* ------------------------------------------------------------- frameable */
 
+/**
+ * Decides from `X-Frame-Options` and CSP `frame-ancestors` whether a page can be shown in
+ * an iframe here. Pure, so the header rules are tested on their own.
+ */
 export function evaluateFraming(
   xFrameOptions: string | null,
   csp: string | null,
@@ -385,6 +396,7 @@ export function evaluateFraming(
   return { frameable: true, reason: "no framing restriction" };
 }
 
+/** Fetches a page's headers and applies `evaluateFraming`, cached for the session. */
 export async function extCheckFrameable(target: string): Promise<{ frameable: boolean; reason: string }> {
   const cached = frameableCache.get(target);
   if (cached) return cached;
@@ -507,6 +519,7 @@ export async function extFetchFavicon(domainRaw: string): Promise<Blob | null> {
 
 /* -------------------------------------------------------------- snapshot */
 
+/** A built offline copy: the self-contained HTML and how many subresources made it in. */
 export interface SnapshotOutcome {
   finalUrl?: string;
   html: string;
@@ -753,4 +766,5 @@ export async function extSnapshot(target: string): Promise<SnapshotOutcome> {
   };
 }
 
+/** Re-exports of the `net-guard.ts` guards. Import them from `net-guard.ts` itself. */
 export { BlockedUrlError, ResponseTooLargeError, assertPlausiblyPublic, describeFetchFailure };

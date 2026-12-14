@@ -23,11 +23,13 @@ export const COMMAND = {
   openApp: "open-app",
 } as const;
 
+/** What the toolbar popup needs to draw itself for the current tab. */
 export interface PopupContext {
   url: string;
   title: string;
   /** Whether the tab's address is one Bookmark Studio can save at all. */
   savable: boolean;
+  /** The saved row for this address, so the popup edits it instead of saving it twice. */
   existing: Pick<Bookmark, "id" | "title" | "tags" | "folderId" | "addedAt" | "note"> | null;
   folders: { id: string; path: string }[];
   /** The most used tags, for one-tap suggestions in the popup. */
@@ -36,6 +38,7 @@ export interface PopupContext {
   tabCount: number;
 }
 
+/** What quick save needs from the service worker, passed in so tests can stand it up. */
 export interface QuickSaveDeps {
   library: HeadlessLibrary;
   openApp: () => Promise<void>;
@@ -49,6 +52,7 @@ const SAVABLE = /^(https?|ftp):\/\//i;
 */
 const BADGE = { saved: "#0ca30c", already: "#2a78d6", failed: "#d03b3b" } as const;
 
+/** Whether a tab or link address is one the library can hold: http, https or ftp. */
 export function isSavableUrl(url: string | undefined): url is string {
   return typeof url === "string" && SAVABLE.test(url);
 }
@@ -69,6 +73,10 @@ async function flash(tabId: number | undefined, text: string, color: string, tit
   }
 }
 
+/**
+ * Saves one page and says so on the toolbar badge, since a menu or shortcut save has no
+ * window of its own. Failures are logged and flashed, never thrown.
+ */
 export async function saveWithFeedback(deps: QuickSaveDeps, input: SaveInput, tabId?: number): Promise<void> {
   try {
     const { bookmark, created } = await deps.library.save(input);
@@ -105,6 +113,7 @@ export async function saveAllTabs(
   return { folderId: folder.id, folderName: folder.name, saved: saved.length, skipped };
 }
 
+/** Gathers the current tab, any saved row for it, the folders and the top tags for the popup. */
 export async function popupContext(deps: QuickSaveDeps): Promise<PopupContext> {
   const tab = await currentTab();
   const url = tab?.url ?? "";
@@ -146,6 +155,10 @@ export type PopupRequest =
 const text = (value: unknown, max: number) => (typeof value === "string" ? value.slice(0, max) : "");
 const idOrNull = (value: unknown) => (typeof value === "string" && value ? value.slice(0, 200) : null);
 
+/**
+ * Answers one popup message. Every field is clipped and type-checked here, so a malformed
+ * message cannot write an oversized or mistyped row.
+ */
 export async function answerPopup(deps: QuickSaveDeps, request: PopupRequest): Promise<unknown> {
   switch (request.op) {
     case "context":

@@ -2,10 +2,10 @@
  * Keeping the extension's background work going when no Bookmark Studio window is open.
  *
  * The queue (`pipeline.ts`) runs inside a page, started by the library hook. Close the last
- * window, or restart the browser, and nothing was left to start it, so a half-filled
- * library stayed half-filled until someone opened the app again.
+ * window, or restart the browser, and nothing is left to start it, so a half-filled
+ * library would stay half-filled until someone opened the app again.
  *
- * The extension's service worker now opens a hidden page (an offscreen document) that runs
+ * So the extension's service worker opens a hidden page (an offscreen document) that runs
  * the same app code with nothing drawn, whenever work is left and no window is open. That
  * page closes itself once the queue is empty, and an app window opening takes over from it.
  * The rules for when to start and stop live here, pure, so they are tested apart from
@@ -15,6 +15,7 @@ import type { PipelineState } from "./pipeline";
 
 /** The query that turns `index.html` into the hidden runner. */
 export const RUNNER_QUERY = "runner";
+/** The extension-relative address the service worker opens as the offscreen document. */
 export const RUNNER_PATH = `index.html?${RUNNER_QUERY}`;
 
 /** What a page tells the service worker about the queue. */
@@ -24,6 +25,7 @@ export interface WorkReport {
   pending: boolean;
 }
 
+/** Checks a runtime message's shape before the service worker trusts it as a report. */
 export function isWorkReport(message: unknown): message is WorkReport {
   return (
     typeof message === "object" &&
@@ -46,6 +48,7 @@ export function workRemains(state: Pick<PipelineState, "pending" | "active" | "r
   return waiting + state.active > 0;
 }
 
+/** What the service worker knows when it decides whether to start or close the runner. */
 export interface RunnerFacts {
   /** The browser can open offscreen documents (Chrome 109+; not Firefox). */
   offscreen: boolean;
@@ -57,6 +60,7 @@ export interface RunnerFacts {
   runnerOpen: boolean;
 }
 
+/** The service worker's next step for the hidden runner. */
 export type RunnerAction = "start" | "close" | "none";
 
 /** What the service worker should do about the hidden runner. */

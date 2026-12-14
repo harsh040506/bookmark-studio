@@ -1,11 +1,12 @@
 /**
  * Two-way sync with the browser's own Bookmarks Bar.
  *
- * The extension build has no import dialog: the library *is* whatever is in Chrome's
- * bookmarks, kept live in both directions. This module is the entire seam —
- * `hooks/useLibrary.ts` calls into it from the handful of places that already mutate
- * bookmarks and folders (`addBookmark`, `moveToFolder`, `createFolder`, …), and it calls
- * back into the hook for changes that originate on the Chrome side.
+ * Inside the extension, and on the website once the extension is connected and sync is on,
+ * the library and the browser's bookmarks are kept the same in both directions. This module
+ * is the entire seam: the library hook (`hooks/useLibrary.ts` and its parts under
+ * `hooks/library/`) calls into it from the handful of places that mutate bookmarks and
+ * folders (`addBookmark`, `moveToFolder`, `createFolder`, …), and it calls back into the
+ * hook for changes that originate on the Chrome side.
  *
  * ## Chrome's tree has no "no folder"
  *
@@ -49,12 +50,14 @@ import { getDomain } from "./text";
  * a new bookmark in the right place in either browser.
  */
 export let BOOKMARKS_BAR_ID = "1";
+/** "Other Bookmarks", where a bookmark with no chosen folder is filed in the browser. */
 export let OTHER_BOOKMARKS_ID = "2";
 let INVISIBLE_ROOT_ID = "0";
 
 const BAR_IDS = new Set(["1", "toolbar_____"]);
 const OTHER_IDS = new Set(["2", "unfiled_____"]);
 
+/** Reads the real root ids off the top of a freshly read tree, Chrome's or Firefox's. */
 export function learnRootIds(root: chrome.bookmarks.BookmarkTreeNode): void {
   if (!root?.id) return;
   INVISIBLE_ROOT_ID = root.id;
@@ -64,6 +67,7 @@ export function learnRootIds(root: chrome.bookmarks.BookmarkTreeNode): void {
   }
 }
 
+/** Source id for rows mirrored from the browser's tree, and for its entry in the sources list. */
 export const CHROME_SOURCE_ID = "chrome";
 
 /**
@@ -75,6 +79,7 @@ export const CHROME_SOURCE_ID = "chrome";
  */
 let browserSyncAllowed = IS_EXTENSION;
 
+/** Applies the person's sync setting on the website; the extension ignores it and always syncs. */
 export function allowBrowserSync(allowed: boolean): void {
   browserSyncAllowed = IS_EXTENSION || allowed;
 }
@@ -84,6 +89,7 @@ export function canReachBrowserBookmarks(): boolean {
   return bookmarksApi() !== null;
 }
 
+/** Whether writes should be mirrored to the browser: reachable and allowed by the setting. */
 export function isChromeBookmarksAvailable(): boolean {
   return browserSyncAllowed && bookmarksApi() !== null;
 }
@@ -163,9 +169,9 @@ function freshBookmark(
  * Folds a Chrome node's structural fields into a row this library already has.
  *
  * Returns the row itself when nothing differs. That matters more than it looks: the whole
- * tree is compared on every open, and a new object for every row meant every bookmark was
+ * tree is compared on every open, and a new object for every row would mean every bookmark
  * written to storage again, sent to the other copy of the library again, and stamped as
- * "changed by the person just now", which let an untouched copy overrule a real edit made
+ * "changed by the person just now", letting an untouched copy overrule a real edit made
  * on the other side.
  */
 function mergedBookmark(previous: Bookmark, node: chrome.bookmarks.BookmarkTreeNode, folderId: string | null): Bookmark {
@@ -219,6 +225,7 @@ function mergedFolder(previous: Folder, node: chrome.bookmarks.BookmarkTreeNode,
 
 /* ---------------------------------------------------------- full reconcile */
 
+/** What a full comparison of the browser's tree with the library found. */
 export interface ReconcileResult {
   /** Every folder and bookmark in the browser's tree, as this library should hold them. */
   folders: Folder[];
@@ -451,6 +458,7 @@ export async function reconcile(
 
 /* ------------------------------------------------------------- write-back */
 
+/** Which kind of write to the browser failed, so the failure notice can name it. */
 export type MirrorOperation = "create" | "update" | "move" | "remove" | "create-folder" | "rename-folder" | "remove-folder";
 
 const mirrorListeners = new Set<(operation: MirrorOperation) => void>();
@@ -507,10 +515,10 @@ export async function createBookmarkNode(
 /**
  * How many changes are sent to the browser at once.
  *
- * Moving or deleting thousands of bookmarks used to send every request in the same instant.
- * Besides flooding the extension, that started every echo mark's eight seconds at once: the
- * browser needs longer than that to work through ten thousand moves, so the later echoes
- * were mistaken for the person's own changes, and a late "removed" echo deleted a bookmark
+ * Sending every request for thousands of moved or deleted bookmarks in the same instant
+ * would flood the extension and start every echo mark's eight seconds at once. The browser
+ * needs longer than that to work through ten thousand moves, so the later echoes would be
+ * mistaken for the person's own changes, and a late "removed" echo would delete a bookmark
  * that had only been moved to the trash. A short queue sends a few at a time and marks each
  * one as it is actually sent.
  */
@@ -591,11 +599,16 @@ export function isBrowserFolderId(id: string): boolean {
   return isChromeBookmarksAvailable() && !id.startsWith("fld_");
 }
 
+/** Deletes one bookmark from the browser's tree, if sync is on. */
 export async function removeBookmarkNode(id: string): Promise<void> {
   if (!isChromeBookmarksAvailable()) return;
   await writeBack(id, "remove", (target) => target.remove(id));
 }
 
+/**
+ * Creates a folder in the browser's tree and returns its id, so the library can adopt the
+ * browser's id for it. Null when sync is off or the write failed.
+ */
 export async function createFolderNode(parentId: string | null, title: string): Promise<string | null> {
   if (!isChromeBookmarksAvailable()) return null;
   try {
@@ -608,6 +621,7 @@ export async function createFolderNode(parentId: string | null, title: string): 
   }
 }
 
+/** Renames a folder in the browser's tree, if sync is on. */
 export async function renameFolderNode(id: string, title: string): Promise<void> {
   if (!isChromeBookmarksAvailable()) return;
   await writeBack(id, "rename-folder", (target) => target.update(id, { title }));

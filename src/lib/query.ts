@@ -10,6 +10,10 @@ import type { FormatFacet, HealthStatus, ItemKind } from "../../shared/types";
 import { binForHex, COLOR_WHEEL } from "./visual";
 import { tokenize } from "./text";
 
+/**
+ * The structured half of a search: every constraint the query named. An empty list or an
+ * absent flag means the query said nothing about it.
+ */
 export interface QueryFilters {
   tags: string[];
   folders: string[];
@@ -44,6 +48,7 @@ export interface QueryFilters {
   addedBefore?: number;
 }
 
+/** One search-bar query, split into ranked text and filters, with chips describing both. */
 export interface ParsedQuery {
   /** Free-text remainder after operators and phrases were removed. */
   text: string;
@@ -109,9 +114,8 @@ function emptyFilters(): QueryFilters {
  * Plain words that name a format.
  *
  * Matched before the free-text pass so "videos by fons" narrows to videos rather than
- * ranking every document containing the stemmed term "video" — which is what the
- * reference does, and the difference between a query that reads as understood and one
- * that reads as a keyword search.
+ * ranking every document containing the stemmed term "video". That is the difference
+ * between a query that reads as understood and one that reads as a keyword search.
  */
 const KIND_PHRASES: { pattern: RegExp; kinds: ItemKind[]; label: string }[] = [
   { pattern: /\b(videos?|clips? of video|movies?)\b/, kinds: ["video"], label: "videos" },
@@ -147,6 +151,12 @@ export function facetToKinds(facet: FormatFacet): ItemKind[] {
   }
 }
 
+/**
+ * Parses a search-bar query. Operators are taken first, then date, format, colour and status
+ * phrases, then conversational filler; what remains is the free text. `now` is a parameter
+ * so relative dates can be tested against a fixed clock. `corrections` is left for the
+ * caller, which knows the library's vocabulary.
+ */
 export function parseQuery(input: string, now = Date.now()): ParsedQuery {
   const filters = emptyFilters();
   const chips: ParsedQuery["chips"] = [];
@@ -413,6 +423,7 @@ export function parseQuery(input: string, now = Date.now()): ParsedQuery {
   return { text, terms, filters, chips };
 }
 
+/** Whether any filter is set, so a query with no text still counts as a search. */
 export function hasActiveFilters(filters: QueryFilters): boolean {
   return (
     filters.tags.length > 0 ||

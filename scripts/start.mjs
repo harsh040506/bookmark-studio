@@ -1,4 +1,4 @@
-// `npm start` — the one-command local setup.
+// `npm start`: the one-command local setup.
 //
 // Builds the website and the server the first time (or when the source is newer than the
 // build), then serves both from http://127.0.0.1:5174 and opens it in your browser. With

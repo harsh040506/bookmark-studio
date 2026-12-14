@@ -3,7 +3,7 @@
 // Checks what unit tests cannot:
 //   1. The extension loads: manifest parses, the service worker starts, the app page renders,
 //      IndexedDB opens, and a screenshot capture round-trips through chrome.tabs.
-//   2. The website, served on localhost, finds the extension through the bridge — and a guarded
+//   2. The website, served on localhost, finds the extension through the bridge, and a guarded
 //      fetch, a bookmarks read and a capture all work from the web page.
 //
 // Extensions are loaded with the `Extensions.loadUnpacked` CDP command: branded Chrome ignores

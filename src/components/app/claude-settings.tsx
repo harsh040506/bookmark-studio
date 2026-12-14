@@ -48,10 +48,12 @@ export interface ConnectorRunner {
 
 const NODE: ConnectorRunner = { command: "node" };
 
+/** The Windows app's own executable as the connector's runner, set to behave as plain Node. */
 export function appRunner(exePath: string): ConnectorRunner {
   return { command: exePath, env: { ELECTRON_RUN_AS_NODE: "1" } };
 }
 
+/** The `mcpServers` entry to paste into Claude Desktop's configuration file, as formatted JSON. */
 export function desktopConfig(path: string, key: string, runner: ConnectorRunner = NODE): string {
   return JSON.stringify(
     {
@@ -107,6 +109,10 @@ const desktopBackend: LinkBackend = {
   status: desktopLinkStatus,
 };
 
+/**
+ * Settings → Claude for whichever host can answer Claude here: the Windows app or the extension.
+ * On the website, which cannot host the connection, it points to those instead.
+ */
 export function ClaudeSettings() {
   const desktop = desktopInfo();
   if (desktop) return <LinkSettingsPanel backend={desktopBackend} desktop={desktop} />;

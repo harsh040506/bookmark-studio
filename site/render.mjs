@@ -2,6 +2,7 @@
 // build and the tests share them.
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+/** Escapes the five characters that matter in HTML text and attribute values. */
 export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ESCAPES[char]);
 
 /** Absolute URL for a site path ("/about") against the site's origin. */
@@ -38,9 +39,15 @@ export function inlineMarkdown(text, siteUrl) {
   return text.replace(/\]\((\/[^)\s]*)\)/g, (_, sitePath) => `](${absolute(siteUrl, sitePath)})`);
 }
 
+/** Inline markup stripped to its words, for titles, descriptions and structured data. */
 const plain = (text) => text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+/** {@link plain} under its public name, for the build script. */
 export const plainText = plain;
 
+/**
+ * Content blocks (`p`, `h3`, `ul`, `ol`, `table`) to HTML. An unknown block throws, so a
+ * typo in site/content.mjs fails the build instead of vanishing from the page.
+ */
 export function blocksToHtml(blocks) {
   return blocks
     .map((block) => {
@@ -60,6 +67,7 @@ export function blocksToHtml(blocks) {
     .join("\n");
 }
 
+/** The same blocks as Markdown, with site paths made absolute against `siteUrl`. */
 export function blocksToMarkdown(blocks, siteUrl) {
   const md = (text) => inlineMarkdown(text, siteUrl);
   return blocks
@@ -120,12 +128,14 @@ export function llmsTxt(site, pages, siteUrl) {
   return lines.join("\n");
 }
 
+/** llms-full.txt: every page's Markdown in one file, under a single H1. */
 export function llmsFullTxt(site, pages, siteUrl) {
   // Each page drops one heading level so the whole file keeps a single H1.
   const demote = (markdown) => markdown.replace(/^(#{1,5}) /gm, "#$1 ");
   return [`# ${site.name}`, "", `> ${site.summary}`, "", ...pages.map((page) => demote(pageToMarkdown(page, site, siteUrl)))].join("\n");
 }
 
+/** sitemap.xml for every page not marked `noindex`, dated by its own `updated` or `lastmod`. */
 export function sitemapXml(pages, siteUrl, lastmod) {
   const urls = pages
     .filter((page) => !page.noindex)
@@ -134,6 +144,7 @@ export function sitemapXml(pages, siteUrl, lastmod) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
+/** robots.txt: everything allowed, with the sitemap's address. */
 export function robotsTxt(siteUrl) {
   return [
     "# Everything on this site is public. The app keeps each person's library in their own browser,",

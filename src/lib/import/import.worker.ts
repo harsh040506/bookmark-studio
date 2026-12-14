@@ -8,7 +8,8 @@
  * 200,000 rule evaluations, and every one of those on the main thread is a frozen window
  * with no progress and no way to cancel. Unlike the search index there is no small-input
  * case worth optimising for: a hundred-row CSV parses in a millisecond either way, so the
- * worker is unconditional and the code has one path.
+ * worker is used whenever the browser can start one. The fallback in `index.ts` calls the
+ * same functions on the main thread, so there is still one pipeline.
  *
  * The worker owns nothing. It is handed the file text and a list of existing URLs, and it
  * returns rows; the database, the undo stack and every decision about what to do with the
@@ -20,6 +21,7 @@ import { parseBest, parseWith, type ParseOptions } from "./parsers";
 import type { ColumnMap } from "./parsers/csv";
 import type { CsvPreset, ImportProgress, ParsedFile, ParserId } from "./types";
 
+/** One job for the worker, built by `runImport`; `id` pairs the reply with the request. */
 export interface ImportRequest {
   id: number;
   text: string;
@@ -48,6 +50,10 @@ export interface ImportRequest {
   previewOnly: boolean;
 }
 
+/**
+ * The worker's final answer for one request. Progress messages travel separately, as an
+ * `ImportProgress` with the same `id`.
+ */
 export interface ImportResponse {
   id: number;
   ok: boolean;

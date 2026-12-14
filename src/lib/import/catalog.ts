@@ -3,10 +3,10 @@
  *
  * ## What a "source" is here
  *
- * Not a parser. Chrome, Edge, Brave, Opera, Vivaldi, Arc, DuckDuckGo and Samsung Internet
- * all export the identical Netscape HTML file — one parser serves all eight. What differs
- * is *provenance*: the sidebar should say "Brave · 1,204", the re-import should fold into
- * that same source rather than stacking a ninth, and the hint text should tell you where
+ * Not a parser. Chrome, Edge, Brave, Opera, Vivaldi, Chromium, Arc, DuckDuckGo and Samsung
+ * Internet all export the identical Netscape HTML file, so one parser serves all nine. What
+ * differs is *provenance*: the sidebar should say "Brave · 1,204", the re-import should fold
+ * into that same source rather than stacking another, and the hint text should tell you where
  * Brave keeps the export. So a source is a name, a place to find the file, a set of
  * parsers to try, and a detector.
  *
@@ -38,9 +38,9 @@ function isNetscape(input: DetectInput): boolean {
 /**
  * The Chromium family.
  *
- * Generated rather than written out eight times: the definitions differ only in name,
- * hint and the words that identify them in a filename, and eight near-identical literals
- * is eight places for a change to be applied seven times.
+ * Generated rather than written out nine times: the definitions differ only in name,
+ * hint and the words that identify them in a filename, and nine near-identical literals
+ * is nine places for a change to be applied eight times.
  */
 function chromiumFamily(
   id: string,
@@ -66,6 +66,10 @@ function chromiumFamily(
   };
 }
 
+/**
+ * Every source the import dialog offers, in picker order within each group. The generic
+ * formats in the Files group are where `bestSource` falls back when nothing claims a file.
+ */
 export const SOURCES: SourceDefinition[] = [
   chromiumFamily(
     "chrome",
@@ -533,6 +537,7 @@ export const SOURCES: SourceDefinition[] = [
   },
 ];
 
+/** Sources by id, for saved imports and for the fallbacks in `bestSource`. */
 export const SOURCE_BY_ID = new Map(SOURCES.map((source) => [source.id, source]));
 
 /** Grouped for the picker, in the order the groups should appear. */
@@ -558,17 +563,20 @@ export const ACCEPTED_EXTENSIONS = [
  */
 export const HEAD_BYTES = 64 * 1024;
 
+/** The first `HEAD_BYTES` of a file as text, enough for detection. */
 export async function readHead(file: File): Promise<string> {
   const slice = file.slice(0, HEAD_BYTES);
   return slice.text();
 }
 
+/** Packs a file's name, opening text and size into what every detector reads. */
 export function detectInput(fileName: string, rawHead: string, size: number): DetectInput {
   const lowerName = fileName.toLowerCase();
   const extension = lowerName.includes(".") ? lowerName.split(".").pop()! : "";
   return { fileName, lowerName, extension, head: rawHead.toLowerCase(), rawHead, size };
 }
 
+/** One source's claim on a file; confidence runs from 0 to 1. */
 export interface Detection {
   source: SourceDefinition;
   confidence: number;

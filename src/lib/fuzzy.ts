@@ -159,6 +159,7 @@ export class Vocabulary {
   }
 }
 
+/** A query's terms after typo correction, with the corrections listed for display. */
 export interface ExpandedQuery {
   /** Every term to search, corrections included. */
   terms: string[];

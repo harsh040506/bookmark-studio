@@ -8,6 +8,7 @@ import type * as React from "react";
 
 import { cn, shortcutParts } from "@/lib/utils";
 
+/** Shares the tooltip timing across the app. Mount once near the root. */
 function TooltipProvider({
   delayDuration = 450,
   skipDelayDuration = 400,
@@ -23,6 +24,7 @@ function TooltipProvider({
   );
 }
 
+/** Root of one tooltip. */
 function Tooltip(props: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
@@ -42,6 +44,10 @@ if (typeof window !== "undefined") {
   window.addEventListener("pointerdown", () => (lastInput = "pointer"), { capture: true, passive: true });
 }
 
+/**
+ * The element the tooltip describes. Ignores focus that follows a pointer press, so a menu
+ * closing does not leave its button's tooltip standing.
+ */
 function TooltipTrigger({ onFocus, ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
   return (
     <TooltipPrimitive.Trigger
@@ -56,6 +62,7 @@ function TooltipTrigger({ onFocus, ...props }: React.ComponentProps<typeof Toolt
   );
 }
 
+/** The tooltip bubble, kept 8 px clear of the window edge. */
 function TooltipContent({
   className,
   sideOffset = 6,
@@ -91,6 +98,10 @@ function KeyChips({ keys, className = "tooltip-kbd" }: { keys: string; className
   );
 }
 
+/**
+ * Wraps a control in a tooltip with an optional shortcut, in one line at the call site. Pass
+ * `disabled` to render the child alone.
+ */
 function Hint({
   label,
   children,

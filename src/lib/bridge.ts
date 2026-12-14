@@ -26,9 +26,12 @@
  * origin is ignored by both sides.
  */
 
+/** Tag on every bridge message, so unrelated `postMessage` traffic is ignored. */
 export const BRIDGE_CHANNEL = "bookmark-studio/bridge";
+/** Version of the bridge message format; the content script reports its own in `hello`. */
 export const BRIDGE_PROTOCOL = 1;
 
+/** The requests the content script relays; anything else is refused on the extension side. */
 export type BridgeOp =
   | "hello"
   | "fetch"
@@ -114,7 +117,6 @@ export function bridgeNeedsApproval(): boolean {
   return announced !== null && announced.approved === false;
 }
 
-/** Asks the extension to open its "Allow this site?" window. */
 /**
  * Whether the extension may read other sites' pages. An extension too old to report it
  * had that access at install time, so a missing answer means yes.
@@ -129,6 +131,7 @@ export function requestBridgePageAccess(): Promise<unknown> {
   return bridgeCall("request-page-access", null, 15_000);
 }
 
+/** Asks the extension to open its "Allow this site?" window. */
 export function requestBridgeAccess(): Promise<unknown> {
   return bridgeCall("request-access", null, 15_000);
 }
@@ -140,6 +143,7 @@ export function onBridgeStatus(listener: () => void): () => void {
   return () => statusListeners.delete(listener);
 }
 
+/** The extension's version as it announced it, or null before it has. */
 export function bridgeVersion(): string | null {
   return announced?.version ?? null;
 }
@@ -199,6 +203,7 @@ export function onBridgeEvent(name: string, listener: (...args: unknown[]) => vo
 
 /* ------------------------------------------------------------------ helpers */
 
+/** Decodes the base64 bodies that `fetch` replies carry across the bridge. */
 export function base64ToBytes(base64: string): Uint8Array {
   const binary = atob(base64);
   const out = new Uint8Array(binary.length);
@@ -206,6 +211,10 @@ export function base64ToBytes(base64: string): Uint8Array {
   return out;
 }
 
+/**
+ * Encodes bytes for the bridge. Works in 32 KB chunks because spreading a large array
+ * into `String.fromCharCode` overflows the call stack.
+ */
 export function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
   const chunk = 0x8000;

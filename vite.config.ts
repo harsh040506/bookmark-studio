@@ -1,11 +1,12 @@
 /**
  * One Vite config, three targets.
  *
- *   - `vite`                       — development: the app plus the local API mounted in the
- *                                    same server, so every capability works at one address.
- *   - `vite build --mode web`       — the website / PWA (Vercel or any static host),
- *                                    and the client the local server serves. → dist/web
- *   - `vite build --mode extension` — the page inside the Chrome extension. → dist/extension
+ *   - `vite`: development, with the local API mounted in the same server, so every
+ *     capability works at one address.
+ *   - `vite build --mode web`: the website and PWA (Vercel or any static host), and the
+ *     client the local server serves. Output in dist/web.
+ *   - `vite build --mode extension`: the page inside the browser extension. Output in
+ *     dist/extension.
  *
  * `base: "./"` makes every asset URL relative, so the same output works from a domain root,
  * a sub-directory, `chrome-extension://…/index.html` and the local server.

@@ -14,10 +14,9 @@
  *   4. **A favicon plate** — the site's icon on a tinted ground, which is not a fallback
  *      so much as the honest answer for a page that has no picture.
  *
- * That chain used to be written out separately in the card, the list row, the lightbox and
- * the detail panel, and the four had already drifted: one preferred the og:image over a
- * screenshot, one forgot the device dimension, one never showed a plate. It is written
- * once here and parameterised by size.
+ * Written out separately in the card, the list row and the detail panel, that chain drifts:
+ * one surface prefers the og:image over a screenshot, another forgets the device, a third
+ * never shows a plate. So it is written once here and parameterised by size.
  *
  * ## Why the bytes come from the asset store, never from `<img src="https://…">`
  *
@@ -127,6 +126,10 @@ function measureLightness(source: string): Promise<boolean> {
   });
 }
 
+/**
+ * A site's icon on a small white chip, read from the asset store, falling back to a lettered
+ * plate when the site has none or it fails to load.
+ */
 export function Favicon({
   bookmark,
   size = 16,
@@ -232,6 +235,7 @@ export function Favicon({
 
 /* -------------------------------------------------------------- thumbnails */
 
+/** Where a row's picture comes from, as decided by `pictureFor`. */
 export interface PictureSource {
   /** Asset-store key, or null when this row has no picture at all. */
   key: string | null;
@@ -381,8 +385,13 @@ export function PlatePreview({ bookmark, className }: { bookmark: Bookmark; clas
 
 /* ----------------------------------------------------------- large preview */
 
+/**
+ * Which kind of picture the detail panel is showing: a screenshot or stored media, the page's
+ * own image, or a card drawn from its text.
+ */
 export type PreviewTier = "screenshot" | "snapshot" | "card";
 
+/** Viewport width in CSS pixels for each device, matching the sizes screenshots are taken at. */
 export const DEVICE_WIDTHS: Record<DeviceName, number> = {
   desktop: 1280,
   tablet: 834,

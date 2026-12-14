@@ -12,18 +12,22 @@ import type * as React from "react";
 import { Close } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
+/** Root of a side sheet; controls whether it is open. */
 function Sheet(props: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
+/** The element that opens the sheet. */
 function SheetTrigger(props: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
 }
 
+/** Any element that should close the sheet when pressed. */
 function SheetClose(props: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
+/** The sheet itself, sliding in from `side`, with an optional scrim and close button. */
 function SheetContent({
   className,
   children,
@@ -57,14 +61,17 @@ function SheetContent({
   );
 }
 
+/** The title block at the top of a sheet. */
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-header" className={cn("bs-sheet-head", className)} {...props} />;
 }
 
+/** The sheet's heading, which Radix also uses as its accessible name. */
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
   return <SheetPrimitive.Title data-slot="sheet-title" className={cn("dialog-title", className)} {...props} />;
 }
 
+/** A quiet line under the title. */
 function SheetDescription({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Description>) {
   return (
     <SheetPrimitive.Description data-slot="sheet-description" className={cn("text-hint text-text-3", className)} {...props} />

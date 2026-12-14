@@ -14,6 +14,10 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Class names for each button variant and size, for elements that need to look like a button
+ * without being one (a link, or a Radix action rendered by another primitive).
+ */
 const buttonVariants = cva("btn select-none disabled:pointer-events-none [&_svg]:shrink-0 [&_svg]:pointer-events-none", {
   variants: {
     variant: {
@@ -37,6 +41,10 @@ const buttonVariants = cva("btn select-none disabled:pointer-events-none [&_svg]
   defaultVariants: { variant: "default", size: "default" },
 });
 
+/**
+ * A button in one of the design-system variants. Defaults to `type="button"` so it never submits
+ * a surrounding form by accident; `asChild` renders the styling onto the child element instead.
+ */
 function Button({
   className,
   variant,

@@ -281,6 +281,10 @@ export function rankFolders(entries: FolderEntry[], query: string): { matches: F
   return { matches: [...starts, ...inName, ...inPath], exact };
 }
 
+/**
+ * The text a bookmark is found by, as raw material for the search index. A field listed
+ * twice counts twice, which is how the title outweighs everything else.
+ */
 export function documentSource(bookmark: Bookmark, folderPath: string): RawDoc {
   return {
     id: bookmark.id,
@@ -379,6 +383,7 @@ export function findDuplicates(bookmarks: Bookmark[]): Map<string, Bookmark[]> {
   return groups;
 }
 
+/** How to collapse duplicate groups: what to write and what to delete afterwards. */
 export interface DuplicatePlan {
   /** Survivors, already merged with everything their copies knew. */
   keep: Bookmark[];
@@ -477,6 +482,7 @@ export function planDuplicateCleanup(bookmarks: Bookmark[]): DuplicatePlan {
   return { keep, remove, groups };
 }
 
+/** A short "3d ago" style age for a timestamp, or "never" when there is none. */
 export function formatRelative(timestamp?: number): string {
   if (!timestamp) return "never";
   const delta = Date.now() - timestamp;
@@ -493,10 +499,10 @@ export function formatRelative(timestamp?: number): string {
 }
 
 /**
- * Replaces automatically added tags made by the old word-splitting rule.
+ * Replaces automatically added tags that are loose words rather than topics.
  *
- * Earlier versions tagged an import with the loose words of its title and folder, so a
- * folder called "Everything Else & Stuff" put `everything`, `else` and `stuff` on every
+ * A library can hold derived tags made by splitting a title and folder into words, where a
+ * folder called "Everything Else & Stuff" puts `everything`, `else` and `stuff` on every
  * bookmark inside it. This keeps every tag the person added themselves, keeps derived tags
  * that name a real topic, and re-suggests from the topic vocabulary. Returns only the rows
  * that changed, so a library that is already clean costs one pass and no writes.

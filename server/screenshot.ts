@@ -4,7 +4,7 @@
  * Why this exists: measured against a real library, 12 of the 14 most-bookmarked sites
  * send `X-Frame-Options` or a restrictive `frame-ancestors`, so the live-iframe preview
  * can almost never render. A cached screenshot is the only preview tier that works for
- * the majority of the web, exactly as the requirements anticipated.
+ * the majority of the web.
  *
  * Design notes:
  *  - At most one browser process runs, with at most five tabs open in it (`tab-pool.ts`).
@@ -28,8 +28,10 @@ import { ABSOLUTE_MAX_TABS, createTabPool, TabPoolTimeout } from "./tab-pool";
 import { bareHost, ipFamily, isLocalHostname } from "../shared/ip";
 import { assertPublicUrl, BlockedUrlError, isPrivateAddress } from "./safe-fetch";
 
+/** The viewports a screenshot can be taken at; the same names as in `shared/types.ts`. */
 export type DeviceName = "desktop" | "tablet" | "mobile";
 
+/** Viewport size, pixel ratio and touch emulation for each device. */
 export const DEVICES: Record<DeviceName, { width: number; height: number; scale: number; mobile: boolean }> = {
   desktop: { width: 1280, height: 800, scale: 1, mobile: false },
   tablet: { width: 834, height: 1112, scale: 1, mobile: true },
@@ -58,9 +60,9 @@ const NAVIGATION_TIMEOUT = 20_000;
  *
  * Navigation already has its own timeout, but that is not enough: on a page that never
  * stops painting, `page.screenshot()` can wait for a stable frame forever, and closing a
- * page with pending intercepted requests can hang too. Measured against a real library,
- * one such site was enough to leave an HTTP request open indefinitely and hold a
- * concurrency slot for the life of the process. Every capture now has a deadline.
+ * page with pending intercepted requests can hang too. One such site is enough to leave an
+ * HTTP request open indefinitely and hold a concurrency slot for the life of the process,
+ * so every capture has a deadline.
  */
 const CAPTURE_BUDGET = 45_000;
 /** How long to let a page close before abandoning it. */
@@ -84,6 +86,10 @@ const CHROME_CANDIDATES = [
   "/usr/bin/chromium",
 ].filter(Boolean) as string[];
 
+/**
+ * The first installed Chrome, Edge or Chromium from the list above, or null. Without one,
+ * screenshots are unavailable and every other preview still works.
+ */
 export function findChrome(): string | null {
   for (const candidate of CHROME_CANDIDATES) {
     if (candidate && existsSync(candidate)) return candidate;
@@ -91,6 +97,7 @@ export function findChrome(): string | null {
   return null;
 }
 
+/** No browser to render with, or it will not start. The message is fit to show a person. */
 export class ScreenshotUnavailable extends Error {}
 
 /** A capture that ran past its budget. Distinct from "unavailable" so callers can retry. */
@@ -98,14 +105,17 @@ export class ScreenshotTimeout extends Error {}
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** A hash of device and URL, so file names never carry the address itself. */
 function cacheKey(url: string, device: DeviceName): string {
   return crypto.createHash("sha256").update(`${device}|${url}`).digest("hex").slice(0, 32);
 }
 
+/** Where the screenshot of `url` at `device` is stored, whether or not it exists yet. */
 export function cachePathFor(url: string, device: DeviceName): string {
   return path.join(CACHE_DIR, `${cacheKey(url, device)}.webp`);
 }
 
+/** The stored screenshot and when it was taken, or null when there is none or it has expired. */
 export async function readCached(
   url: string,
   device: DeviceName,
@@ -144,7 +154,7 @@ export async function resolvesToPrivateAddress(rawHost: string): Promise<boolean
   const host = bareHost(rawHost);
   if (!host) return true;
 
-  // A literal address needs no resolution — it is already the thing being checked.
+  // A literal address needs no resolution: it is already the thing being checked.
   if (ipFamily(host)) return isPrivateAddress(host);
 
   // Names that never legitimately appear in a public page, refused without a lookup.
@@ -231,6 +241,7 @@ const pool = createTabPool<Browser, Page>(
 /** Current pool state, exposed for diagnostics. */
 export const gateState = pool.state;
 
+/** A screenshot file, when it was taken, and whether it came from the cache. */
 export interface CaptureResult {
   file: string;
   capturedAt: number;
@@ -325,7 +336,7 @@ async function render(page: Page, rawUrl: string, device: DeviceName): Promise<C
    *
    * `networkidle2` means the requests stopped, not that the page is done: hero imagery
    * decodes, webfonts swap, skeleton loaders resolve into content, and cookie banners
-   * animate in — all after the network goes quiet. Capturing at that moment produced
+   * animate in, all after the network goes quiet. Capturing at that moment produces
    * thumbnails of half-built pages, which is worse than no thumbnail because it looks
    * like the site is broken.
    *
@@ -400,8 +411,8 @@ export async function capture(
  * Ceiling on the on-disk screenshot cache.
  *
  * A WebP thumbnail averages 60–120 KB, so a fully captured library of a few thousand
- * bookmarks lands comfortably inside this. The cap exists for the pathological case —
- * repeated re-captures across three viewports over months — where an unbounded cache
+ * bookmarks lands comfortably inside this. The cap exists for the pathological case
+ * (repeated re-captures across three viewports over months) where an unbounded cache
  * quietly consumes a disk with files nobody will ever look at again.
  */
 const MAX_CACHE_BYTES = intFromEnv("SCREENSHOT_CACHE_MAX_BYTES", 512 * 1024 * 1024, {
@@ -421,7 +432,7 @@ let pruning: Promise<number> | null = null;
  * first regardless of budget, since `readCached` already refuses to serve them and they
  * are pure dead weight.
  *
- * Returns the number of files removed. Never throws — a cache that cannot be pruned is a
+ * Returns the number of files removed. Never throws: a cache that cannot be pruned is a
  * disk-space problem, not a reason to fail the capture that triggered it.
  */
 export async function pruneCache(): Promise<number> {
@@ -465,6 +476,7 @@ export async function pruneCache(): Promise<number> {
   return pruning;
 }
 
+/** File count and total size of the screenshot folder, as `GET /api/screenshot/cache` reports. */
 export async function cacheStats(): Promise<{ files: number; bytes: number }> {
   try {
     const names = await fs.readdir(CACHE_DIR);
@@ -479,6 +491,7 @@ export async function cacheStats(): Promise<{ files: number; bytes: number }> {
   }
 }
 
+/** Deletes every stored screenshot and returns how many files went. */
 export async function clearCache(): Promise<number> {
   try {
     const names = await fs.readdir(CACHE_DIR);
@@ -489,6 +502,7 @@ export async function clearCache(): Promise<number> {
   }
 }
 
+/** Closes the browser and its tabs; called on exit so no Chrome process is left behind. */
 export async function shutdown(): Promise<void> {
   await pool.shutdown();
 }

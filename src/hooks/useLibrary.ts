@@ -61,6 +61,11 @@ import { useEditing } from "./library/editing";
 import { useImportExport } from "./library/import-export";
 import { FIRST_PAINT_ROWS, TOPIC_TAGS_MIGRATION } from "./library/shared";
 export type { ImportRunOptions, JobState } from "./library/shared";
+/**
+ * The whole library: its state, every action, and the startup that opens the database.
+ * Mounted once per page (the app's root, or the extension's hidden background page), since
+ * each mount loads the library and runs its own background queue.
+ */
 export function useLibrary() {
   const core = useLibraryCore();
   const {
@@ -218,7 +223,7 @@ export function useLibrary() {
       pin(rest);
       let all = [...first, ...rest];
 
-      // One-time clean-up of word tags written by earlier versions (see `retagDerived`).
+      // One-time swap of stored word tags for topic tags (see `retagDerived`).
       if (!(await db.getMeta<boolean>(TOPIC_TAGS_MIGRATION))) {
         const retagged = retagDerived(all, buildFolderPaths(shell.folders), suggestTags, isTopicTag);
         if (retagged.length) {
@@ -397,4 +402,5 @@ export function useLibrary() {
   };
 }
 
+/** Everything `useLibrary` returns, for components that take the library as a prop. */
 export type Library = ReturnType<typeof useLibrary>;

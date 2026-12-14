@@ -15,7 +15,8 @@
  * Twelve services spell "the address" as url, link, href, web link, source url or source.
  * Asking the user to map columns before they have seen whether the file parsed at all is
  * the wrong order; the importer guesses, shows the guess with a sample, and lets it be
- * corrected. {@link guessColumns} is that guess, and it is the only place the aliases live.
+ * corrected. {@link guessColumns} is that guess. The generic aliases live only here; a
+ * service's own spellings sit in its catalog preset.
  */
 import type { CsvPreset, ParsedFile, RawItem } from "../types";
 
@@ -110,6 +111,7 @@ export interface ColumnMap {
   archived: number;
 }
 
+/** A mapping with no column assigned, the starting point for the mapping dialog. */
 export const EMPTY_COLUMNS: ColumnMap = {
   url: -1,
   title: -1,
@@ -169,6 +171,10 @@ function findColumn(headers: string[], aliases: string[] | undefined): number {
   return -1;
 }
 
+/**
+ * Matches a header row to column roles: the source's preset first, then the generic
+ * aliases, exact names before partial ones. The person can correct the result.
+ */
 export function guessColumns(headerRow: string[], preset?: CsvPreset): ColumnMap {
   const headers = headerRow.map((header) => header.trim().toLowerCase());
   const pick = (role: keyof ColumnMap) => {
@@ -242,6 +248,7 @@ export function parseFlexibleDate(value: string | undefined): number | undefined
   return parsed >= earliest && parsed <= latest ? parsed : undefined;
 }
 
+/** How to read one CSV; anything left out is guessed from the file. */
 export interface CsvParseOptions {
   preset?: CsvPreset;
   /** An explicit mapping, when the user has corrected the guess. */
@@ -249,6 +256,10 @@ export interface CsvParseOptions {
   delimiter?: string;
 }
 
+/**
+ * Reads a CSV or TSV export into raw entries. Rows without an http, https or ftp address
+ * are counted as skipped, and a first row that holds a URL is read as data, not headers.
+ */
 export function parseCsv(text: string, options: CsvParseOptions = {}): ParsedFile {
   const delimiter = options.delimiter ?? sniffDelimiter(text);
   const rows = parseCsvRows(text, delimiter);

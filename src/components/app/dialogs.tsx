@@ -28,6 +28,10 @@ import { cn } from "@/lib/utils";
 
 /* -------------------------------------------------------------- text prompt */
 
+/**
+ * A one-field prompt for a name or a tag. The value is trimmed, an empty value cannot be
+ * submitted, and an existing value is selected on open so typing replaces it.
+ */
 export function TextPromptDialog({
   open,
   onOpenChange,
@@ -103,6 +107,10 @@ export function TextPromptDialog({
 
 /* ------------------------------------------------------------------- add */
 
+/**
+ * Adds a link by address, with an optional title, folder and note. The address is normalised
+ * as it is typed, and one already in the library is caught before it can be added twice.
+ */
 export function AddBookmarkDialog({
   open,
   onOpenChange,
@@ -224,6 +232,10 @@ export function AddBookmarkDialog({
 
 /* ------------------------------------------------------------------ edit */
 
+/**
+ * Edits a bookmark's title, address, description, tags and folder. Open while `bookmark` is
+ * set; tags are typed as a comma-separated list.
+ */
 export function EditBookmarkDialog({
   bookmark,
   onOpenChange,
@@ -345,6 +357,10 @@ export function EditBookmarkDialog({
 
 /* --------------------------------------------------------- smart collection */
 
+/**
+ * Creates or edits a smart collection: a saved query with a name and a colour. Suggests a name
+ * from the query when none has been typed.
+ */
 export function SmartCollectionDialog({
   open,
   onOpenChange,

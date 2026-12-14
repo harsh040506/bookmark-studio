@@ -4,8 +4,8 @@
  * The HTML export exists for portability — any browser can re-import it — but it is a
  * lossy format. Netscape bookmark HTML has nowhere to record a board, a private note,
  * link health, a screenshot timestamp, or the scraped text that makes search work. The
- * JSON export carries all of it, which made it the app's only complete backup and, until
- * this module existed, a backup with no way to restore it.
+ * JSON export carries all of it, which makes it the app's only complete backup, and this
+ * module is the half that restores it.
  *
  * ## Why parsing is defensive
  *
@@ -62,6 +62,7 @@ export function serializeBackup(library: {
   return JSON.stringify(file, null, 2);
 }
 
+/** A parsed backup, cleaned and ready to merge into the library. */
 export interface RestoreResult {
   bookmarks: Bookmark[];
   folders: Folder[];
@@ -72,11 +73,12 @@ export interface RestoreResult {
   exportedAt?: number;
 }
 
+/** Thrown when the chosen file is not a Bookmark Studio backup at all. */
 export class BackupFormatError extends Error {
   /**
    * Named explicitly, because the class itself does not survive a structured clone.
    *
-   * The restore now happens in a worker, and `instanceof` is meaningless on the far side
+   * The restore happens in a worker, and `instanceof` is meaningless on the far side
    * of `postMessage` — so the *kind* of failure travels as this string and the error is
    * reconstructed on arrival. Without it, "that is not a backup file" and "something went
    * wrong reading the file" become the same message, and only one of them is the user's
@@ -91,10 +93,9 @@ export class BackupFormatError extends Error {
  * Real libraries — including Chrome's embedded base64 favicons — land far below this;
  * anything above it is a wrong-file mistake worth refusing quickly rather than hanging on.
  *
- * The number used to be a defence against freezing the tab, since `JSON.parse` on a very
- * large string cannot be interrupted. Parsing now happens in a worker (see
- * `backup.worker.ts`), so the window stays responsive and the ceiling is only about
- * refusing something absurd early.
+ * It is not a defence against freezing the tab: `JSON.parse` on a very large string cannot
+ * be interrupted, but parsing happens in a worker (see `backup.worker.ts`), so the window
+ * stays responsive and the ceiling is only about refusing something absurd early.
  */
 export const MAX_BACKUP_BYTES = 150 * 1024 * 1024;
 
@@ -239,7 +240,7 @@ function toBookmark(raw: unknown): Bookmark | null {
     favorite: row.favorite === true || undefined,
     archived: row.archived === true || undefined,
     /**
-     * Provenance and ordering, which the restore used to drop on the floor.
+     * Provenance and ordering, which a restore must not drop on the floor.
      *
      * These three fields are what "As imported" sorts on, what "Recently added" measures
      * against, and what ties a bookmark to the batch it arrived in. Losing them made a

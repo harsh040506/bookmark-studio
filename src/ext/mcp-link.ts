@@ -14,6 +14,10 @@ const ALARM = "claude-link";
 
 let link: ClaudeLink | null = null;
 
+/**
+ * The stored connection settings, or `null` when nothing valid is paired. Only a
+ * well-formed pairing key counts, and both switches default to off.
+ */
 export async function readLinkSettings(): Promise<LinkSettings | null> {
   try {
     const stored = (await chrome.storage.local.get(LINK_SETTINGS_KEY))[LINK_SETTINGS_KEY] as Partial<LinkSettings> | undefined;
@@ -24,6 +28,7 @@ export async function readLinkSettings(): Promise<LinkSettings | null> {
   }
 }
 
+/** The connection's state for the extension's settings, even before the link has started. */
 export async function linkStatus(): Promise<LinkStatus> {
   if (link) return link.status();
   return { enabled: (await readLinkSettings())?.enabled ?? false, connected: [], problem: null, lastCallAt: null };

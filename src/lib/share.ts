@@ -24,18 +24,25 @@ async function toDataUri(blob: Blob): Promise<string | null> {
   });
 }
 
+/** How to build one shared page. */
 export interface ShareOptions {
+  /** The page's heading and document title. */
   title: string;
   /** Where each row's picture lives, resolved by the caller (which knows the preview device). */
   assetKeyFor: (bookmark: Bookmark) => string | null;
   /** Include the pictures. Off produces a small, text-only page. */
   withImages: boolean;
+  /** Called after each bookmark, since reading pictures out of the store can take a while. */
   onProgress?: (done: number, total: number) => void;
 }
 
 /** Largest picture to inline. Above it the card falls back to text — the link is still there. */
 const MAX_INLINE_BYTES = 900_000;
 
+/**
+ * Writes the shared page as one HTML string, cards in the order given. Pictures are read
+ * from the asset store one at a time, so a large share reports progress as it goes.
+ */
 export async function buildSharePage(bookmarks: Bookmark[], options: ShareOptions): Promise<string> {
   const cards: string[] = [];
 
