@@ -10,12 +10,12 @@ A free, private bookmark manager that runs in your browser or as a Windows app. 
 then search them properly, see every page at a glance, and clear out the dead links and duplicates.
 
 [![CI](https://github.com/harsh040506/bookmark-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh040506/bookmark-studio/actions/workflows/ci.yml)
-[![MIT licence](https://img.shields.io/badge/licence-MIT-1f1e1d)](LICENSE)
-[![Version 7.0.0](https://img.shields.io/badge/version-7.0.0-1f1e1d)](CHANGELOG.md)
+[![Licence: PolyForm Noncommercial](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-1f1e1d)](LICENSE)
+[![Version 8.0.0](https://img.shields.io/badge/version-8.0.0-1f1e1d)](CHANGELOG.md)
 
 **[Open the app](https://bookmark-studio-app.vercel.app)** · [Get the extension](#the-browser-extension) · [Windows app](#the-windows-app) · [Run it yourself](#on-your-own-computer) · [Privacy](https://bookmark-studio-app.vercel.app/privacy)
 
-No account · No tracking · No cloud AI · Works offline
+No account · No tracking · No cloud AI · Works offline · Free for personal use
 
 <br>
 
@@ -51,8 +51,8 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/v7-search-operators.webp" alt="Dark mode: the search tag:design colour:blue is:live finds 126 bookmarks, shown as a grid of bright blue page previews such as Lusion, Canvas UI, Cavalry and Muzli."></td>
-<td width="50%"><img src="docs/media/v7-detail-panel.webp" alt="The detail panel for Muzli, a design inspiration hub: a large page image, Open and Copy link buttons, the page's own description, tags, a note field and highlights."></td>
+<td width="50%"><img src="docs/media/search-operators.webp" alt="Dark mode: the search tag:design colour:blue is:live finds 126 bookmarks, shown as a grid of bright blue page previews such as Lusion, Canvas UI, Cavalry and Muzli."></td>
+<td width="50%"><img src="docs/media/detail-panel.webp" alt="The detail panel for Muzli, a design inspiration hub: a large page image, Open and Copy link buttons, the page's own description, tags, a note field and highlights."></td>
 </tr>
 <tr>
 <td><sub><b>Search what pages say, and how they look.</b> <code>tag:design colour:blue is:live</code> narrows 1,155 bookmarks to 126.</sub></td>
@@ -64,62 +64,62 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 
 1,155 bookmarks in 102 folders, gathered over years of reading about design, AI and the web. One import, and every page arrived with its picture, its own description and its tags.
 
-<img src="docs/media/v7-colour-purple.webp" alt="The search colour:purple over a library of 1,155 bookmarks: 202 results in the masonry layout, from Lab Pro and Natively to BuildShip and Postman, every preview in shades of purple.">
+<img src="docs/media/colour-purple.webp" alt="The search colour:purple over a library of 1,155 bookmarks: 202 results in the masonry layout, from Lab Pro and Natively to BuildShip and Postman, every preview in shades of purple.">
 
 <p align="center"><sub><b>Search by colour.</b> Type <code>colour:purple</code> and every purple page comes up, in any folder.</sub></p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/v7-colour-mosaic.webp" alt="Five colour searches side by side: purple, blue, green, orange and pink, each a column of page previews in that colour."></td>
-<td width="50%"><img src="docs/media/v7-three-layouts.webp" alt="The same library in the three layouts: Grid, Masonry and List."></td>
+<td width="50%"><img src="docs/media/colour-mosaic.webp" alt="Five colour searches side by side: purple, blue, green, orange and pink, each a column of page previews in that colour."></td>
+<td width="50%"><img src="docs/media/three-layouts.webp" alt="The same library in the three layouts: Grid, Masonry and List."></td>
 </tr>
 <tr>
 <td><sub><b>Colours come from each page's own picture,</b> worked out on your device.</sub></td>
 <td><sub><b>Grid, Masonry or List.</b> Press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to switch.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/media/v7-agencies-dark.webp" alt="Dark mode: a folder of design and creative agency websites as a grid of large, bold page previews."></td>
-<td width="50%"><img src="docs/media/v7-award-winning.webp" alt="A folder of award-winning, experimental websites in the light theme: Atlas, Mosby's Files, Bruno Simon, Persepolis Reimagined and more."></td>
+<td width="50%"><img src="docs/media/agencies-dark.webp" alt="Dark mode: a folder of design and creative agency websites as a grid of large, bold page previews."></td>
+<td width="50%"><img src="docs/media/award-winning.webp" alt="A folder of award-winning, experimental websites in the light theme: Atlas, Mosby's Files, Bruno Simon, Persepolis Reimagined and more."></td>
 </tr>
 <tr>
 <td><sub><b>Dark mode,</b> following your system or your choice.</sub></td>
 <td><sub><b>Every page as a preview,</b> so you recognise it before you read it.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/media/v7-list-health.webp" alt="Dark mode: a folder of AI labs as a compact list, with each page's summary, folder and date, and Moved badges on pages that now redirect."></td>
-<td width="50%"><img src="docs/media/v7-palette.webp" alt="The command palette open over the library, listing places to go and actions such as adding a link, importing and exporting."></td>
+<td width="50%"><img src="docs/media/list-health.webp" alt="Dark mode: a folder of AI labs as a compact list, with each page's summary, folder and date, and Moved badges on pages that now redirect."></td>
+<td width="50%"><img src="docs/media/palette.webp" alt="The command palette open over the library, listing places to go and actions such as adding a link, importing and exporting."></td>
 </tr>
 <tr>
 <td><sub><b>List</b> fits more on screen. "Moved" and "Dead" mark links that changed.</sub></td>
 <td><sub><b>The command palette</b> (<code>Ctrl K</code> or <code>⌘ K</code>) jumps to any bookmark, folder or command.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/media/v7-rediscover.webp" alt="The Rediscover view: older bookmarks brought back as page previews, some marked Dead or Moved."></td>
-<td width="50%"><img src="docs/media/v7-needs-review.webp" alt="Dark mode: the Needs review view, listing 171 bookmarks that need a look, such as dead or moved links."></td>
+<td width="50%"><img src="docs/media/rediscover.webp" alt="The Rediscover view: older bookmarks brought back as page previews, some marked Dead or Moved."></td>
+<td width="50%"><img src="docs/media/needs-review.webp" alt="Dark mode: the Needs review view, listing 171 bookmarks that need a look, such as dead or moved links."></td>
 </tr>
 <tr>
 <td><sub><b>Rediscover</b> brings back pages you saved and forgot.</sub></td>
 <td><sub><b>Needs review</b> gathers what needs a look in one place.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/media/v7-look-alikes.webp" alt="Look-alikes for one bookmark: 34 pages whose pictures look like it, from Mockups Design and Kibo UI to CNBC and DealBook."></td>
-<td width="50%"><img src="docs/media/v7-multi-select.webp" alt="Dark mode: three bookmarks selected in a folder, with a bar at the bottom to act on them together."></td>
+<td width="50%"><img src="docs/media/look-alikes.webp" alt="Look-alikes for one bookmark: 34 pages whose pictures look like it, from Mockups Design and Kibo UI to CNBC and DealBook."></td>
+<td width="50%"><img src="docs/media/multi-select.webp" alt="Dark mode: three bookmarks selected in a folder, with a bar at the bottom to act on them together."></td>
 </tr>
 <tr>
 <td><sub><b>Find look-alikes:</b> pages whose pictures look like this one, matched on your device.</sub></td>
 <td><sub><b>Select many</b> with <kbd>Ctrl</kbd> or <kbd>Shift</kbd> and act on them at once.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/media/v7-filters.webp" alt="The Filters menu open over the library."></td>
-<td width="50%"><img src="docs/media/v7-import.webp" alt="The Import bookmarks dialog: drop an export from any of 34 sources, and nothing leaves the browser."></td>
+<td width="50%"><img src="docs/media/filters.webp" alt="The Filters menu open over the library."></td>
+<td width="50%"><img src="docs/media/import.webp" alt="The Import bookmarks dialog: drop an export from any of 34 sources, and nothing leaves the browser."></td>
 </tr>
 <tr>
 <td><sub><b>Filters</b> narrow the library in a couple of clicks.</sub></td>
 <td><sub><b>Import from 34 sources.</b> Nothing leaves your browser.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/media/v7-shortcuts.webp" alt="Dark mode: the keyboard shortcuts sheet."></td>
-<td width="50%"><img src="docs/media/v7-background.webp" alt="Dark mode: the Background settings, with switches for reading each page, capturing screenshots, sharing one library with the extension and checking links."></td>
+<td width="50%"><img src="docs/media/shortcuts.webp" alt="Dark mode: the keyboard shortcuts sheet."></td>
+<td width="50%"><img src="docs/media/background.webp" alt="Dark mode: the Background settings, with switches for reading each page, capturing screenshots, sharing one library with the extension and checking links."></td>
 </tr>
 <tr>
 <td><sub><b>Keyboard shortcuts</b> for everything. Press <kbd>?</kbd> to see them.</sub></td>
@@ -127,7 +127,7 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 </tr>
 </table>
 
-<img src="docs/media/v7-light-and-dark.webp" alt="The same detail panel in two windows, one in the light theme and one in the dark theme.">
+<img src="docs/media/light-and-dark.webp" alt="The same detail panel in two windows, one in the light theme and one in the dark theme.">
 
 <p align="center">
   <img src="docs/media/showcase-mobile-light.webp" width="300" alt="Bookmark Studio on a phone: a folder as a two-column grid of previews.">
@@ -141,26 +141,12 @@ So the bookmarks bar turns into a junk drawer, and you stop trusting it. Bookmar
 
 ### Or try the sample library first
 
-Not ready to bring your own? Load the **sample library** from the welcome screen: 89 real links across a dozen folders, so you can try everything first. It comes out again in one click.
+Not ready to bring your own? Load the **sample library** from the welcome screen: 89 real links across a dozen folders, so you can try everything first. Search forgives typos ("typografy" finds typography, and says so), and the sample comes out again in one click.
 
 <p align="center">
   <img src="docs/media/demo.gif" width="760" alt="A walk-through of the sample library: searching for 'typografy' finds typography pages, typing kind:video shows only videos, a bookmark opens in a side panel, and the library switches between grid, masonry and list layouts.">
 </p>
 
-<table>
-<tr>
-<td width="50%"><img src="docs/media/welcome-light.webp" alt="The first-run screen: import your bookmarks, try a sample library, or connect the extension."></td>
-<td width="50%"><img src="docs/media/search-light.webp" alt="Searching for the misspelled word 'typografy' finds Google Fonts and Typewolf, with a note that it searched for typography instead."></td>
-</tr>
-<tr>
-<td><sub><b>The first screen:</b> import, try the sample, or connect the extension.</sub></td>
-<td><sub><b>Typos forgiven.</b> "typografy" finds typography, and it tells you it corrected you.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/media/detail-light.webp" alt="The detail panel for Quanta Magazine: a large preview, the page's own description, tags, a note field and highlights."></td>
-<td><img src="docs/media/mobile-light.webp" alt="The sample library on a phone, showing a folder of bookmarks as a two-column grid of previews."></td>
-</tr>
-</table>
 
 ## Four ways to use it
 
@@ -199,7 +185,7 @@ Firefox only keeps add-ons that Mozilla has signed. Signing for your own use is 
    or, in a fork on GitHub, add the two as repository secrets named `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`, then run **Actions → Sign Firefox extension → Run workflow** and download the file from the run's page.
 3. Open `dist/bookmark-studio-extension-firefox.xpi` in Firefox (**File → Open File**, or drag it onto a window) and choose **Add**.
 
-Mozilla signs each version number once. To sign a newer copy of the same version, raise the version first (see [AGENTS.md](AGENTS.md)).
+Mozilla signs each version number once. To sign a newer copy of the same version, raise the version first (see [Releasing](CONTRIBUTING.md#releasing)).
 
 </details>
 
@@ -270,11 +256,6 @@ docker run --rm -p 127.0.0.1:5174:5174 bookmark-studio
 
 ## Everything else it does
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/library-dark.webp">
-  <img src="docs/media/library-light.webp" alt="The sample library's Reading folder as a grid of large page previews, with folders in the sidebar.">
-</picture>
-
 - **Organise your way:** folders as deep as you like, with a path above each one and a searchable list for moving things; boards and tags; plus smart collections that fill themselves from a saved search. A sparkle marks tags found in the page's own words, so you can tell them from the ones you added.
 - **Find by meaning:** switch on **Search by meaning** in Settings → Appearance and "cheap flights" also finds the budget airline you saved under another name. It downloads a 30 MB model ([potion-base-8M](https://huggingface.co/minishlab/potion-base-8M), MIT) from Hugging Face once, then runs on your device. Claude's searches use it too.
 - **Find by look:** search by colour, or find pages that look alike, using image fingerprints.
@@ -302,7 +283,7 @@ The [privacy page](https://bookmark-studio-app.vercel.app/privacy) explains it i
 <details>
 <summary><b>Is it really free?</b></summary>
 
-Yes. It's open source under the MIT licence, with no paid tier and no account.
+Yes, for personal use. There's no paid tier and no account. The source code is public under the PolyForm Noncommercial licence: you can use it, read it and change it for yourself, and using it in or for a business needs permission first (see [Licence](#licence)).
 </details>
 
 <details>
@@ -348,7 +329,7 @@ npm run test:desktop # opens the built app and checks it end to end, Claude incl
 
 - **Stack:** React 19, Vite 7, TypeScript, Radix primitives and Tailwind for layout; Express and puppeteer-core for the local server. No server framework, no database.
 - **Design:** one design system throughout, in [`src/styles`](src/styles), summarised in [docs/DESIGN.md](docs/DESIGN.md). Type is DM Sans, Newsreader and JetBrains Mono; icons are Hugeicons.
-- **Architecture:** how one codebase runs as a website, an extension, a local server and a Windows app is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Notes for coding agents are in [AGENTS.md](AGENTS.md).
+- **Architecture:** how one codebase runs as a website, an extension, a local server and a Windows app is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How to work on the code, the ground rules and how releases are versioned are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - **The public pages** (about, privacy, llms.txt, sitemap) are generated from [`site/content.mjs`](site/content.mjs) at build time. Pictures of the app are re-shot from the real thing with `npm run media`.
 - **Hosting your own copy:** `npm run build:web` produces a static site in `dist/web`. `vercel.json` is included, so importing the repository into Vercel needs no settings. Set `SITE_URL` to your address so links, previews and the sitemap point at your copy (Vercel's production address is picked up automatically). [docs/HOSTING.md](docs/HOSTING.md) covers the host rules, rollbacks and refreshing link previews.
 
@@ -376,4 +357,10 @@ Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIB
 
 ## Licence
 
-[MIT](LICENSE). Use it, change it, share it.
+Bookmark Studio is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+- **You can** use it, study the code, change it for yourself and share it with others, for any noncommercial purpose: personal use, hobby projects, study and research. Schools, charities and public bodies can use it too.
+- **You can't** sell it, offer it as a paid product or service, or use it in or for a business, without written permission first.
+- **For anything else,** including commercial use, open an issue or get in touch through [@harsh040506](https://github.com/harsh040506) on GitHub before you start.
+
+Copies taken before version 8.0 were published under the MIT licence, and those copies keep it. Version 8.0 and everything after it is under the PolyForm Noncommercial licence. Third-party packages and the search-by-meaning model keep their own licences.

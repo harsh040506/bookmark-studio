@@ -1,5 +1,27 @@
 # Changelog
 
+## 8.0.0
+
+Bookmark Studio 8 changes the licence and brings the whole project up to date: every part of the code is documented, the guides describe the app as it is, and leftovers from earlier versions are gone. Libraries from 7.x open as they are; nothing needs migrating.
+
+### Licence
+- **Bookmark Studio is now under the PolyForm Noncommercial License 1.0.0.** Anyone can use it, change it and share it for personal and other noncommercial purposes. Selling it, offering it as a service or using it in or for a business needs written permission first. Copies of 7.0 and earlier were published under the MIT licence and keep it.
+- Settings → About, the website's footer, about and privacy pages, the README and the Windows installer all name the new licence. `package.json` carries its SPDX name, `PolyForm-Noncommercial-1.0.0`.
+- CONTRIBUTING.md explains the terms contributions are accepted under.
+
+### Code and documentation
+- Every exported function, type and component has a short comment saying what it is for and why it works the way it does.
+- Comments that had drifted from the code are corrected: ones that named files and functions that no longer exist, counted the wrong number of import sources or browsers, or described behaviour the code no longer has.
+- CONTRIBUTING.md is now the one guide for working on the code: how the parts fit together, every command, the ground rules, safety and how to version a release.
+- The README shows only current pictures, with file names that no longer carry a version number, and has a plain section on the licence.
+- The website's structured data lists all 34 import sources, Markdown export, search by meaning, Claude and the Windows app, and `llms.txt` describes four ways to run the app instead of three.
+
+### Fixes
+- Claude's search for the Rediscover view returned the whole library instead of the bookmarks saved over three months ago and never opened.
+
+### Removed
+- Six older screenshots of the sample library that the README no longer shows, and the separate notes file for contributors, now part of CONTRIBUTING.md.
+
 ## 7.0.0
 
 Bookmark Studio 7 saves from anywhere in the browser, connects your library to Claude, finds bookmarks by meaning on your own device, and runs as a Windows app with nothing else to install. Libraries from 6.x open as they are; nothing needs migrating.

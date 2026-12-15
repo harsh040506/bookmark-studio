@@ -200,7 +200,7 @@ export interface SearchResult {
 }
 
 const SORTS: SortMode[] = ["custom", "recent", "oldest", "title", "visits", "domain", "relevance"];
-const SCOPES: Scope[] = ["all", "recent", "review", "favorites", "duplicates", "untagged", "archived", "cleanup", "trash"];
+const SCOPES: Scope[] = ["all", "recent", "review", "favorites", "duplicates", "untagged", "archived", "cleanup", "rediscover", "trash"];
 
 /**
  * Runs a search through the same engine as the search box. Sorts by relevance when there
