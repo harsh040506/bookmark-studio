@@ -362,5 +362,3 @@ Bookmark Studio is source-available under the [PolyForm Noncommercial License 1.
 - **You can** use it, study the code, change it for yourself and share it with others, for any noncommercial purpose: personal use, hobby projects, study and research. Schools, charities and public bodies can use it too.
 - **You can't** sell it, offer it as a paid product or service, or use it in or for a business, without written permission first.
 - **For anything else,** including commercial use, open an issue or get in touch through [@harsh040506](https://github.com/harsh040506) on GitHub before you start.
-
-Copies taken before version 8.0 were published under the MIT licence, and those copies keep it. Version 8.0 and everything after it is under the PolyForm Noncommercial licence. Third-party packages and the search-by-meaning model keep their own licences.
