@@ -86,6 +86,8 @@ Run `check`, `test`, `build` and `check:site`, and `test:smoke` if you have Chro
 
 The version is written in `package.json` (and its lockfile), `shared/version.ts`, the README badge and the top heading of `CHANGELOG.md`. `server/__tests__/version.test.ts` fails if they disagree. The extension's manifest takes its version from `package.json` at build time. Mozilla signs each Firefox version number once, so raise the version before signing again.
 
+The repository's social preview image is `docs/media/social-preview.jpg` (1280×640). GitHub doesn't read it from the repository, so after changing it, upload it again under Settings → General → Social preview.
+
 ## Reporting bugs
 
 Open an issue with your browser and version, how you run the app (website, extension, Windows app or local server), what you expected, and what happened. Please never attach your real bookmarks file. A small made-up export that reproduces the problem is perfect.
