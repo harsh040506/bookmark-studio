@@ -319,7 +319,7 @@ async function main() {
     await sharp(hero).resize({ width: 1440 }).png({ compressionLevel: 9 }).toFile(path.join(PUBLIC_MEDIA, "library-light.png"));
     // Link previews, one per page.
     const og = {
-      home: { heading: "A calm home for everything you save", kicker: "Import, search and tidy years of bookmarks. Free, open source, private." },
+      home: { heading: "A calm home for everything you save", kicker: "Import, search and tidy years of bookmarks. Free, private, no account." },
       about: { heading: "You saved it for a reason", kicker: "Find it again: search that reads the page, previews, dead links and duplicates." },
       privacy: { heading: "Your library never leaves your device", kicker: "No account, no analytics, no cookies, no cloud AI." },
     };

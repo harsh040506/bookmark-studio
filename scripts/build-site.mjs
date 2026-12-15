@@ -354,7 +354,7 @@ function decorateAppShell(html, page, siteUrl, assets) {
         <div class="boot-card">
           ${LOGO.replace("<svg ", '<svg class="boot-logo" ')}
           <h1>${escapeHtml(SITE.name)}</h1>
-          <p>${escapeHtml(SITE.tagline)} Import bookmarks from any browser or service, search them properly, find dead links and duplicates, and see every page at a glance. Free, open source, and private: your library stays in this browser.</p>
+          <p>${escapeHtml(SITE.tagline)} Import bookmarks from any browser or service, search them properly, find dead links and duplicates, and see every page at a glance. Free for personal use, and private: your library stays in this browser.</p>
           <p class="boot-status" role="status">Opening your library…</p>
           <noscript>
             <p class="boot-noscript">Bookmark Studio needs JavaScript: your library is stored in this browser and drawn on the fly. You can still read <a href="about">what it does</a> and <a href="privacy">how it treats your data</a>.</p>
