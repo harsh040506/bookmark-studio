@@ -9,6 +9,7 @@
  */
 import { useLibrary } from "@/hooks/useLibrary";
 
+/** Renders nothing; mounting it starts the library and its background queue. */
 export function BackgroundRunner(): null {
   useLibrary();
   return null;

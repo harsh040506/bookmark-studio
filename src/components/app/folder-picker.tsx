@@ -62,6 +62,10 @@ function PathLabel({ entry }: { entry: Entry }) {
   );
 }
 
+/**
+ * The searchable folder list itself: a filter box, ranked rows and full keyboard control. Can
+ * offer to create a folder named after the query when none matches exactly.
+ */
 export function FolderChooser({
   folders,
   folderPaths,
@@ -222,6 +226,7 @@ export function FolderChooser({
 
 /* ------------------------------------------------------------------ dialog */
 
+/** The chooser in a dialog, for moving bookmarks or a folder. Picking a row closes it. */
 export function FolderPickerDialog({
   open,
   onOpenChange,

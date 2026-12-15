@@ -29,6 +29,10 @@ import {
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 
+/**
+ * The site's absolute base URL, always ending in a slash. Anything but https is refused,
+ * except on localhost, so a typo cannot put plain-http addresses into the sitemap and tags.
+ */
 export function resolveSiteUrl(env = process.env) {
   const raw =
     env.SITE_URL ||
@@ -113,13 +117,16 @@ function structuredData(page, siteUrl) {
     screenshot: absolute(siteUrl, "/media/library-light.png"),
     author: { "@id": author["@id"] },
     featureList: [
-      "Import bookmarks from 28 browsers, services and file formats",
+      "Import bookmarks from 34 browsers, services and file formats",
       "Typo-tolerant full-text search with filters",
       "Page previews in grid, masonry and list views",
       "Dead link and duplicate detection",
       "Offline copies of pages",
       "Folders, boards, tags and smart collections",
-      "Export to HTML, JSON and CSV",
+      "Export to HTML, JSON, CSV and Markdown",
+      "Search by meaning on your own device",
+      "Connect Claude to your library",
+      "Windows app",
     ],
   };
   const source = {
@@ -225,7 +232,7 @@ function siteFooter(page, assets) {
   const markdown = page.path ? `<a href="${page.path === "/" ? "index.md" : `${rel(page.path)}.md`}">This page as Markdown</a>` : "";
   return `<footer class="site-footer">
       <div class="wrap footer-row">
-        <p>${escapeHtml(SITE.name)} is free and open source under the <a href="${SITE.repository}/blob/main/LICENSE" rel="noreferrer">MIT licence</a>.</p>
+        <p>${escapeHtml(SITE.name)} is free for personal use. Source on GitHub under the <a href="${SITE.repository}/blob/main/LICENSE" rel="noreferrer">PolyForm Noncommercial licence</a>.</p>
         <nav aria-label="Footer"><a href="${assets.prefix || "./"}">Open the app</a><a href="${assets.prefix}about">About</a><a href="${assets.prefix}privacy">Privacy</a><a href="${SITE.repository}" rel="noreferrer">Source code</a><a href="${SITE.repository}/issues" rel="noreferrer">Report a problem</a>${markdown}</nav>
       </div>
     </footer>`;
@@ -347,7 +354,7 @@ function decorateAppShell(html, page, siteUrl, assets) {
         <div class="boot-card">
           ${LOGO.replace("<svg ", '<svg class="boot-logo" ')}
           <h1>${escapeHtml(SITE.name)}</h1>
-          <p>${escapeHtml(SITE.tagline)} Import bookmarks from any browser or service, search them properly, find dead links and duplicates, and see every page at a glance. Free, open source, and private: your library stays in this browser.</p>
+          <p>${escapeHtml(SITE.tagline)} Import bookmarks from any browser or service, search them properly, find dead links and duplicates, and see every page at a glance. Free for personal use, and private: your library stays in this browser.</p>
           <p class="boot-status" role="status">Opening your library…</p>
           <noscript>
             <p class="boot-noscript">Bookmark Studio needs JavaScript: your library is stored in this browser and drawn on the fly. You can still read <a href="about">what it does</a> and <a href="privacy">how it treats your data</a>.</p>

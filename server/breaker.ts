@@ -27,6 +27,7 @@ interface Entry {
   openUntil: number;
 }
 
+/** Thrown by `check` while a key is cooling off; `retryAt` is when the next trial is allowed. */
 export class CircuitOpenError extends Error {
   constructor(
     readonly key: string,
@@ -37,6 +38,10 @@ export class CircuitOpenError extends Error {
   }
 }
 
+/**
+ * A set of breakers keyed by whatever the caller chooses, usually a host name. Callers
+ * `check` before the work and report `success` or `failure` after it.
+ */
 export function createBreaker(options: BreakerOptions) {
   const now = options.now ?? Date.now;
   const maxKeys = options.maxKeys ?? 2_000;
@@ -79,4 +84,5 @@ export function createBreaker(options: BreakerOptions) {
   return { check, success, failure, state, reset: () => entries.clear() };
 }
 
+/** The object {@link createBreaker} returns. */
 export type Breaker = ReturnType<typeof createBreaker>;

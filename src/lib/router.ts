@@ -5,16 +5,16 @@
  *
  * This app has one screen with six or seven addressable states. A router package would
  * add a dependency, a provider, a matcher and a vocabulary of its own to express what is
- * written below in eighty lines — and none of its real value (nested layouts, loaders,
+ * written below in a page of code, and none of its real value (nested layouts, loaders,
  * code-split routes) applies to a single-view application.
  *
  * ## What having URLs buys
  *
- * Every view is now a place: a folder, a tag, an import batch and a page of results can
+ * Every view is a place: a folder, a tag, an import batch and a page of results can
  * each be linked, bookmarked in the user's *other* bookmark manager, reopened after a
- * crash, and — the one people notice — reached with the browser's Back button. Before
- * this, Back left the app entirely, which is a harsh punishment for the reflex of
- * stepping out of a folder.
+ * crash, and (the one people notice) reached with the browser's Back button. Without
+ * addresses, Back would leave the app entirely, which is a harsh punishment for the
+ * reflex of stepping out of a folder.
  *
  * ## What is deliberately *not* in the URL
  *
@@ -28,6 +28,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Scope } from "./engine";
 
+/** Every addressable place in the app. Each kind maps to one path prefix in `routeToPath`. */
 export type Route =
   | { kind: "scope"; scope: Scope }
   | { kind: "folder"; id: string }
@@ -55,10 +56,12 @@ export type Route =
    */
   | { kind: "smart"; id: string };
 
+/** What the address bar currently points at. */
 export interface Location {
   route: Route;
 }
 
+/** The whole library: where an empty or unknown address lands. */
 export const HOME: Route = { kind: "scope", scope: "all" };
 
 /** Scope names that are addressable as a bare path segment. */
@@ -89,6 +92,7 @@ const PATH_FOR_SCOPE: Record<Scope, string> = {
   trash: "/trash",
 };
 
+/** The path for a place, with every dynamic segment URI-encoded. */
 export function routeToPath(route: Route): string {
   return (() => {
     switch (route.kind) {
@@ -118,8 +122,8 @@ export function routeToPath(route: Route): string {
  * Reads a location out of the address bar.
  *
  * Unknown paths resolve to the home route rather than to a not-found screen: the only
- * way to reach one here is a hand-edited URL or a link written against an older version,
- * and dropping someone into their whole library is a kinder answer than a dead end.
+ * way to reach one here is a hand-edited URL or an out-of-date link, and dropping someone
+ * into their whole library is a kinder answer than a dead end.
  */
 export function parseLocation(pathname: string): Location {
   const segments = pathname.split("/").filter(Boolean).map(decodeURIComponent);
@@ -155,15 +159,20 @@ export function parseLocation(pathname: string): Location {
   }
 }
 
+/** Whether two routes name the same place, compared by the path each would write. */
 export function sameRoute(a: Route, b: Route): boolean {
   return routeToPath(a) === routeToPath(b);
 }
 
-/** A short label for the current place, used by the breadcrumb and the document title. */
+/**
+ * A stable key for a place, so a change of place can be noticed. The app clears the
+ * selection and the search when it changes.
+ */
 export function routeKey(route: Route): string {
   return routeToPath(route);
 }
 
+/** The current place, and the way to move to another. */
 export interface Router extends Location {
   /** Push a new place. `replace` avoids stacking history for incidental changes. */
   navigate: (route: Route, options?: { replace?: boolean }) => void;
@@ -175,8 +184,8 @@ export interface Router extends Location {
  * Addresses live in the fragment (`#/folder/abc`) rather than the path. The same build is
  * served from a GitHub Pages sub-directory, from the extension's `index.html`, from the
  * local server and from any static host — and only a fragment survives a reload on every
- * one of those without server-side rewrites. A path-style address from an older version is
- * still read once and folded into the fragment.
+ * one of those without server-side rewrites. Anything that is not a fragment path reads as
+ * the home route.
  */
 export function currentPath(): string {
   const hash = window.location.hash.replace(/^#/, "");
@@ -184,10 +193,15 @@ export function currentPath(): string {
   return "/";
 }
 
+/** An `href` for a link to a place, in the fragment form `currentPath` reads back. */
 export function hrefFor(route: Route): string {
   return `#${routeToPath(route)}`;
 }
 
+/**
+ * The current place, kept in step with Back, Forward and hand-edited fragments. Navigating
+ * to the place already shown updates state without adding a history entry.
+ */
 export function useRouter(): Router {
   const [location, setLocation] = useState<Location>(() => parseLocation(currentPath()));
 

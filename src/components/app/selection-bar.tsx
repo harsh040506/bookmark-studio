@@ -3,8 +3,8 @@
  *
  * ## Why a floating bar rather than a mode
  *
- * Bulk editing used to mean entering a "select" mode, which is a state the user has to
- * remember being in and a button they have to find to leave. Selecting is instead just
+ * A "select" mode is a state the person has to remember being in and a button they have to
+ * find to leave. Selecting here is just
  * something you have done: click a checkbox and the bar arrives, press Escape and it goes.
  * The grid never changes shape, so nothing moves under the pointer at the moment of the
  * first click.
@@ -32,6 +32,10 @@ import { DropdownMenu, DropdownMenuTrigger } from "@/components/ui/dropdown-menu
 import { Hint } from "@/components/ui/tooltip";
 import { ItemDropdownContent, type ItemActions } from "./item-actions";
 
+/**
+ * The floating bar for bulk actions on the selected rows. Slides in and out unless the reader
+ * prefers reduced motion.
+ */
 export function SelectionBar({
   targets,
   total,

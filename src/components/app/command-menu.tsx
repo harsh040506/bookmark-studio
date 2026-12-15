@@ -68,6 +68,10 @@ import { Favicon } from "./media";
 const GROUP_LIMIT = 6;
 const BOOKMARK_LIMIT = 8;
 
+/**
+ * An action the palette can run, supplied by the app shell so the palette needs no access to
+ * the library's write methods.
+ */
 export interface PaletteCommand {
   id: string;
   label: string;
@@ -79,6 +83,7 @@ export interface PaletteCommand {
   keywords?: string;
 }
 
+/** The indexes the palette searches, the places it can jump to, and what to do with a choice. */
 export interface CommandMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -97,6 +102,10 @@ export interface CommandMenuProps {
   commands: PaletteCommand[];
 }
 
+/**
+ * The palette dialog. With nothing typed it lists places and commands; typing narrows those and
+ * adds the best-matching bookmarks above them.
+ */
 export function CommandMenu(props: CommandMenuProps) {
   const [query, setQuery] = useState("");
   /*

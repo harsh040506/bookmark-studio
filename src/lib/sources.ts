@@ -9,8 +9,8 @@
  * source; the sidebar wants to say *Chrome · 469*, offer one re-read, and let the batches
  * stay what they are, an audit trail underneath.
  *
- * The distinction is what makes the rail in the reference read the way it does: a short,
- * stable list of places, not a growing pile of files. Batches keep their own rail.
+ * The distinction is what lets the sources rail read as a short, stable list of places
+ * rather than a growing pile of files. Batches keep their own rail.
  *
  * ## What is honestly available here
  *
@@ -25,7 +25,7 @@
 import type { Bookmark, Source, SourceKind } from "../../shared/types";
 import { newId } from "./utils";
 
-/** Presentation for each kind of source: what to call it and how to draw it. */
+/** Each kind of source: what to call it, how to describe it, and whether it can be re-read. */
 export const SOURCE_KINDS: Record<
   SourceKind,
   { label: string; hint: string; resyncable: boolean }
@@ -85,6 +85,7 @@ export function guessBrowser(html: string, fileName: string): string {
   return "Browser";
 }
 
+/** A new source of `kind`, stamped as read just now. Whether it can be re-read follows its kind. */
 export function createSource(
   kind: SourceKind,
   name: string,
@@ -116,6 +117,7 @@ export function matchSource(sources: Source[], kind: SourceKind, name: string): 
   );
 }
 
+/** A source with how many of the library's rows came from it. */
 export interface SourceWithCount extends Source {
   /** Live rows currently attributed to this source. */
   count: number;

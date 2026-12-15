@@ -65,7 +65,7 @@ server.on("error", (error) => {
  * Orderly shutdown.
  *
  * The headless browser is a child process that does not die with its parent, so skipping
- * this leaks a Chrome instance — and its profile directory — on every restart. Requests
+ * this leaks a Chrome instance, and its profile directory, on every restart. Requests
  * already in flight are given a grace period to finish; past it, the process exits
  * anyway, because a hung capture must not be able to prevent a restart.
  */

@@ -59,6 +59,7 @@ import {
   useState,
 } from "react";
 
+/** The items, how to size and draw each one, and optional header, footer and prefetch hooks. */
 export interface VirtualGridProps<T> {
   items: T[];
   /**
@@ -86,8 +87,9 @@ export interface VirtualGridProps<T> {
    */
   onPrefetchRange?: (start: number, end: number) => void;
   /**
-   * Identity of the list being shown. Changing it resets the scroll position to the top
-   * — a different folder is a different document, and starting it half-read is wrong.
+   * Identity of the list being shown. Changing it puts the scroll position back where it was
+   * last left for that list, or at the top for one not seen before: a different folder is a
+   * different document, and opening it at another list's position is wrong.
    */
   scrollKey?: string;
   /**
@@ -153,6 +155,10 @@ function remember(key: string, offset: number): void {
   }
 }
 
+/**
+ * A windowed grid, list or masonry that mounts only the items near the viewport and remembers
+ * its scroll position per list.
+ */
 export function VirtualGrid<T>({
   items,
   rowHeight: rowHeightProp,

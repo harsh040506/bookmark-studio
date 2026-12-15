@@ -134,6 +134,11 @@ function quickFilterQuery(state: QuickFilterState): string {
   return parts.join(" ");
 }
 
+/**
+ * The whole library screen: sidebar, bars, results, detail sheet and every dialog. Owns the view
+ * state that is not a location (search, quick filters, selection, open dialogs) and turns it
+ * into one engine query.
+ */
 export default function App() {
   const library = useLibrary();
   const { theme, preference: themePreference, setPreference: setThemePreference, toggleTheme } = useTheme();

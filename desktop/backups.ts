@@ -18,10 +18,12 @@ export const KEEP_BACKUPS = 7;
 /** Larger than any real library's backup, and the same ceiling Import accepts. */
 export const MAX_BACKUP_BYTES = 150 * 1024 * 1024;
 
+/** Where the daily files go: a folder of their own inside the given Documents path. */
 export function backupFolder(documents: string): string {
   return path.join(documents, "Bookmark Studio backups");
 }
 
+/** What Settings shows about backups: the folder, and when the newest file was written. */
 export interface BackupStatus {
   folder: string;
   latestAt: number | null;
@@ -35,6 +37,7 @@ async function backupFiles(folder: string): Promise<string[]> {
   }
 }
 
+/** Reads the folder for the newest backup file; `latestAt` is null when there is none yet. */
 export async function backupStatus(folder: string): Promise<BackupStatus> {
   const files = await backupFiles(folder);
   const latest = files.at(-1);

@@ -10,6 +10,10 @@ import path from "node:path";
 import express, { type Express } from "express";
 import { createApiApp } from "./app";
 
+/**
+ * The API, plus the website from `clientDir` when one is given. Without a client folder the
+ * result is the bare API, as `server/index.ts` runs it outside production.
+ */
 export function createServerApp(options: { clientDir?: string | null } = {}): Express {
   const app = createApiApp();
   const clientDir = options.clientDir;
@@ -20,7 +24,7 @@ export function createServerApp(options: { clientDir?: string | null } = {}): Ex
    *
    * Everything the bundler emits into `assets/` carries a content hash in its filename,
    * so those bytes can never change under a given URL and are safe to cache for a year.
-   * Everything else — `index.html` above all — must revalidate, or a deploy leaves
+   * Everything else, `index.html` above all, must revalidate, or a deploy leaves
    * browsers holding a shell that references asset URLs which no longer exist.
    *
    * Membership is decided by directory rather than by pattern-matching the hash. Vite's

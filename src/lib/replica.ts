@@ -32,19 +32,24 @@ export interface Stamp {
 
 /** The small stores, copied whole record by record. */
 export type ShellStore = "folders" | "boards" | "imports" | "sources" | "smart";
+/** Every shell store, for code that walks them all. */
 export const SHELL_STORES: readonly ShellStore[] = ["folders", "boards", "imports", "sources", "smart"];
+/** A record from any of the shell stores. */
 export type ShellRecord = Folder | Board | ImportBatch | Source | SmartCollection;
 
+/** A bookmark as it travels between copies, with the stamp of its last write. */
 export interface StampedRow {
   row: Bookmark;
   stamp: Stamp;
 }
+/** The record that a row or shell record was deleted, kept so the other copy can follow. */
 export interface Tombstone {
   store: "bookmarks" | ShellStore;
   id: string;
   at: number;
   by: string;
 }
+/** A shell-store record as it travels, with the store it belongs in and its stamp. */
 export interface StampedRecord {
   store: ShellStore;
   record: ShellRecord;
@@ -61,8 +66,8 @@ export interface ChangeBatch {
 /**
  * Where a reader has got to in another copy's changes.
  *
- * The first contact reads every row in key order (`scan`), because rows written before
- * stamps existed are not in the stamp index. After that, only rows written since.
+ * The first contact reads every row in key order (`scan`), because rows stored without a
+ * stamp are not in the stamp index. After that, only rows written since.
  */
 export type ReplicaCursor =
   | { phase: "scan"; after: string; startedAt: number }
@@ -71,6 +76,10 @@ export type ReplicaCursor =
 /** How far before a full read started to look again, for writes that were in flight. */
 export const SCAN_OVERLAP_MS = 5_000;
 
+/**
+ * Whether stamp `a` beats stamp `b`. Ties on time fall to the copy id, so both sides agree
+ * on the winner without talking; a missing `b` always loses.
+ */
 export function newer(a: Stamp, b: Stamp | undefined): boolean {
   if (!b) return true;
   if (a.at !== b.at) return a.at > b.at;
@@ -121,6 +130,7 @@ function withLocalFiles(row: Bookmark, local: Bookmark | undefined): Bookmark {
   return next;
 }
 
+/** What `decideRow` tells the caller to write for one arriving row. */
 export type RowDecision =
   /** Nothing to write: this side already holds the answer. */
   | { action: "keep" }

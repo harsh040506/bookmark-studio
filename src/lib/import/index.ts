@@ -1,7 +1,7 @@
 /**
  * The import pipeline's front door.
  *
- * One call — {@link runImport} — reads a file, parses it with whichever of nine formats
+ * One call, {@link runImport}, reads a file, parses it with whichever supported format
  * applies, normalises every entry into library rows, resolves folders and reports
  * duplicates. The same call with `previewOnly` produces the numbers the dialog shows
  * before anything is written, using the identical code path, so the preview cannot
@@ -69,6 +69,7 @@ export function stopImportWorker(): void {
   worker = null;
 }
 
+/** One import or preview: the file, where it came from, and the library it lands in. */
 export interface RunImportOptions {
   file: File;
   source: SourceDefinition;
@@ -76,18 +77,24 @@ export interface RunImportOptions {
   parser?: ParserId;
   csvColumns?: ColumnMap;
   csvDelimiter?: string;
+  /** Every URL already in the library, so duplicates are counted rather than added. */
   existingUrls: string[];
   folders: Folder[];
   importId: string;
   importedAt: number;
   sourceId: string;
   keepDuplicates: boolean;
+  /** Count and sample without minting rows, for the dialog's review step. */
   previewOnly?: boolean;
   onProgress?: (progress: ImportProgress) => void;
   /** Text already read from the file, so a preview and its import read the disk once. */
   text?: string;
 }
 
+/**
+ * What an import or preview produced. A failure comes back as `ok: false` with a message
+ * fit to show, never as a thrown error.
+ */
 export interface ImportOutcome {
   ok: boolean;
   error?: string;
@@ -104,7 +111,10 @@ export interface ImportOutcome {
   newFolders: Folder[];
 }
 
-/** The largest text re-read on the main thread after the worker has died. About a 10,000-bookmark export with icons. */
+/**
+ * The largest text re-read on the main thread after the worker has died: about a
+ * 10,000-bookmark export with icons.
+ */
 const SYNC_RETRY_CHARS = 24 * 1024 * 1024;
 
 /** Said instead of the parser's own error, which is written for a developer. */
@@ -125,6 +135,11 @@ const FAILED = (parser: ParserId, error: string): ImportOutcome => ({
   newFolders: [],
 });
 
+/**
+ * Reads, parses and normalises one file in the import worker, falling back to this thread
+ * when there is no worker or it dies on a file small enough to retry. Writes nothing: the
+ * caller decides what to do with the rows.
+ */
 export async function runImport(options: RunImportOptions): Promise<ImportOutcome> {
   const parsers = options.parser ? [options.parser] : options.source.parsers;
 
@@ -184,8 +199,8 @@ export async function runImport(options: RunImportOptions): Promise<ImportOutcom
 
     /*
       A worker that dies (out of memory on a huge file, a script that failed to load) sends
-      no reply at all. Without this the import never finished: the progress bar stayed up,
-      could not be cancelled, and held back all background work for as long as the tab lived.
+      no reply at all. Without this the import would never finish: the progress bar would stay
+      up, could not be cancelled, and would hold back all background work for as long as the tab lived.
     */
     const onCrash = () => {
       log.warn("import.worker-crashed", { parser: parsers[0], size: text.length });
@@ -221,7 +236,7 @@ export async function runImport(options: RunImportOptions): Promise<ImportOutcom
   });
 }
 
-/** The identical pipeline, on this thread. Used when no worker is available. */
+/** The identical pipeline, on this thread. Used when no worker is available or it failed. */
 function runImportSync(request: Omit<ImportRequest, "id">): ImportOutcome {
   const parseOptions: ParseOptions = {
     fileName: request.fileName,

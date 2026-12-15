@@ -1,10 +1,11 @@
 /**
  * How the Claude connector (server/mcp) and the extension talk.
  *
- * The library lives in the browser's IndexedDB, so an assistant cannot read it from disk. The
+ * The library lives in the browser's IndexedDB, so Claude cannot read it from disk. The
  * connector is started by Claude Desktop or Claude Code and listens on 127.0.0.1; the
- * extension's service worker dials out to it and answers its requests from the library. The
- * browser opens the connection, never the other way round, because an extension cannot listen.
+ * extension's service worker (or the Windows app's window) dials out to it and answers its
+ * requests from the library. The browser opens the connection, never the other way round,
+ * because an extension cannot listen.
  *
  * Both sides hold the same pairing key, which the person copies from the extension into
  * Claude's settings. Neither side ever sends it: each proves it knows the key by signing a
@@ -27,6 +28,7 @@ export const proofText = (side: "connector" | "extension", nonce: string) => `bo
 
 /* ------------------------------------------------------------- messages */
 
+/** Every message on the link, as JSON text frames. The handshake runs top to bottom. */
 export type LinkMessage =
   /** Extension → connector, first message: "here is my challenge". */
   | { type: "hello"; protocol: number; nonce: string; client: "extension" | "desktop"; version: string }
@@ -55,6 +57,7 @@ export const READ_OPS = [
   "list_tags",
   "list_collections",
 ] as const;
+/** The operations that change the library, refused unless the person allows changes. */
 export const WRITE_OPS = [
   "save",
   "update",
@@ -65,11 +68,16 @@ export const WRITE_OPS = [
   "trash",
 ] as const;
 
+/** One read-only operation name. */
 export type ReadOp = (typeof READ_OPS)[number];
+/** One operation name that changes the library. */
 export type WriteOp = (typeof WRITE_OPS)[number];
+/** Any operation the browser answers. */
 export type OpName = ReadOp | WriteOp;
 
+/** True for an operation that changes the library. */
 export const isWriteOp = (op: string): op is WriteOp => (WRITE_OPS as readonly string[]).includes(op);
+/** True for any known operation name; anything else is refused before it reaches the library. */
 export const isOp = (op: string): op is OpName => (READ_OPS as readonly string[]).includes(op) || isWriteOp(op);
 
 /** Largest message either side accepts. A page's full text is capped well below this. */
@@ -83,6 +91,7 @@ export const CALL_TIMEOUT_MS = 30_000;
 /** Where the extension keeps the person's choices for the connection (`chrome.storage.local`). */
 export const LINK_SETTINGS_KEY = "claude-link";
 
+/** The connection settings stored under {@link LINK_SETTINGS_KEY}. */
 export interface LinkSettings {
   /** The person switched the connection on. Off until they do. */
   enabled: boolean;
@@ -92,6 +101,7 @@ export interface LinkSettings {
   allowChanges: boolean;
 }
 
+/** How the connection is doing, for Settings → Claude to show. */
 export interface LinkStatus {
   enabled: boolean;
   /** Connectors currently paired, by port. */
@@ -108,11 +118,13 @@ export function newPairingKey(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** A fresh 16-byte challenge as hex, one per handshake so no proof can be replayed. */
 export function newNonce(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** True for a well-formed pairing key: 64 lower-case hex characters, as `newPairingKey` makes. */
 export const isPairingKey = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 
 /** HMAC-SHA-256 of `text` under the pairing key, as hex. Web Crypto, so Node and browsers agree. */

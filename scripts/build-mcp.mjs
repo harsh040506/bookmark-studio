@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+/** The built connector's path. The extension build imports it to copy the file it ships. */
 export const OUT = path.join(ROOT, "dist", "mcp", "bookmark-studio-mcp.mjs");
 mkdirSync(path.dirname(OUT), { recursive: true });
 

@@ -1,9 +1,11 @@
 /**
  * The extension's background service worker.
  *
- * It opens the app when the toolbar icon is clicked, captures a screenshot when the app
- * asks for one, and answers the website bridge (`bridge-host.ts`): guarded fetches,
- * browser bookmarks, and the extension's half of the shared library.
+ * It saves pages from the toolbar popup, the right-click menu and the keyboard shortcut
+ * (`quick-save.ts`), captures a screenshot when the app asks for one, answers the website
+ * bridge (`bridge-host.ts`) with guarded fetches, browser bookmarks and the extension's half
+ * of the shared library, keeps the Claude connection (`mcp-link.ts`), and runs background
+ * work in a hidden page when no window is open.
  *
  * ## Why a screenshot is a real tab, not a headless render
  *
@@ -81,7 +83,7 @@ const ALL_PAGES = { origins: ["<all_urls>"] };
 /**
  * Whether Chrome has granted access to other sites' pages.
  *
- * Optional since this version, so the install prompt does not warn about every website.
+ * Optional, so the install prompt does not warn about every website.
  * Every request that needs it checks first and fails with a message the app can turn into
  * an "Allow" button, rather than a CORS error nobody can act on.
  */

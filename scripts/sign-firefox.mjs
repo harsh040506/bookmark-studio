@@ -5,7 +5,8 @@
 // It needs a free Firefox account and an API key from
 // https://addons.mozilla.org/developers/addon/api/key/ in WEB_EXT_API_KEY and WEB_EXT_API_SECRET.
 //
-// Mozilla signs each version once, so bump the version (see AGENTS.md) before signing again.
+// Mozilla signs each version once, so bump the version (see "Releasing" in CONTRIBUTING.md)
+// before signing again.
 //
 //   npm run build:extension && npm run sign:firefox
 import { spawnSync } from "node:child_process";

@@ -1,5 +1,5 @@
 /**
- * What an AI assistant can ask of the library, answered from `HeadlessLibrary`.
+ * What Claude can ask of the library through the connector, answered from `HeadlessLibrary`.
  *
  * The connector (`server/mcp`) checks arguments against its tool schemas, but this side checks
  * them again: it holds the data, and a connector is only a program on the same computer.
@@ -71,6 +71,10 @@ const iso = (at: number | undefined) => (at ? new Date(at).toISOString().slice(0
 const cut = (text: string | undefined, max: number) =>
   !text ? undefined : text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
 
+/**
+ * One bookmark as a search or overview lists it: enough to recognise and refer to it by id,
+ * with optional flags left out when they are false so a long list stays short.
+ */
 export interface BookmarkSummary {
   id: string;
   title: string;
@@ -89,6 +93,7 @@ export interface BookmarkSummary {
   link_status?: string;
 }
 
+/** Shapes a bookmark as a `BookmarkSummary`, with its folder written as a full path. */
 export function summarise(row: Bookmark, folderPaths: Map<string, string>): BookmarkSummary {
   return {
     id: row.id,
@@ -109,6 +114,11 @@ export function summarise(row: Bookmark, folderPaths: Map<string, string>): Book
   };
 }
 
+/**
+ * Everything worth reading about one bookmark, page text included up to `textLimit`
+ * characters. When the page has not been read yet, `page_text_note` says so rather than
+ * leaving the reader to guess why there is no text.
+ */
 export function details(row: Bookmark, folderPaths: Map<string, string>, textLimit: number) {
   const meta = row.meta;
   const pageText = meta?.text ?? row.text;
@@ -171,6 +181,7 @@ function overview(view: LibraryView) {
 
 /* ------------------------------------------------------------ operations */
 
+/** What one call runs against: the library and whether changes are allowed. */
 export interface OpContext {
   library: HeadlessLibrary;
   /** The person's switch in Settings → Claude. Read-only unless it's on. */
@@ -179,6 +190,12 @@ export interface OpContext {
 
 const WHO = "by Claude";
 
+/**
+ * Runs one connector operation and returns a plain object ready to send back as JSON.
+ *
+ * Write operations are refused unless `allowChanges` is on. Bad arguments throw an `Error`
+ * whose message is written to be shown as is, since the caller passes it straight back.
+ */
 export async function runOp(context: OpContext, op: OpName, rawArgs: unknown): Promise<unknown> {
   const args = asArgs(rawArgs);
   const { library } = context;

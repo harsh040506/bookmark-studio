@@ -246,6 +246,7 @@ export function paletteScore(a?: number[], b?: number[]): number {
  */
 export type MatchStrength = "broad" | "balanced" | "strict";
 
+/** The lowest combined score each strength shows, and the word Settings uses for it. */
 export const MATCH_STRENGTH: Record<MatchStrength, { min: number; label: string }> = {
   broad: { min: 0.62, label: "Wide" },
   balanced: { min: 0.74, label: "Balanced" },
@@ -259,11 +260,14 @@ const W_PALETTE = 0.32;
 const W_STRUCTURE_COLOR = 0.28;
 const W_PALETTE_COLOR = 0.72;
 
+/** One candidate that looks like the subject, with the two scores behind the combined one. */
 export interface VisualMatch {
   id: string;
   /** Combined score, 0..1 — what the likeness percentage is drawn from. */
   score: number;
+  /** Agreement of the average hashes, 0..1. */
   structure: number;
+  /** Agreement of the hue histograms, 0..1. */
   palette: number;
   /** True when the two are close enough to be the same picture saved twice. */
   duplicate: boolean;
@@ -272,10 +276,12 @@ export interface VisualMatch {
 /** Threshold above which two images are called the same picture rather than a likeness. */
 export const SAME_PICTURE = 0.94;
 
+/** How `findLookalikes` should judge and trim its results. */
 export interface SimilarOptions {
   strength?: MatchStrength;
   /** Weight colour over structure — the "Colors" refinement. */
   refineColor?: boolean;
+  /** Most matches to return, best first. */
   limit?: number;
 }
 
@@ -331,6 +337,7 @@ export function likeness(score: number): number {
 
 /* -------------------------------------------------------- look-alikes -- */
 
+/** One picture saved more than once: the copy to keep and the copies the cleanup offers. */
 export interface LookalikeGroup {
   /** The copy to keep: the earliest-saved, richest row. */
   keep: Bookmark;
@@ -380,12 +387,12 @@ export function groupLookalikes(items: Bookmark[], threshold = SAME_PICTURE): Lo
  * here would retain every version of every array for the life of the tab, which on a
  * 3,000-row library is a few megabytes per edit.
  *
- * ## What this fixes
+ * ## Why it is cached at all
  *
- * `selectBookmarks` calls this on every render while the Cleanup scope is active —
- * including every keystroke of a search — and it is quadratic in the number of indexed
- * pictures. `computeStats` calls it again. Neither can produce a different answer for the
- * same library, so both now do the work at most once per version between them.
+ * The selection engine asks for the groups while look-alikes are being shown, including on
+ * every keystroke of a search, and the background cleanup asks again. Grouping can be
+ * quadratic in the number of indexed pictures, and no caller can get a different answer
+ * for the same library, so the work is done at most once per version between them.
  */
 const lookalikeCache = new WeakMap<Bookmark[], Map<number, LookalikeGroup[]>>();
 

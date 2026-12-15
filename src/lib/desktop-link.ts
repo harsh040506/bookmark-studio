@@ -15,6 +15,10 @@ import { onDesktopLinkSettings, provideDesktopLinkStatus, readDesktopLinkSetting
 
 const REDIAL_MS = 30_000;
 
+/**
+ * Starts the link: dials now, redials every 30 seconds, and re-pairs when the settings
+ * change. Returns a function that hangs up and releases the headless library.
+ */
 export function startDesktopLink(): () => void {
   const library = new HeadlessLibrary({
     inPage: true,

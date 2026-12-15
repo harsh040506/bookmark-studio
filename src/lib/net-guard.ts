@@ -18,7 +18,9 @@
 
 import { bareHost, ipFamily, isLocalHostname, isPrivateAddress } from "../../shared/ip";
 
+/** Thrown when a target fails the address check; its message is short enough to show. */
 export class BlockedUrlError extends Error {}
+/** Thrown when a body is larger than the caller agreed to hold. */
 export class ResponseTooLargeError extends Error {}
 
 /** Rejects private, local or non-http(s) targets. A courtesy check, not a sandbox. */
@@ -48,14 +50,8 @@ const USER_AGENT_ACCEPT: Record<string, string> = {
 };
 
 /**
- * A guarded fetch: validates the target, follows redirects natively, and asks for no
- * referrer so an outbound request never carries this app's origin to a third party.
- *
- * Unlike the server's `followedFetch`, this cannot re-validate each redirect hop — a
- * browser's high-level `fetch` does not expose intermediate hops when following
- * redirects automatically, and reading them by hand (`redirect: "manual"`) returns an
- * opaque response outside a small set of privileged contexts. `response.redirected` is
- * reported back instead of an exact hop count.
+ * A fetch that has already passed the guard, performed some other way: GET or HEAD only,
+ * with the same result shape `guardedFetch` returns.
  */
 export type GuardedTransport = (
   url: string,
@@ -71,10 +67,24 @@ export type GuardedTransport = (
  */
 let transport: GuardedTransport | null = null;
 
+/** Routes guarded fetches through `next`, or back to a plain `fetch` when given `null`. */
 export function setGuardedTransport(next: GuardedTransport | null): void {
   transport = next;
 }
 
+/**
+ * A guarded fetch: validates the target, follows redirects natively, and asks for no
+ * referrer so an outbound request never carries this app's origin to a third party.
+ *
+ * Unlike the server's `followedFetch`, this cannot re-validate each redirect hop — a
+ * browser's high-level `fetch` does not expose intermediate hops when following
+ * redirects automatically, and reading them by hand (`redirect: "manual"`) returns an
+ * opaque response outside a small set of privileged contexts. `response.redirected` is
+ * reported back instead of an exact hop count.
+ *
+ * When a transport has been set, the request is handed to it after the address check, and
+ * the timeout and headers go with it.
+ */
 export async function guardedFetch(
   rawUrl: string,
   init: RequestInit & { timeoutMs?: number } = {},
@@ -212,6 +222,7 @@ export async function mapWithConcurrency<T, R>(
   return results;
 }
 
+/** A short, human reason for a failed fetch, for a status line rather than a log. */
 export function describeFetchFailure(error: unknown): string {
   if (error instanceof BlockedUrlError) return error.message;
   if (error instanceof Error && error.name === "AbortError") return "Timed out";

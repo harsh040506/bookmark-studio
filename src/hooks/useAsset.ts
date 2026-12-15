@@ -12,6 +12,11 @@
 import { useEffect, useState } from "react";
 import { ensureAsset, peekAsset, subscribeAsset } from "../lib/assets";
 
+/**
+ * The image for `key`, fetched from `remoteUrl` into the local store when it is not there
+ * yet, and refreshed whenever that key's bytes change. Pass `enabled: false` to hold off
+ * until the image is about to be seen.
+ */
 export function useAsset(
   key: string | null,
   remoteUrl: string | null,

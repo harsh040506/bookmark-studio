@@ -46,11 +46,16 @@ export function meaningText(bookmark: Bookmark, folderPath = ""): string {
   return parts.filter(Boolean).join(" \n ").slice(0, 2000);
 }
 
+/** One row to embed: its id and the text from {@link meaningText}. */
 export interface MeaningSource {
   id: string;
   text: string;
 }
 
+/**
+ * A row that came close, with its cosine similarity to the query: 1 is the same meaning,
+ * and anything under the search's floor is never returned.
+ */
 export interface MeaningMatch {
   id: string;
   score: number;
@@ -61,6 +66,10 @@ interface Entry {
   vector: Int8Array | null;
 }
 
+/**
+ * The vectors for one library under one model. Scores are plain dot products, which equal
+ * cosines because the model hands back unit-length vectors.
+ */
 export class MeaningIndex {
   private readonly entries = new Map<string, Entry>();
 

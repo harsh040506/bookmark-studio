@@ -30,7 +30,7 @@ export * from "./apps";
  * The existing parser returns folders and bookmarks that reference them by id, which is
  * the right shape for a merge into an existing tree and the wrong one for a common
  * intermediate: every other format here knows only "which folders is this inside", so
- * resolving ids to a path is what lets one folder-reconciliation routine serve all nine.
+ * resolving ids to a path is what lets one folder-reconciliation routine serve them all.
  */
 function parseNetscapeAsRaw(text: string): ParsedFile {
   const parsed = parseNetscapeBookmarks(text);
@@ -101,6 +101,7 @@ function parseXArchiveAsRaw(text: string, fileName: string): ParsedFile {
   };
 }
 
+/** What a parser may need besides the text: the file name, and CSV settings. */
 export interface ParseOptions {
   fileName: string;
   csvPreset?: CsvPreset;
@@ -108,6 +109,10 @@ export interface ParseOptions {
   csvDelimiter?: string;
 }
 
+/**
+ * Runs one named parser. Never throws for an unknown or unsuitable format; the answer is
+ * an empty result with a warning.
+ */
 export function parseWith(parser: ParserId, text: string, options: ParseOptions): ParsedFile {
   switch (parser) {
     case "netscape":
@@ -143,8 +148,9 @@ export function parseWith(parser: ParserId, text: string, options: ParseOptions)
     case "onetab":
       return parseOneTab(text);
     case "backup":
-      // The backup path is not a `RawItem` import at all — it restores ids, boards and
-      // history — so it is handled by `useLibrary` and never reaches this dispatcher.
+      // The backup path is not a `RawItem` import at all: it restores ids, boards and
+      // history, so it is handled by `restoreBackup` in `hooks/library/import-export.ts`
+      // and never reaches this dispatcher.
       return { items: [], skipped: 0, warnings: ["Backups are restored, not imported."] };
     default:
       return { items: [], skipped: 0, warnings: [`Unknown format: ${parser}`] };

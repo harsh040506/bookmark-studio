@@ -7,14 +7,13 @@
  *
  * ## Why it is incremental
  *
- * It used to be immutable: every change that touched indexed text threw the whole index
- * away and built a new one from every document in the library. That is linear in library
- * size, it ran on the main thread, and it ran from eight different places — favouriting
- * nothing, but editing one title, importing one file, or undoing one delete all paid the
- * same full price. Measured at ~25 ms for 1,200 rows, which is a dropped frame per edit
- * and several seconds on a library ten times that.
+ * An immutable index would be thrown away on every change that touched indexed text and
+ * built again from every document in the library. That is linear in library size, runs on
+ * the main thread, and would be paid in full for editing one title, importing one file or
+ * undoing one delete. At about 25 ms for 1,200 rows, that is a dropped frame per edit and
+ * several seconds on a library ten times that.
  *
- * So the index now takes writes. `add`, `remove` and `update` touch only the postings of
+ * So the index takes writes. `add`, `remove` and `update` touch only the postings of
  * the terms actually involved, and a full rebuild is reserved for the two cases that
  * genuinely replace the corpus — import and restore.
  *
@@ -31,12 +30,14 @@
  * a library of fifty thousand that nobody searched pays nothing.
  */
 
+/** A document to index: its id and the terms it is made of. */
 export interface IndexDoc {
   id: string;
   /** Already tokenised and stemmed. Repeat a term to weight it higher. */
   terms: string[];
 }
 
+/** A document id with its relevance to a query or to another document. */
 export interface Scored {
   id: string;
   score: number;
@@ -55,6 +56,10 @@ export interface CountedDoc {
   counts: number[];
 }
 
+/**
+ * The index itself. Mutable: write with `add`, `remove` or `bulk`, read with `search`,
+ * `similar` and `topTerms`.
+ */
 export class TfIdfIndex {
   /** Raw term counts per document — the only thing written on an update. */
   private readonly frequencies = new Map<string, Map<string, number>>();
@@ -146,6 +151,7 @@ export class TfIdfIndex {
     this.add(doc);
   }
 
+  /** Takes a document out. Removing an id the index does not hold changes nothing. */
   remove(id: string): void {
     if (!this.frequencies.has(id)) return;
     this.unwrite(id);

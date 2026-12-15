@@ -4,7 +4,7 @@
  * ## Why this exists
  *
  * Every preview in this library — the screenshot of a page, its `og:image`, its favicon —
- * used to be an `<img src="/api/…">` and therefore lived in the browser's HTTP cache.
+ * could simply be an `<img src="/api/…">` and live in the browser's HTTP cache.
  * That is the wrong home for it in four separate ways:
  *
  *   1. **It is opaque.** Nothing in the app can say how much is stored, show it to the
@@ -58,6 +58,7 @@ import { extensionPageAccess } from "./runtime";
 import { netFetch, viaBridge } from "./transport";
 import { consumePendingShot, isExtShotRemote } from "./ext-shots";
 
+/** What a stored image is: a page screenshot, a page's preview image, or a favicon. */
 export type AssetKind = "shot" | "image" | "icon";
 
 /** Default ceiling on stored image bytes. Overridable from Settings. */
@@ -152,16 +153,18 @@ export function initAssets(budgetMb = DEFAULT_ASSET_BUDGET_MB): Promise<void> {
     })
     .catch(() => {
       // A database that will not open is survivable: every lookup simply misses and the
-      // app fetches as it used to. It must not stop the library from opening.
+      // app fetches over the network instead. It must not stop the library from opening.
     });
   return ledgerReady;
 }
 
+/** Sets the stored-bytes ceiling (never below 64 MB) and evicts at once if over it. */
 export function setAssetBudget(megabytes: number): void {
   budgetBytes = Math.max(64, megabytes) * 1024 * 1024;
   void evictIfOver();
 }
 
+/** Figures for Settings: stored entries and bytes, the budget, and live object URLs. */
 export function assetStats(): { count: number; bytes: number; budget: number; live: number } {
   return { count: ledger.size, bytes: storedBytes, budget: budgetBytes, live: live.size };
 }
@@ -559,10 +562,12 @@ export async function getAssetBlob(key: string): Promise<Blob | null> {
  */
 const pinned = new Set<string>();
 
+/** Exempts a key from eviction; see `pinned` above. */
 export function pinAsset(key: string): void {
   pinned.add(key);
 }
 
+/** Returns a key to ordinary eviction under the byte budget. */
 export function unpinAsset(key: string): void {
   pinned.delete(key);
 }

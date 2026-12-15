@@ -43,8 +43,8 @@ function pruneReady(now = Date.now()): void {
  *
  * The extension enforces the real cap across every tab. This one keeps a single tab from
  * queueing dozens of requests behind it: a request waiting in the extension's queue still
- * runs down this page's timeout, which made the page give up and retry captures that were
- * merely waiting their turn, piling more work onto the queue.
+ * runs down this page's timeout, which would make the page give up and retry captures that
+ * were merely waiting their turn, piling more work onto the queue.
  */
 const MAX_IN_FLIGHT = 5;
 let inFlight = 0;
@@ -66,10 +66,12 @@ function shotKey(url: string, device: DeviceName): string {
   return `shot:${device}:${url}`;
 }
 
+/** The `ext-shot://` pseudo-URL that stands for a page's screenshot at one device size. */
 export function extShotRemote(url: string, device: DeviceName): string {
   return `ext-shot://${device}/${encodeURIComponent(url)}`;
 }
 
+/** Whether a remote URL is an `ext-shot://` pseudo-URL rather than a real address. */
 export function isExtShotRemote(remote: string): boolean {
   return remote.startsWith("ext-shot://");
 }

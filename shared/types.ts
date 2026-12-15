@@ -1,8 +1,13 @@
 /**
  * Data model shared by the client and the scraping/health server.
- * Everything here is derived deterministically — no model calls anywhere in this app.
+ * Every derived field is computed on the person's own device; nothing here comes from a
+ * remote AI service.
  */
 
+/**
+ * What the last link check found. `blocked` means the site answered but refused a robot
+ * (401, 402, 403, 429), which says nothing about whether the page is still there.
+ */
 export type HealthStatus =
   | "live"
   | "redirected"
@@ -10,8 +15,10 @@ export type HealthStatus =
   | "blocked"
   | "unchecked";
 
+/** How a card shows its page, from a live frame down to a plain text card. */
 export type PreviewMethod = "live" | "screenshot" | "snapshot" | "card";
 
+/** The viewports a screenshot can be taken at. */
 export type DeviceName = "desktop" | "tablet" | "mobile";
 
 /**
@@ -27,13 +34,14 @@ export type DeviceName = "desktop" | "tablet" | "mobile";
  */
 export type ItemKind = "link" | "image" | "video" | "note" | "clip" | "code";
 
+/** Every {@link ItemKind}, in the order menus list them. */
 export const ITEM_KINDS: ItemKind[] = ["link", "image", "video", "note", "clip", "code"];
 
 /**
  * The coarse facet the format filter offers: All / Videos / Images / Links / Notes.
  *
- * Distinct from {@link ItemKind} because a `clip` is whatever was on the clipboard — an
- * image clip belongs under Images, a text clip under Notes — so the filter groups by
+ * Distinct from {@link ItemKind} because a `clip` is whatever was on the clipboard (an
+ * image clip belongs under Images, a text clip under Notes), so the filter groups by
  * what the thing *is to look at*, not by how it arrived.
  */
 export type FormatFacet = "all" | "links" | "images" | "videos" | "notes";
@@ -57,7 +65,7 @@ export interface MediaRef {
 /**
  * Where a library's rows came from, as a standing connection rather than one import.
  *
- * An import batch is an event — a file, read once, on a date. A source is the *place*
+ * An import batch is an event: a file, read once, on a date. A source is the *place*
  * rows keep arriving from: a browser, an X archive, an Eagle library, the clipboard.
  * Modelling them separately is what lets the sidebar say "Chrome 469" and offer a
  * re-read, where a batch list could only ever say "bookmarks (3), 12 March".
@@ -70,6 +78,7 @@ export type SourceKind =
   | "upload"
   | "manual";
 
+/** A place bookmarks come from, kept so rows can be filtered and synced by origin. */
 export interface Source {
   id: string;
   kind: SourceKind;
@@ -92,7 +101,7 @@ export interface Source {
  * both refines a visual match by colour and answers "search by colour" on its own.
  *
  * Both are computed in the browser from bytes already in the asset store, so nothing is
- * uploaded and no model is consulted — the same classical approach Muse uses beside its
+ * uploaded and no model is consulted: the same classical approach Muse uses beside its
  * embeddings, minus the embeddings.
  */
 export interface VisualIndex {
@@ -112,8 +121,8 @@ export interface VisualIndex {
  * A self-contained copy of a page, readable with the network off.
  *
  * Not a screenshot: the server fetches the page and inlines its stylesheets, images and
- * fonts as data URIs into a single HTML file, so what opens is the real document — text
- * selectable, links intact — rather than a picture of it.
+ * fonts as data URIs into a single HTML file, so what opens is the real document (text
+ * selectable, links intact) rather than a picture of it.
  */
 export interface OfflineCopy {
   /** Key into the asset store holding the single-file HTML. */
@@ -126,6 +135,7 @@ export interface OfflineCopy {
   error?: string;
 }
 
+/** The result of the last link check stored on a bookmark. */
 export interface Health {
   status: HealthStatus;
   httpCode?: number;
@@ -137,6 +147,7 @@ export interface Health {
   error?: string;
 }
 
+/** How a bookmark's card is drawn, and what has been captured for it so far. */
 export interface Preview {
   method: PreviewMethod;
   /** og:image / twitter:image discovered by the scraper. */
@@ -151,9 +162,9 @@ export interface Preview {
    *
    * A mobile and a desktop capture of the same page are different pictures stored under
    * different asset keys, so "has a screenshot" is only ever true *of a device*. Without
-   * this field the flag was device-blind: switching the preview device left every card
-   * requesting a capture that had never been rendered, `shotAt` insisted the work was
-   * done, and the library stayed permanently grey.
+   * this field the flag would be device-blind: switching the preview device would leave
+   * every card requesting a capture that had never been rendered while `shotAt` insisted
+   * the work was done, and the library would stay grey.
    *
    * Absent on rows written before this was tracked. Those predate any code path that
    * could capture at another viewport by default, so they are read as `desktop`.
@@ -163,20 +174,21 @@ export interface Preview {
   frameable?: boolean;
 }
 
+/** One saved item: a link, or an image, video, note, clip or code snippet kept in the library. */
 export interface Bookmark {
   id: string;
   /**
    * What this row is.
    *
    * Absent on every row written before the library held anything but links, and read as
-   * `"link"` wherever it is missing — see {@link itemKind}. Making it optional rather
+   * `"link"` wherever it is missing; see {@link itemKind}. Making it optional rather
    * than backfilling means a 5,000-row library upgrades without a rewrite pass.
    */
   kind?: ItemKind;
   /**
    * The address this item points at.
    *
-   * Still required, and still the identity a duplicate is judged on — but for an upload
+   * Still required, and still the identity a duplicate is judged on, but for an upload
    * or a pasted image there is nothing to point at, so it holds the empty string. Every
    * consumer that opens, checks or screenshots a row must therefore ask
    * {@link hasPage} first.
@@ -184,7 +196,7 @@ export interface Bookmark {
   url: string;
   title: string;
   domain: string;
-  /** Chrome embeds favicons as base64 in the export — we keep them verbatim. */
+  /** Chrome embeds favicons as base64 in the export; they are kept verbatim. */
   icon?: string;
   /** Meta description (from <DD> in the export, or scraped). */
   description: string;
@@ -228,7 +240,7 @@ export interface Bookmark {
   /**
    * Position of this entry in the file it was imported from.
    *
-   * A browser export is not an arbitrary bag of links — it is the order the person
+   * A browser export is not an arbitrary bag of links: it is the order the person
    * arranged, folder by folder, over years. Discarding it and re-sorting by date is a
    * quiet act of vandalism, so the ordinal is carried through import and exposed as the
    * "As imported" sort.
@@ -240,7 +252,7 @@ export interface Bookmark {
    * When this bookmark entered *this* library.
    *
    * Distinct from `addedAt`, which is the browser's original timestamp and is routinely
-   * years old. "Recently added" means recently added here — without this field a fresh
+   * years old. "Recently added" means recently added here; without this field a fresh
    * import of a decade-old library shows nothing as recent.
    */
   importedAt?: number;
@@ -319,7 +331,7 @@ export interface Highlight {
  *
  * The difference from a folder is the difference between filing and describing: a folder
  * holds what was put in it, a smart collection holds whatever currently matches. The rule
- * is a query in exactly the language the search box speaks — which is what keeps this from
+ * is a query in exactly the language the search box speaks, which is what keeps this from
  * being a second, parallel filter model that can drift out of step with the first.
  */
 export interface SmartCollection {
@@ -346,7 +358,7 @@ export function itemKind(item: Pick<Bookmark, "kind">): ItemKind {
   return item.kind ?? "link";
 }
 
-/** Whether this row has a real page behind it — to open, screenshot, read or check. */
+/** Whether this row has a real page behind it to open, screenshot, read or check. */
 export function hasPage(item: Pick<Bookmark, "kind" | "url">): boolean {
   return Boolean(item.url) && /^https?:\/\//i.test(item.url);
 }
@@ -367,6 +379,7 @@ export function formatOf(item: Pick<Bookmark, "kind" | "media">): Exclude<Format
   return "links";
 }
 
+/** A folder in the library's tree; `parentId` is null at the top level. */
 export interface Folder {
   id: string;
   name: string;
@@ -381,6 +394,7 @@ export interface Folder {
   importId?: string;
 }
 
+/** A hand-picked collection, shown with its colour dot; bookmarks join one through `boardIds`. */
 export interface Board {
   id: string;
   name: string;
@@ -391,8 +405,8 @@ export interface Board {
 /**
  * One run of the importer.
  *
- * Bookmarks arrive in batches — a Chrome export today, a Firefox one next month, a JSON
- * backup after a reinstall — and until an import is a first-class object there is no way
+ * Bookmarks arrive in batches (a Chrome export today, a Firefox one next month, a JSON
+ * backup after a reinstall), and until an import is a first-class object there is no way
  * to answer "where did these 900 links come from" or to reverse one wholesale. Modelled
  * after the import groups a contacts manager keeps: named, dated, countable, removable.
  */
@@ -440,6 +454,7 @@ export interface ActivityEntry {
 /** The ways to look at a library. */
 export type ViewMode = "gallery" | "moodboard" | "list";
 
+/** The orders a list can be sorted in. `relevance` follows the query; without one, newest first. */
 export type SortMode =
   | "custom"
   | "recent"
@@ -459,8 +474,8 @@ export interface Settings {
    * The three `auto*` switches below are the background pipeline: each turns one pass on
    * or off, and with all three on a freshly imported library illustrates, indexes and
    * verifies itself without anybody pressing anything. They default on because the
-   * alternative — a library that stays grey and unsearchable until the user discovers
-   * three separate buttons — is not a defensible default for a tool whose entire value is
+   * alternative (a library that stays grey and unsearchable until the user discovers
+   * three separate buttons) is not a defensible default for a tool whose entire value is
    * in what it knows about the pages.
    */
   autoCapture: boolean;
@@ -478,9 +493,8 @@ export interface Settings {
    * Ceiling on stored image bytes, in megabytes.
    *
    * The app keeps every screenshot, preview image and favicon in its own store rather
-   * than in the browser's cache, which means it — and the person using it — is now
-   * responsible for how much disk that takes. Least-recently-shown assets are evicted
-   * past this figure.
+   * than in the browser's cache, which makes it, and the person using it, responsible for
+   * how much disk that takes. Least-recently-shown assets are evicted past this figure.
    */
   assetBudgetMb: number;
   previewDevice: DeviceName;
@@ -492,13 +506,13 @@ export interface Settings {
   /** Keep duplicate URLs on import instead of discarding them silently. */
   keepDuplicatesOnImport: boolean;
 
-  /* --------------------------------------------------- added with kinds -- */
+  /* ----------------------------------------------- images, search, sync -- */
 
   /**
    * Build the perceptual-hash and colour index for stored images.
    *
    * The pass that makes "looks like" and "search by colour" answerable. Runs entirely in
-   * this browser over bytes the app already holds — no upload, no model — but it decodes
+   * this browser over bytes the app already holds (no upload, no model), but it decodes
    * every image once, so it is a switch.
    */
   autoIndexVisuals: boolean;
@@ -571,6 +585,7 @@ export interface Settings {
   autoBackup: boolean;
 }
 
+/** What a new library starts with, and what a setting missing from storage falls back to. */
 export const DEFAULT_SETTINGS: Settings = {
   defaultView: "gallery",
   defaultSort: "recent",
@@ -603,7 +618,7 @@ export function wantsBrowserSync(settings: Pick<Settings, "browserSync" | "brows
   return settings.browserSyncChosen ? settings.browserSync : true;
 }
 
-/** Result of scraping a page — server side, cheerio only. */
+/** Result of scraping a page, on the server with cheerio only. */
 export interface PageMetadata {
   url: string;
   finalUrl?: string;
@@ -619,7 +634,7 @@ export interface PageMetadata {
   headings?: string[];
   author?: string;
   publishedAt?: string;
-  /** og:type — article, website, product, video… */
+  /** og:type: article, website, product, video… */
   type?: string;
   lang?: string;
   /** Rough reading time in minutes, from word count. */
@@ -632,7 +647,7 @@ export interface PageMetadata {
    * Outbound links the page carries, deduplicated by host.
    *
    * Collected so "Discover" can be answered from the library's own reading rather than
-   * from a recommendation service. Capped hard — a link farm must not be able to write
+   * from a recommendation service. Capped hard, because a link farm must not be able to write
    * thousands of rows into one bookmark.
    */
   links?: { url: string; text?: string }[];
@@ -678,6 +693,7 @@ export interface StoredMetadata {
   error?: string;
 }
 
+/** What `/api/health` reports for one URL. */
 export interface HealthResult {
   url: string;
   status: HealthStatus;
@@ -705,7 +721,7 @@ export interface SnapshotResult {
  *
  * The honest, local answer to "what else should I look at": the sites the pages you
  * saved themselves point at, ranked by how many of your pages point there, with anything
- * already in the library removed. No recommendation service, no profile, no request —
+ * already in the library removed. No recommendation service, no profile, no request:
  * it is computed from `meta.links`, which the scraper already collected.
  */
 export interface DiscoverSuggestion {

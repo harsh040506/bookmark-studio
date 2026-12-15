@@ -4,8 +4,8 @@
  * ## The problem this exists to solve
  *
  * Every view in this app is "the library, filtered and sorted". The obvious implementation
- * is `bookmarks.filter(…).sort(…)`, and it is what the app used to do — once per render,
- * per keystroke, over the whole library. At a thousand rows nobody notices. At fifty
+ * is `bookmarks.filter(…).sort(…)`, run once per render, per keystroke, over the whole
+ * library. At a thousand rows nobody notices. At fifty
  * thousand it is roughly forty milliseconds of string lowercasing and a full comparison
  * sort on the main thread *between every two characters typed*, which is a search box that
  * visibly lags behind the person using it.
@@ -13,9 +13,9 @@
  * Three changes make it flat instead:
  *
  * 1. **Lower-case once, not per comparison.** A row's title, domain, tags and folder path
- *    are folded when the index is built. A filter pass then does no allocation at all —
- *    the single largest cost in the old path was creating a lower-cased copy of every
- *    title on every keystroke and throwing it away.
+ *    are folded when the index is built. A filter pass then does no allocation at all,
+ *    where the single largest cost of the obvious approach is creating a lower-cased copy
+ *    of every title on every keystroke and throwing it away.
  *
  * 2. **Sort once per order, not once per query.** The comparison sorts live in
  *    {@link LibraryIndex} as permutations of row positions, built lazily and cached for
@@ -71,6 +71,10 @@ const FLAG_UNCHECKED = 1 << 7;
 const FORMATS: FormatFacet[] = ["links", "images", "videos", "notes"];
 const HEALTHS = ["live", "redirected", "dead", "blocked", "unchecked"] as const;
 
+/**
+ * The library laid out for fast filtering: parallel columns indexed by row position, with
+ * text folded once and sort orders cached as they are first asked for.
+ */
 export interface LibraryIndex {
   rows: Bookmark[];
   count: number;
@@ -300,6 +304,7 @@ function canonicalKey(url: string): string {
 
 /* ---------------------------------------------------------------- criteria */
 
+/** The built-in views. Each narrows the library before any query or filter applies. */
 export type Scope =
   | "all"
   | "recent"
@@ -312,6 +317,7 @@ export type Scope =
   | "rediscover"
   | "trash";
 
+/** Everything that decides which rows a view shows and in what order. */
 export interface SelectionCriteria {
   query: ParsedQuery;
   /** A smart collection's own rule, intersected with the query. */
@@ -342,8 +348,8 @@ export interface SelectionCriteria {
 /**
  * How recent "recently added" means: two days, measured against arrival *here*.
  *
- * A fortnight against `addedAt` meant importing a ten-year-old export produced an empty
- * "Recently added" — the one moment the view is most obviously useful.
+ * Measured against `addedAt`, importing a ten-year-old export would leave "Recently added"
+ * empty at the one moment the view is most obviously useful.
  */
 const RECENT_WINDOW = 2 * 24 * 60 * 60 * 1000;
 /**
@@ -352,6 +358,7 @@ const RECENT_WINDOW = 2 * 24 * 60 * 60 * 1000;
  */
 export const REDISCOVER_AFTER = 90 * 24 * 60 * 60 * 1000;
 
+/** What `select` returns: row positions in display order, plus scores where they apply. */
 export interface SelectionResult {
   /** Matching row positions, in sort order. */
   positions: Int32Array;
@@ -683,6 +690,7 @@ function lookalikePositions(index: LibraryIndex): Set<number> {
 
 /* ------------------------------------------------------------------ facets */
 
+/** The badge figures for the sidebar and filter bar, from `countFacets`. */
 export interface FacetCounts {
   total: number;
   live: number;
@@ -710,9 +718,9 @@ export interface FacetCounts {
 /**
  * Every count the sidebar and the filter bar show, in one pass.
  *
- * One pass rather than fourteen: each rail used to `filter().length` the whole library for
- * its own badge, so opening the app counted fifty thousand rows fourteen times. They are
- * all derived from the same scan here and handed out as maps.
+ * One pass rather than fourteen: a rail that ran `filter().length` over the whole library
+ * for its own badge would have opening the app count fifty thousand rows fourteen times.
+ * They are all derived from the same scan here and handed out as maps.
  */
 export function countFacets(index: LibraryIndex): FacetCounts {
   const counts: FacetCounts = {

@@ -1,3 +1,7 @@
+/**
+ * The words an empty page shows, worked out from where the person is and what is filtering
+ * the view. Pure, so every case can be tested without rendering anything.
+ */
 import type { FormatFacet } from "../../shared/types";
 import type { Scope } from "./engine";
 import type { Route } from "./router";

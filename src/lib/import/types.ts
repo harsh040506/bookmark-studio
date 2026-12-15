@@ -3,13 +3,13 @@
  *
  * ## Why there is an intermediate type at all
  *
- * Twenty-eight sources, nine file formats, one library. Without a common intermediate,
- * "import" means twenty-eight code paths that each independently decide how to canonicalise
- * a URL, what to do with a missing timestamp, whether a folder path is a string or a list,
- * and how a duplicate is recognised — and twenty-eight chances for one of them to be subtly
- * different from the rest. `RawItem` is the narrow waist: a parser's only job is to produce
- * these, and everything downstream (normalising, classifying, de-duplicating, folder
- * reconstruction, provenance) is written exactly once against them.
+ * More than thirty sources, over a dozen file formats, one library. Without a common
+ * intermediate, "import" means a code path per source, each independently deciding how to
+ * canonicalise a URL, what to do with a missing timestamp, whether a folder path is a string
+ * or a list, and how a duplicate is recognised, with as many chances for one of them to
+ * be subtly different from the rest. `RawItem` is the narrow waist: a parser's only job is
+ * to produce these, and everything downstream (normalising, classifying, de-duplicating,
+ * folder reconstruction, provenance) is written exactly once against them.
  *
  * A `RawItem` is deliberately *not* a `Bookmark`. It carries only what a file can actually
  * say — no ids, no category, no health, no preview — so a parser cannot invent library
@@ -63,6 +63,7 @@ export interface ParsedFile {
   warnings: string[];
 }
 
+/** A parse that found nothing and has nothing to report. */
 export const EMPTY_PARSE: ParsedFile = { items: [], skipped: 0, warnings: [] };
 
 /** The parsers the registry can name. One format, one implementation. */
@@ -115,6 +116,10 @@ export interface SourceDefinition {
   detect?: (input: DetectInput) => number;
 }
 
+/**
+ * One service's spellings for each CSV column role, tried before the generic aliases in
+ * `parsers/csv.ts`. Only the URL column is required.
+ */
 export interface CsvPreset {
   url: string[];
   title?: string[];
@@ -129,6 +134,7 @@ export interface CsvPreset {
   tagSeparator?: RegExp;
 }
 
+/** What a detector may look at: the name, the size and the first stretch of the file. */
 export interface DetectInput {
   fileName: string;
   /** Lower-cased file name, precomputed because every detector wants it. */

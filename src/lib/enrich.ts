@@ -1,7 +1,7 @@
 /**
  * What reading a page is allowed to change about a bookmark.
  *
- * Moved out of `useLibrary` so it can be tested as the rules it is, without React: a
+ * Kept out of the library hook so it can be tested as the rules it is, without React: a
  * title the person typed is never replaced, a tag they removed is never re-added, a real
  * screenshot is never downgraded to a page's own image. None of this uses a model: the
  * description is the page's own, the tags are recognised topics from its keywords and
@@ -11,6 +11,10 @@ import type { Bookmark, PageMetadata } from "../../shared/types";
 import { topicsIn } from "./classify";
 import { extractSummary } from "./text";
 
+/**
+ * Returns the bookmark with what a page read says about itself merged in, under the rules
+ * above. Pure: `now` is a parameter so the result can be tested.
+ */
 export function applyPageMetadata(bookmark: Bookmark, metadata: PageMetadata, now = Date.now()): Bookmark {
   const keywords = Array.isArray(metadata.keywords) ? metadata.keywords.filter((k) => typeof k === "string") : [];
   // The page is untrusted: a list of anything but strings would throw further down.

@@ -22,20 +22,28 @@ const folderTarget = z
 const SCOPES = ["all", "recent", "review", "favorites", "duplicates", "untagged", "archived", "cleanup", "rediscover", "trash"] as const;
 const SORTS = ["relevance", "recent", "oldest", "title", "visits", "domain", "custom"] as const;
 
+/** What Claude is told when no browser has paired, with steps the person can follow. */
 export const NOT_CONNECTED =
   "Bookmark Studio isn't connected. Ask the person to open their browser with the Bookmark Studio extension and check that Settings → Claude → Let Claude use this library is on. It connects within half a minute.";
 
+/** What every tool answers when the connector was started without a usable pairing key. */
 export const NO_KEY =
   "This Claude connector has no pairing key. In Bookmark Studio, open Settings → Claude, switch the connection on and copy the setup for Claude again: it includes the key.";
 
+/** A tool result holding `value` as indented JSON. */
 function text(value: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(value, null, 1) }] };
 }
 
+/** A tool result marked as an error, so Claude reads `message` as a failure. */
 function failure(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
 }
 
+/**
+ * Registers every tool on `server`. With no hub (no usable key) the tools are still listed,
+ * so Claude can explain what is missing instead of finding no tools at all.
+ */
 export function registerTools(server: McpServer, hub: LinkHub | null): void {
   const run = async (op: OpName, args: unknown) => {
     if (!hub) return failure(NO_KEY);

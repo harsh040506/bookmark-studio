@@ -4,8 +4,8 @@
  * Everything in IndexedDB was written by *some* version of this app, but not necessarily
  * this one, and a disk, a browser bug or a hand-edited backup can leave a record that does
  * not match today's types. The app reads those records with `.map`, `.length` and property
- * access everywhere, so one row with `tags: null` used to be enough to crash every page load,
- * which reads to the person exactly like losing their library.
+ * access everywhere, so without this one row with `tags: null` would be enough to crash every
+ * page load, which reads to the person exactly like losing their library.
  *
  * The rule here is "keep the data, fix the shape": a field with the wrong type falls back
  * to a safe default, and a record is only dropped when it has no usable id at all (there is
@@ -13,6 +13,7 @@
  */
 import { DEFAULT_SETTINGS, type Bookmark, type Folder, type Settings } from "../../shared/types";
 
+/** How many records a repair pass fixed in place, and how many it had to drop. */
 export interface RepairReport {
   repaired: number;
   dropped: number;
@@ -141,16 +142,22 @@ export function repairFolders(raw: unknown[], report?: RepairReport): Folder[] {
 }
 
 /**
- * Settings merged over the defaults, keeping only stored values of the right type.
+ * Settings stored as strings that only make sense as one of a few values.
  *
- * A stored `assetBudgetMb: "abc"` or `NaN` would otherwise flow straight into arithmetic
- * and quietly disable eviction, and a wrong-typed switch would render as the wrong state.
+ * A string of the right type can still be one nothing understands, such as a preview device
+ * that no viewport is defined for, so these are checked against their list as well.
  */
 const ALLOWED_SETTING_VALUES: Record<string, string[]> = {
   previewDevice: ["desktop", "tablet", "mobile"],
   lookalikeStrength: ["broad", "balanced", "strict"],
 };
 
+/**
+ * Settings merged over the defaults, keeping only stored values of the right type.
+ *
+ * A stored `assetBudgetMb: "abc"` or `NaN` would otherwise flow straight into arithmetic
+ * and quietly disable eviction, and a wrong-typed switch would render as the wrong state.
+ */
 export function repairSettings(stored: unknown): Settings {
   const result: Settings = { ...DEFAULT_SETTINGS };
   if (!isRecord(stored)) return result;

@@ -43,12 +43,14 @@ export interface MasonryBox {
   height: number;
 }
 
+/** A finished layout: every box, the total height, and the band index for viewport queries. */
 export interface MasonryLayout {
   boxes: MasonryBox[];
   /** Total scroll height of the content, excluding the trailing gap. */
   height: number;
   /** Card indices filed by band, for range queries. */
   bands: number[][];
+  /** Band height the index was built with, so a query divides by the same number. */
   bandSize: number;
 }
 

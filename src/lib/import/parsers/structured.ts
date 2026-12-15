@@ -18,6 +18,7 @@ import { sanitizeText } from "../../embeds";
 import type { ParsedFile, RawItem } from "../types";
 import { parseFlexibleDate } from "./csv";
 
+/** The boundary described above: only http, https and ftp addresses get into a library. */
 export function isUsableUrl(url: unknown): url is string {
   return typeof url === "string" && /^(https?|ftp):\/\//i.test(url.trim());
 }

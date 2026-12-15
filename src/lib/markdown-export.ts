@@ -10,8 +10,10 @@
  */
 import type { Bookmark } from "../../shared/types";
 
+/** A plain reading list, or the context pack with notes and summaries for an AI chat. */
 export type MarkdownKind = "markdown" | "context";
 
+/** What `buildMarkdownExport` needs besides the bookmarks themselves. */
 export interface MarkdownOptions {
   kind: MarkdownKind;
   /** The display path of a folder, such as "Work / Research". */
@@ -21,6 +23,7 @@ export interface MarkdownOptions {
   limit?: number;
 }
 
+/** The finished Markdown and how much of the list made it in. */
 export interface MarkdownExport {
   text: string;
   /** How many bookmarks are in the text; the rest did not fit under the limit. */
@@ -129,9 +132,10 @@ export function buildMarkdownExport(list: readonly Bookmark[], options: Markdown
   return { text: `${parts.join("")}\n`, included };
 }
 
-/** Every format the library can be exported in, with the name shown in the activity log. */
+/** Every format the library can be exported in. */
 export type ExportFormat = "html" | "json" | "csv" | MarkdownKind;
 
+/** Each format's name as the activity log words it: "Exported 40 bookmarks as HTML". */
 export const EXPORT_LABEL: Record<ExportFormat, string> = {
   html: "HTML",
   json: "JSON",

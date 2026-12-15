@@ -19,6 +19,10 @@
  * The browser operations are injected so the scheduling can be tested without Chrome.
  */
 
+/**
+ * The browser operations the pool drives, with `B` the browser and `T` a tab. Puppeteer in
+ * production; fakes in the tests.
+ */
 export interface TabPoolDriver<B, T> {
   launch: () => Promise<B>;
   openTab: (browser: B) => Promise<T>;
@@ -31,12 +35,17 @@ export interface TabPoolDriver<B, T> {
   isAlive: (browser: B) => boolean;
 }
 
+/**
+ * `maxTabs` is clamped to 1..{@link ABSOLUTE_MAX_TABS}; `recycleAfter` counts captures per
+ * browser; `closeGraceMs` is how long a tab or browser gets to close before it counts as stuck.
+ */
 export interface TabPoolOptions {
   maxTabs: number;
   recycleAfter: number;
   closeGraceMs: number;
 }
 
+/** A snapshot of the pool for diagnostics, as `GET /api/screenshot/cache` reports it. */
 export interface TabPoolState {
   /** Tabs open or still closing. Never above `max`. */
   tabs: number;
@@ -50,8 +59,10 @@ export interface TabPoolState {
   launches: number;
 }
 
+/** A `use` call ran past its `budgetMs`. The caller is released; the tab is cleaned up after. */
 export class TabPoolTimeout extends Error {}
 
+/** The pool has been shut down and takes no more work. */
 export class TabPoolClosed extends Error {}
 
 /** The hard ceiling the product promises, whatever the configuration says. */
@@ -70,6 +81,10 @@ async function settledWithin(work: Promise<unknown>, ms: number): Promise<boolea
   }
 }
 
+/**
+ * Builds a pool around `driver`. Work goes through `use`, which hands it an open tab and
+ * returns the tab afterwards; `shutdown` closes everything and refuses further work.
+ */
 export function createTabPool<B, T>(driver: TabPoolDriver<B, T>, options: TabPoolOptions) {
   const max = Math.max(1, Math.min(ABSOLUTE_MAX_TABS, Math.floor(options.maxTabs) || 1));
   const recycleAfter = Math.max(1, Math.floor(options.recycleAfter) || 1);
@@ -258,4 +273,5 @@ export function createTabPool<B, T>(driver: TabPoolDriver<B, T>, options: TabPoo
   return { use, shutdown, state };
 }
 
+/** The object {@link createTabPool} returns. */
 export type TabPool<B, T> = ReturnType<typeof createTabPool<B, T>>;

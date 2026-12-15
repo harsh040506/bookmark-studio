@@ -65,6 +65,10 @@ const SECTION_LIMIT = 12;
 /** And how many it will show at most, even while filtering. */
 const SECTION_MAX = 60;
 
+/**
+ * What the rail shows and the callbacks its row menus call. The app shell owns every action;
+ * the rail only reports which row was chosen.
+ */
 export interface SidebarProps {
   route: Route;
   navigate: (route: Route) => void;
@@ -318,8 +322,8 @@ function FolderTree({
 
   /*
     Open the tree down to wherever the person is. A folder reached from search, the command
-    palette, a bookmark's detail panel or a reload used to leave the tree closed, so in a
-    library nested several levels deep nothing showed where they were. Only when the place
+    palette, a bookmark's detail panel or a reload would otherwise leave the tree closed, so in a
+    library nested several levels deep nothing would show where they were. Only when the place
     changes: folders they have since closed stay closed.
   */
   useEffect(() => {
@@ -451,6 +455,10 @@ function FolderTree({
 
 /* ------------------------------------------------------------------ sidebar */
 
+/**
+ * The rail: library scopes, collections, sources, folders, boards, tags, imports and topics,
+ * the open-ended sections capped as described above, with the footer pinned below.
+ */
 export function AppSidebar(props: SidebarProps) {
   const { route, navigate, facets } = props;
   const [tagFilter, setTagFilter] = useState("");

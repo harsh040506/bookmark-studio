@@ -11,14 +11,14 @@
  * The app knows exactly which images the next few screens need, seconds before they are
  * needed. So it fetches them.
  *
- * ## What changed with the asset store
+ * ## Why through the asset store
  *
- * This module used to create detached `Image` objects and let the browser's HTTP cache
- * hold the result. It now materialises through {@link ./assets}, which means the warm-up
- * does strictly more: the bytes end up in the app's own store, so they survive the
- * browser deciding to empty its cache, they are there with the network off, and they are
- * counted in the storage figure the user can see. The synchronous hit path in the store
- * is what makes the warmed row paint on its first frame with no placeholder at all.
+ * Detached `Image` objects would leave the result to the browser's HTTP cache. Going
+ * through {@link ./assets} does strictly more: the bytes end up in the app's own store,
+ * so they survive the browser deciding to empty its cache, they are there with the
+ * network off, and they are counted in the storage figure the user can see. The
+ * synchronous hit path in the store is what makes the warmed row paint on its first frame
+ * with no placeholder at all.
  *
  * Nothing here needs cleanup. A warm-up that outlives its usefulness has still populated
  * the store for the next visit, and the store bounds itself.
@@ -50,6 +50,7 @@ function prefetchAsset(request: AssetRequest): void {
   void ensureAsset(request.key, request.url);
 }
 
+/** Warms every asset in `requests`, skipping any already held or already asked for. */
 export function prefetchAssets(requests: AssetRequest[]): void {
   for (const request of requests) prefetchAsset(request);
 }

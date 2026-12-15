@@ -3,10 +3,10 @@
  *
  * The content script in `bridge-content.ts` is injected only into the sites listed in
  * `extension/sites.json` (plus the deployed site a release was built for). It relays a
- * fixed set of operations here — a guarded fetch, a screenshot, one `chrome.bookmarks`
- * call, swapping library changes — and nothing else is reachable. The sender's URL is checked again on every message,
- * because a content script is the one part of an extension that shares a process with the
- * page it runs in.
+ * fixed set of operations here (a guarded fetch, a screenshot, one `chrome.bookmarks`
+ * call, swapping library changes), and nothing else is reachable. The sender's URL is
+ * checked again on every message, because a content script is the one part of an
+ * extension that shares a process with the page it runs in.
  */
 import { applyChanges, localReplica, readChanges } from "../lib/db";
 import { assertPlausiblyPublic, readTruncated, refuseRedirectInto } from "../lib/net-guard";
@@ -36,6 +36,7 @@ export function patternToRegExp(pattern: string): RegExp | null {
   return new RegExp(`^${schemePart}://${hostPart}(?::\\d+)?${pathPart}$`);
 }
 
+/** Whether a page address falls under one of the bridge's match patterns. */
 export function isServedUrl(url: string | undefined, patterns: string[] = SERVED_SITES): boolean {
   if (!url) return false;
   return patterns.some((pattern) => patternToRegExp(pattern)?.test(url) ?? false);
@@ -54,6 +55,7 @@ export function isServedUrl(url: string | undefined, patterns: string[] = SERVED
  */
 const APPROVALS_KEY = "approvedOrigins";
 
+/** The origin of a sender's URL, or `null` when there is none or it does not parse. */
 export function originOf(url: string | undefined): string | null {
   if (!url) return null;
   try {
@@ -63,6 +65,10 @@ export function originOf(url: string | undefined): string | null {
   }
 }
 
+/**
+ * Whether an origin is a development address that needs approval before it is served. An
+ * origin that does not parse counts as local, so it is never trusted by default.
+ */
 export function isLocalOrigin(origin: string): boolean {
   try {
     const host = new URL(origin).hostname;
@@ -72,6 +78,7 @@ export function isLocalOrigin(origin: string): boolean {
   }
 }
 
+/** The local origins the person has allowed; an unreadable store reads as none. */
 export async function approvedOrigins(): Promise<string[]> {
   try {
     const stored = await chrome.storage.local.get(APPROVALS_KEY);
@@ -82,6 +89,10 @@ export async function approvedOrigins(): Promise<string[]> {
   }
 }
 
+/**
+ * Whether a sender may use the bridge: it must match a served pattern, and a local origin
+ * must also have been approved.
+ */
 export async function isApproved(url: string | undefined): Promise<boolean> {
   const origin = originOf(url);
   if (!origin || !isServedUrl(url)) return false;
@@ -89,6 +100,7 @@ export async function isApproved(url: string | undefined): Promise<boolean> {
   return (await approvedOrigins()).includes(origin);
 }
 
+/** Grants or revokes bridge access for one origin, as chosen in the approval window. */
 export async function setApproval(origin: string, allowed: boolean): Promise<void> {
   const current = await approvedOrigins();
   const next = allowed ? [...new Set([...current, origin])] : current.filter((value) => value !== origin);
@@ -150,14 +162,20 @@ interface FetchPayload {
 }
 
 /**
- * A number from the page, or the fallback. The page is untrusted: `NaN` here once meant a
- * size ceiling that every comparison passed, so a read had no limit at all.
+ * A number from the page, or the fallback. The page is untrusted: a `NaN` let through here
+ * makes a size ceiling that every comparison passes, so a read has no limit at all.
  */
 export function clampNumber(value: unknown, fallback: number, min: number, max: number): number {
   const number = typeof value === "number" && Number.isFinite(value) ? value : fallback;
   return Math.min(Math.max(number, min), max);
 }
 
+/**
+ * Fetches a public address on the website's behalf, which a page cannot do across origins.
+ *
+ * Only GET and HEAD, only a few harmless headers, no cookies or referrer, private addresses
+ * refused before and after redirects, and a capped body returned as base64.
+ */
 export async function bridgeFetch(payload: FetchPayload) {
   if (!payload || typeof payload !== "object" || typeof payload.url !== "string") {
     throw new Error("That request was malformed");
@@ -201,6 +219,10 @@ export async function bridgeFetch(payload: FetchPayload) {
   }
 }
 
+/**
+ * Runs one allowed `chrome.bookmarks` method for a website. Writes are limited to web
+ * addresses, so a page cannot plant a `javascript:` bookmark in the browser.
+ */
 export async function bridgeBookmarks(payload: { method: string; args: unknown[] }): Promise<unknown> {
   const method = payload?.method;
   const args = Array.isArray(payload?.args) ? payload.args : [];
@@ -218,6 +240,7 @@ export async function bridgeBookmarks(payload: { method: string; args: unknown[]
   return api[method].apply(chrome.bookmarks, args);
 }
 
+/** Whether a value is an http, https or ftp address of sane length that a site may save. */
 export function isWritableBookmarkUrl(value: unknown): boolean {
   if (typeof value !== "string" || value.length > 8192) return false;
   try {
@@ -286,6 +309,10 @@ export async function announceLibraryChange(): Promise<void> {
   forwardEvent(LIBRARY_CHANGED, [await localReplica()]);
 }
 
+/**
+ * Accepts event ports from approved sites and relays the browser's bookmark events to them.
+ * Called once from the service worker's top level, so the listeners survive a restart.
+ */
 export function installBookmarkForwarding(): void {
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== EVENTS_PORT) return;

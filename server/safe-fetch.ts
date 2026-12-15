@@ -13,13 +13,21 @@ import { MAJOR_VERSION } from "../shared/version";
 import { createBreaker } from "./breaker";
 import { pinnedRequest, PrivateAddressError } from "./pinned-fetch";
 
+/**
+ * Sent with every outbound request. It names the project and links to it, so a site owner
+ * who sees it in their logs can find out what is reading their pages.
+ */
 export const USER_AGENT = `Mozilla/5.0 (compatible; BookmarkStudio/${MAJOR_VERSION}; +https://github.com/harsh040506/bookmark-studio)`;
 
+/** Redirect hops followed before giving up; each hop is checked like the first request. */
 export const MAX_REDIRECTS = 5;
+/** How long one hop may take to answer with headers. */
 export const DEFAULT_TIMEOUT_MS = 10_000;
 
+// Re-exported so the screenshot service checks subresources with the same rules.
 export { isPrivateAddress };
 
+/** A URL refused before any request was made: bad scheme, credentials, or a private address. */
 export class BlockedUrlError extends Error {}
 
 /** Throws unless the URL is http(s) and every resolved address is publicly routable. */
@@ -72,6 +80,7 @@ export async function assertPublicUrl(rawUrl: string): Promise<URL> {
  */
 export const hostBreaker = createBreaker({ threshold: 5, windowMs: 120_000, coolOffMs: 60_000 });
 
+/** The last response of a redirect chain, where it came from, and how many hops it took. */
 export interface FollowResult {
   response: Response;
   finalUrl: string;
@@ -139,13 +148,13 @@ export async function followedFetch(
  *
  * Every runner is awaited to settlement even when one of them fails. The obvious
  * `Promise.all` version returns as soon as the first runner rejects, which leaves the
- * others running with nobody holding their promises — and the moment a second one fails,
+ * others running with nobody holding their promises, and the moment a second one fails,
  * Node sees an unhandled rejection and, under the default policy, kills the process. A
  * batch endpoint must not be able to take the server down because two URLs failed instead
  * of one.
  *
- * The first rejection is still what propagates, so callers see the same error they always
- * did; the difference is that the rest are collected rather than orphaned.
+ * The first rejection is still what propagates; the rest are collected rather than
+ * orphaned.
  */
 export async function mapWithConcurrency<T, R>(
   items: T[],
@@ -173,15 +182,14 @@ export class ResponseTooLargeError extends Error {}
 /**
  * Releases a response body without reading it.
  *
- * The idiom this replaces — `await response.arrayBuffer().catch(() => undefined)` — was
- * used throughout this server to "drain the socket so it can be reused", and it does do
- * that, by downloading the entire body into memory first and then discarding it. On a
- * response the caller has already decided to reject (wrong content type, over the size
- * limit, an HTTP error) that is the worst of both worlds: the bytes are paid for in full
- * and then thrown away.
+ * The familiar idiom, `await response.arrayBuffer().catch(() => undefined)`, does "drain
+ * the socket so it can be reused", but only by downloading the entire body into memory first
+ * and then discarding it. On a response the caller has already decided to reject (wrong
+ * content type, over the size limit, an HTTP error) that is the worst of both worlds: the
+ * bytes are paid for in full and then thrown away.
  *
- * Cancelling the stream achieves the actual goal — the connection is closed or returned
- * to the pool — without transferring the body at all.
+ * Cancelling the stream achieves the actual goal (the connection is closed or returned to
+ * the pool) without transferring the body at all.
  */
 export async function drain(response: Response): Promise<void> {
   try {
@@ -198,11 +206,10 @@ export async function drain(response: Response): Promise<void> {
  *
  * `Content-Length` comes from the remote server, which is the party this function exists
  * to be defended against. It is absent entirely on any chunked response, and it is free to
- * lie. Checking it and then calling `arrayBuffer()` — the pattern this replaces — enforces
- * nothing at all against a hostile or broken host: a chunked response advertising no length
- * is buffered without limit, and a 10 GB body sent as `Content-Length: 100` is buffered
- * without limit too. Under the concurrency this server runs at, a handful of those is the
- * whole heap.
+ * lie. Checking it and then calling `arrayBuffer()` enforces nothing at all against a
+ * hostile or broken host: a chunked response advertising no length is buffered without
+ * limit, and a 10 GB body sent as `Content-Length: 100` is buffered without limit too.
+ * Under the concurrency this server runs at, a handful of those is the whole heap.
  *
  * So the length is checked when offered, as a courtesy that avoids opening a transfer that
  * is already known to be too big, and then the ceiling is enforced *again* while reading,
@@ -242,8 +249,8 @@ export async function readTruncated(response: Response, maxBytes: number): Promi
  *
  * `reader.cancel()` in a `finally` is what makes the early exits safe. Abandoning a reader
  * without cancelling leaves the connection held open until the remote server or a socket
- * timeout closes it, which under a sweep is a slow leak of sockets rather than of memory —
- * quieter than the problem it replaced, and just as fatal.
+ * timeout closes it, which under a sweep is a slow leak of sockets rather than of memory:
+ * quieter than running out of heap, and just as fatal.
  */
 async function readStream(
   response: Response,

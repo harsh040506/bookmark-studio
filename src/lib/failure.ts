@@ -23,6 +23,7 @@ const RULES: [RegExp, string][] = [
   [/unsupported protocol|malformed/i, "This is not a web address that can be opened"],
 ];
 
+/** Maps an error or message to the first matching plain sentence, or a generic one. */
 export function friendlyFailure(raw: unknown): string {
   const text = raw instanceof Error ? raw.message : typeof raw === "string" ? raw : "";
   for (const [pattern, message] of RULES) if (pattern.test(text)) return message;

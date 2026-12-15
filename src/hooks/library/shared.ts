@@ -86,6 +86,7 @@ export async function previewBackup(file: File): Promise<ImportOutcome> {
   }
 }
 
+/** Progress of a long job the person started, for the progress bar and its Cancel button. */
 export interface JobState {
   running: boolean;
   done: number;
@@ -97,7 +98,9 @@ export interface JobState {
   cancellable?: boolean;
 }
 
+/** The job state when nothing is running. */
 export const IDLE_JOB: JobState = { running: false, done: 0, total: 0, label: "", failed: 0 };
+/** How many changes undo can step back through; older ones are dropped. */
 export const UNDO_LIMIT = 40;
 
 /**
@@ -118,7 +121,9 @@ export const TOPIC_TAGS_MIGRATION = "migration:topic-tags";
  * politeness budget can be spent on the thing they asked for.
  */
 export const JOB_CAPTURE_BATCH = 6;
+/** Pages read per batch when filling in descriptions, tags and page text. */
 export const JOB_ENRICH_BATCH = 6;
+/** Links checked per batch when looking for dead links. */
 export const JOB_HEALTH_BATCH = 40;
 
 /**
@@ -135,7 +140,9 @@ export type Patch =
   | { id: string; fields: Partial<Bookmark>; whole?: undefined }
   | { id: string; whole: Bookmark; fields?: undefined };
 
+/** One entry on the undo stack: what to restore, and which created rows to remove. */
 export interface Mutation {
+  /** Shown in the undo toast, so the person knows what is being taken back. */
   label: string;
   before: Patch[];
   createdIds: string[];
@@ -162,21 +169,16 @@ export function diffRow(before: Bookmark, after: Bookmark): Partial<Bookmark> {
   return patch as Partial<Bookmark>;
 }
 
+/**
+ * One undo step for one row: the whole saved row for a deletion, otherwise the current row
+ * with its old fields laid back over it. `null` when the row to patch is gone.
+ */
 export function applyPatch(current: Bookmark | undefined, patch: Patch): Bookmark | null {
   if (patch.whole) return patch.whole;
   if (!current) return null;
   return { ...current, ...patch.fields };
 }
 
-/**
- * Saves rows, then tells other tabs.
- *
- * The notice used to go out the moment the write was *started*. The other tab re-read the
- * database at once, often before the write had landed, and missed the new rows until it
- * was reloaded. Announcing after the write completes makes the other tab's read see it.
- * A failed write is already tracked and retried by `writeKeyed`, so it is not announced:
- * there is nothing new on disk for another tab to read.
- */
 /**
  * Marks rows as changed by the person just now. The other copy of the library (website or
  * extension) uses it to keep the person's latest decision when both changed a row.
@@ -186,6 +188,14 @@ export function touched(rows: Bookmark[]): Bookmark[] {
   return rows.map((row) => ({ ...row, changedAt: at }));
 }
 
+/**
+ * Saves rows, then tells other tabs.
+ *
+ * The notice waits for the write to finish. Sent when the write starts, it makes the other
+ * tab re-read the database before the rows have landed, and that tab misses them until it
+ * is reloaded. A failed write is already tracked and retried by `writeKeyed`, so it is not
+ * announced: there is nothing new on disk for another tab to read.
+ */
 export function persistAndAnnounce(next: Bookmark[], remove: string[]): void {
   const writes: Promise<void>[] = [];
   if (next.length) writes.push(db.putBookmarks(next));

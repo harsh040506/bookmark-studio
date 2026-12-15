@@ -3,9 +3,10 @@
  *
  * Everything in `hooks/useLibrary.ts` assumes a React tree: state, refs, toasts and an undo
  * stack. Three callers have none of that. The extension's service worker answers the
- * toolbar popup, the right-click menu and the keyboard shortcut; the same worker answers AI
- * assistants through the MCP bridge (`lib/agent.ts`); and the desktop app's main window
- * runs that bridge too. They all need to read and change the library, and they must do it
+ * toolbar popup, the right-click menu and the keyboard shortcut; the same worker answers
+ * Claude through the local connector (`lib/claude-link.ts`, with the operations themselves
+ * in `lib/mcp-ops.ts`); and the Windows app's window runs that link too
+ * (`lib/desktop-link.ts`). They all need to read and change the library, and they must do it
  * the way the interface does, or the other copy of the library (and every open window)
  * would see something different.
  *
@@ -15,10 +16,11 @@
  * because each one is a person's decision, made through a button or an assistant they
  * asked, and is announced to open windows exactly as `commit` announces its own.
  *
- * What it deliberately does not do: mirror into the browser's own bookmarks. With a window
- * open, the window's two-way sync turns the browser's "created" event into a row of its
- * own, and the two writes would race. Rows saved here live in the library only, the same
- * as an imported row.
+ * What it deliberately does not do: create entries in the browser's own bookmarks. With a
+ * window open, the window's two-way sync turns the browser's "created" event into a row of
+ * its own, and the two writes would race. Rows saved here live in the library only, the
+ * same as an imported row. Changes to rows that already came from the browser are another
+ * matter; see `HeadlessHooks.browser`.
  */
 import type { ActivityEntry, Bookmark, Folder, SmartCollection, SortMode } from "../../shared/types";
 import { classify, suggestTags } from "./classify";
@@ -36,12 +38,14 @@ import type { TfIdfIndex } from "./tfidf";
 import { canonicalUrl, getDomain } from "./text";
 import { normalizeUserUrl } from "./url-input";
 
+/** A new row id: the prefix, a base-36 timestamp and a random tail, e.g. `bmk_…`. */
 export function newId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
 /* ----------------------------------------------------------------- saving */
 
+/** What a save asks for. Only `url` is required; the rest is filled in as the app would. */
 export interface SaveInput {
   url: string;
   title?: string;
@@ -132,6 +136,7 @@ export function tabsFolderName(now = new Date()): string {
 
 /* -------------------------------------------------------------- the view */
 
+/** Everything a read needs, built once from a snapshot and reused until the library changes. */
 export interface LibraryView {
   bookmarks: Bookmark[];
   folders: Folder[];
@@ -143,6 +148,10 @@ export interface LibraryView {
   byUrl: Map<string, Bookmark>;
 }
 
+/**
+ * Builds the indexes and lookups for a snapshot. `byUrl` keys canonical URLs to the first
+ * row outside the trash, so a save can tell when an address is already in the library.
+ */
 export function buildView(snapshot: Pick<db.Snapshot, "bookmarks" | "folders" | "smart">): LibraryView {
   const folderPaths = buildFolderPaths(snapshot.folders);
   const index = buildLibraryIndex(snapshot.bookmarks, folderPaths);
@@ -165,6 +174,7 @@ export function buildView(snapshot: Pick<db.Snapshot, "bookmarks" | "folders" | 
   };
 }
 
+/** A search as a caller describes it; unknown sorts and scopes fall back to the defaults. */
 export interface SearchOptions {
   query?: string;
   folderId?: string | null;
@@ -179,6 +189,7 @@ export interface SearchOptions {
   meaning?: Map<string, number> | null;
 }
 
+/** One page of search results, with the corrections and filters the query was read as. */
 export interface SearchResult {
   total: number;
   items: Bookmark[];
@@ -189,8 +200,12 @@ export interface SearchResult {
 }
 
 const SORTS: SortMode[] = ["custom", "recent", "oldest", "title", "visits", "domain", "relevance"];
-const SCOPES: Scope[] = ["all", "recent", "review", "favorites", "duplicates", "untagged", "archived", "cleanup", "trash"];
+const SCOPES: Scope[] = ["all", "recent", "review", "favorites", "duplicates", "untagged", "archived", "cleanup", "rediscover", "trash"];
 
+/**
+ * Runs a search through the same engine as the search box. Sorts by relevance when there
+ * are words to rank by, otherwise by newest; pages are capped at 200 rows.
+ */
 export function searchView(view: LibraryView, options: SearchOptions = {}): SearchResult {
   const parsed = parseQuery(options.query ?? "");
   const expanded = parsed.terms.length ? expandQuery(parsed.terms, view.vocabulary) : { terms: parsed.terms, corrections: [] };
@@ -223,6 +238,7 @@ export function searchView(view: LibraryView, options: SearchOptions = {}): Sear
   };
 }
 
+/** A folder as listed to callers: its full path and how many bookmarks sit in it. */
 export interface FolderSummary {
   id: string;
   name: string;
@@ -232,6 +248,7 @@ export interface FolderSummary {
   count: number;
 }
 
+/** Every folder with its path and direct count, sorted by path. */
 export function folderSummaries(view: LibraryView): FolderSummary[] {
   const counts = new Map<string, number>();
   for (const row of view.bookmarks) {
@@ -249,6 +266,7 @@ export function folderSummaries(view: LibraryView): FolderSummary[] {
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
+/** Every tag on a bookmark outside the trash, most used first, ties alphabetical. */
 export function tagCounts(view: LibraryView): { tag: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const row of view.bookmarks) {
@@ -262,6 +280,7 @@ export function tagCounts(view: LibraryView): { tag: string; count: number }[] {
 
 /* --------------------------------------------------------------- library */
 
+/** What the hosting context plugs in; every hook is optional. */
 export interface HeadlessHooks {
   /** After every write: let the other copy and the background queue know. */
   afterWrite?: (change: { changed: string[]; removed: string[]; shell: boolean }) => void;
@@ -297,6 +316,7 @@ const BROWSER_SOURCE = "chrome";
 /** Folders made by this app or an import have this prefix; the browser's own never do. */
 const isBrowserFolder = (id: string) => !id.startsWith("fld_");
 
+/** The outcome of a save: the row, and whether it was newly written. */
 export interface SaveResult {
   bookmark: Bookmark;
   /** False when the address was already in the library; nothing was written. */
@@ -321,15 +341,18 @@ export class HeadlessLibrary {
     this.unsubscribe = subscribeSync(() => this.invalidate());
   }
 
+  /** Stops listening for changes from other contexts. */
   dispose(): void {
     this.unsubscribe();
   }
 
+  /** Drops the cached view so the next read rebuilds it. */
   invalidate(): void {
     this.version += 1;
     this.view = null;
   }
 
+  /** The cached view, building it from the database on first use or after a change. */
   read(): Promise<LibraryView> {
     if (!this.view) {
       const version = this.version;
@@ -343,6 +366,7 @@ export class HeadlessLibrary {
     return this.view;
   }
 
+  /** The row outside the trash holding this address, compared in canonical form, or null. */
   async findByUrl(url: string): Promise<Bookmark | null> {
     const checked = normalizeUserUrl(url);
     if (!checked.ok) return null;
@@ -350,6 +374,7 @@ export class HeadlessLibrary {
     return view.byUrl.get(canonicalUrl(checked.url)) ?? null;
   }
 
+  /** One row by id, read fresh from the database rather than the cached view. */
   async get(id: string): Promise<Bookmark | null> {
     const [row] = await db.getBookmarks([id]);
     return row ?? null;
@@ -380,10 +405,12 @@ export class HeadlessLibrary {
     return searchView(view, { ...options, meaning });
   }
 
+  /** See `folderSummaries`. */
   async folders(): Promise<FolderSummary[]> {
     return folderSummaries(await this.read());
   }
 
+  /** See `tagCounts`. */
   async tags(): Promise<{ tag: string; count: number }[]> {
     return tagCounts(await this.read());
   }
@@ -450,6 +477,7 @@ export class HeadlessLibrary {
     return { saved: rows, skipped };
   }
 
+  /** Makes a folder in the library only, refusing to nest deeper than imports do. */
   async createFolder(name: string, parentId: string | null = null): Promise<Folder> {
     const view = await this.read();
     const parent = await this.folderOrThrow(parentId);
@@ -464,6 +492,7 @@ export class HeadlessLibrary {
     return folder;
   }
 
+  /** Renames a folder, in the browser's bookmarks too when it came from there. */
   async renameFolder(id: string, name: string): Promise<Folder> {
     const view = await this.read();
     const folder = view.folders.find((entry) => entry.id === id);
@@ -479,6 +508,10 @@ export class HeadlessLibrary {
     return next;
   }
 
+  /**
+   * Moves a folder, refusing a move into itself or too deep. A folder from the browser's
+   * bookmarks must stay among the browser's folders, since the browser has to move it too.
+   */
   async moveFolder(id: string, parentId: string | null): Promise<Folder> {
     const view = await this.read();
     const folder = view.folders.find((entry) => entry.id === id);
@@ -547,6 +580,7 @@ export class HeadlessLibrary {
     }
   }
 
+  /** Saves a search as a smart collection; the name defaults to the search itself. */
   async createSmartCollection(name: string, query: string): Promise<SmartCollection> {
     if (!query.trim()) throw new Error("A smart collection needs a search to match.");
     const collection = createSmartCollection(name.trim().slice(0, 200) || query.trim(), query);

@@ -10,6 +10,7 @@
  */
 import { getDomain, normalize, titleCase } from "./text";
 
+/** One category and the evidence that points to it. */
 export interface CategoryRule {
   category: string;
   /** Matched against the hostname, as an exact host or a suffix (".github.io"). */
@@ -20,6 +21,10 @@ export interface CategoryRule {
   weight?: number;
 }
 
+/**
+ * The category rules. Domain hits weigh most; keywords catch the sites no domain list
+ * names. Add a rule here to teach the classifier a new category.
+ */
 export const CATEGORY_RULES: CategoryRule[] = [
   {
     category: "AI Tool",
@@ -188,6 +193,7 @@ export const CATEGORY_RULES: CategoryRule[] = [
 /** Category shown when nothing matches. */
 export const UNCATEGORISED = "Unsorted";
 
+/** Every category the classifier can return, sorted, for filters and pickers. */
 export const ALL_CATEGORIES = [
   ...new Set(CATEGORY_RULES.map((rule) => rule.category)),
   UNCATEGORISED,
@@ -197,6 +203,7 @@ function domainMatches(host: string, pattern: string): boolean {
   return host === pattern || host.endsWith(`.${pattern}`);
 }
 
+/** What `classify` looks at for one bookmark. */
 export interface ClassifyInput {
   url: string;
   title: string;
@@ -280,11 +287,11 @@ export function categoryFromFolder(folderPath: string): string | null {
 /**
  * The topics a tag may be suggested for.
  *
- * Tags used to be the strongest *words* of the title and folder, which on a real library
- * produced tags like `else`, `everything` and `stuff` from a folder called "Everything
- * Else & Stuff", and thousands of one-off words across a 1,300-bookmark import that made
- * the Tags list useless. A suggested tag now has to name a recognisable topic: each entry
- * is the tag, then the whole words or phrases that imply it.
+ * Taking the strongest *words* of the title and folder as tags produces `else`, `everything`
+ * and `stuff` from a folder called "Everything Else & Stuff", and thousands of one-off words
+ * across a 1,300-bookmark import, which makes the Tags list useless. So a suggested tag has
+ * to name a recognisable topic: each entry is the tag, then the whole words or phrases that
+ * imply it.
  */
 export const TOPIC_TAGS: ReadonlyArray<readonly [tag: string, phrases: readonly string[]]> = [
   ["ai", ["ai", "artificial intelligence", "llm", "llms", "gpt", "chatgpt", "claude", "gemini", "openai", "anthropic", "generative", "genai"]],

@@ -53,6 +53,10 @@ import { formatBytes, formatDate } from "@/lib/utils";
 import { formatRelative } from "@/lib/library";
 import { Favicon, PreviewSurface } from "./media";
 
+/**
+ * The bookmark shown and every edit the panel can make to it. Edits go through these callbacks
+ * so they share undo and saving with the rest of the app.
+ */
 export interface DetailPanelProps {
   bookmark: Bookmark | null;
   open: boolean;
@@ -96,6 +100,10 @@ function Field({ icon, label, value }: { icon: React.ReactNode; label: string; v
   );
 }
 
+/**
+ * The detail sheet for one bookmark: preview, facts, note, tags, highlights and actions, with
+ * arrows to step through the current results.
+ */
 export function DetailPanel(props: DetailPanelProps) {
   const { bookmark } = props;
   const [note, setNote] = useState("");

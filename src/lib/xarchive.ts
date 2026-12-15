@@ -61,6 +61,7 @@ interface ArchivedMedia {
   original_info?: { width?: number; height?: number };
 }
 
+/** One post or bookmark from the archive, ready to become a library row. */
 export interface ParsedPost {
   /** X's own id, so re-importing the same archive does not duplicate. */
   externalId: string;
@@ -79,6 +80,7 @@ export interface ParsedPost {
   favorites: number;
 }
 
+/** Everything one archive file yielded. */
 export interface XArchiveResult {
   posts: ParsedPost[];
   /** Records that could not be read, counted so a partial import is never silent. */

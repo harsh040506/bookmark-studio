@@ -38,6 +38,7 @@ export function stem(word: string): string {
 
 const COMBINING_MARKS = /[̀-ͯ]/g;
 
+/** Lower-cases and strips accents, so "Café" and "cafe" index as the same word. */
 export function normalize(value: string): string {
   return value
     .toLowerCase()
@@ -86,11 +87,16 @@ export function tokenizeDomain(domain: string): string[] {
     .map(stem);
 }
 
+/** Adds `https://` to an address typed without a scheme; anything with one is left alone. */
 export function normalizeUrl(input: string): string {
   const trimmed = input.trim();
   return /^[a-z]+:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
+/**
+ * The host of an address without `www.`, lower-cased. Falls back to cutting the string by
+ * hand when it will not parse, so a malformed bookmark still gets a site to group under.
+ */
 export function getDomain(input: string): string {
   try {
     return new URL(normalizeUrl(input)).hostname.replace(/^www\./, "").toLowerCase();
@@ -121,10 +127,10 @@ export function canonicalUrl(input: string): string {
      *
      * Dropping every `#…` is right for `#introduction` — the same document, scrolled — and
      * badly wrong for `#/projects`, which in a single-page app is a different page
-     * entirely. Collapsing those made two unrelated bookmarks look like one link saved
+     * entirely. Collapsing those would make two unrelated bookmarks look like one link saved
      * twice, and the duplicate merge does not merely *list* duplicates: it elects a
-     * survivor and deletes the rest. So the bug did not show as a miscount, it showed as
-     * a bookmark disappearing.
+     * survivor and deletes the rest. So the mistake would not show as a miscount, it
+     * would show as a bookmark disappearing.
      *
      * The `#/` prefix is the convention every hash router uses (Angular, Vue Router in
      * hash mode, older React Router) and is what distinguishes the two cases without

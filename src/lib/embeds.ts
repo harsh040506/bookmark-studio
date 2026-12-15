@@ -174,6 +174,7 @@ export function lineCount(text: string): number {
  */
 const SAFE_SCHEMES = new Set(["http:", "https:", "ftp:", "mailto:", "file:"]);
 
+/** Whether a URL's scheme is on the allow-list above. Relative URLs count as https. */
 export function isSafeUrl(url: string): boolean {
   const trimmed = url.trim();
   if (!trimmed) return false;
@@ -193,9 +194,9 @@ export function isSafeUrl(url: string): boolean {
  * ## What this deliberately does *not* do
  *
  * It does not strip `<script>`, or `javascript:`, or anything else that merely looks
- * dangerous in a string. That was the first version of this function and it was wrong in
- * the specific way security code is usually wrong: it defended a boundary that was already
- * held, and broke real data doing it.
+ * dangerous in a string. Doing so would be wrong in the specific way security code is
+ * usually wrong: it would defend a boundary that is already held, and break real data
+ * doing it.
  *
  * The boundary is held twice over. React renders these strings as text nodes, so markup in
  * a title is displayed, never parsed. And `escapeHtml` escapes them on the way into an HTML
@@ -204,7 +205,7 @@ export function isSafeUrl(url: string): boolean {
  * written yet — which is exactly the property a filter of dangerous-looking substrings does
  * not have.
  *
- * What stripping them did achieve was destroying legitimate titles. "How <script> tags
+ * What stripping them would achieve is destroying legitimate titles. "How <script> tags
  * work" is a real page somebody bookmarks, "javascript: the good parts" is a real book, and
  * an import that silently mangles both is a bug the user can see, for a threat that was
  * already answered. The round-trip test in `netscape.test.ts` catches this, and should.

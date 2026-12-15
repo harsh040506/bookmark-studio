@@ -46,6 +46,10 @@ interface State {
   copied: boolean;
 }
 
+/**
+ * Catches render errors below it and shows the recovery screen in their place. While an error
+ * is showing it also tracks unsaved writes, so the screen can warn before a reload loses them.
+ */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null, generation: 0, unsaved: 0, copied: false };
   private unsubscribe?: () => void;

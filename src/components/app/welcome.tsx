@@ -19,6 +19,10 @@ import type { RuntimeState } from "@/lib/runtime";
 import { SAMPLE_LINK_COUNT } from "@/lib/sample";
 import { SOURCES } from "@/lib/import";
 
+/**
+ * The empty-library screen with its three ways in. The Connect card changes with what is
+ * already connected.
+ */
 export function Welcome({
   runtime,
   browserSync,

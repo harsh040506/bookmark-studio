@@ -8,19 +8,19 @@
  * `NaN`, and both flow straight into places where they are catastrophic rather than merely
  * wrong:
  *
- *   - `SCREENSHOT_CONCURRENCY=auto` made the tab gate `createGate(NaN)`. Every comparison
- *     against `NaN` is false, so `active < max` never admitted anybody: the first capture
- *     request queued, and so did every one after it, permanently, with no error raised
- *     anywhere. Screenshots simply stopped working for the life of the process.
- *   - `SCREENSHOT_CACHE_MAX_BYTES=512MB` made the prune loop's `total <= MAX_CACHE_BYTES`
- *     false forever, so instead of trimming the cache to a budget it deleted every
- *     screenshot on disk, on every batch.
- *   - `PORT=` (set but empty) resolved to `0`, which tells Node to listen on a random free
- *     port. The server starts, logs a success line, and is not where anyone is looking.
+ *   - `SCREENSHOT_CONCURRENCY=auto` would make the tab gate `createGate(NaN)`. Every
+ *     comparison against `NaN` is false, so `active < max` would never admit anybody: the
+ *     first capture request would queue, and so would every one after it, permanently, with
+ *     no error raised anywhere. Screenshots would simply stop for the life of the process.
+ *   - `SCREENSHOT_CACHE_MAX_BYTES=512MB` would make the prune loop's
+ *     `total <= MAX_CACHE_BYTES` false forever, so instead of trimming the cache to a budget
+ *     it would delete every screenshot on disk, on every batch.
+ *   - `PORT=` (set but empty) would resolve to `0`, which tells Node to listen on a random
+ *     free port. The server would start, log a success line, and not be where anyone looks.
  *
  * A misconfigured value is a mistake someone made in a shell profile or a compose file
  * hours earlier. The only useful behaviour is to say so, loudly and once, and carry on with
- * the default — refusing to start would turn a typo in an optional tuning knob into a dead
+ * the default. Refusing to start would turn a typo in an optional tuning knob into a dead
  * application, and silently accepting it produces the failures above.
  */
 

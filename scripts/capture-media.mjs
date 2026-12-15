@@ -100,7 +100,7 @@ async function imagesReady(page, timeout = 20_000) {
  *
  * Not for the network to go quiet: with a library loaded, the app keeps reading pages and
  * retrying previews that will not come, so a quiet network may never arrive and the reload
- * timed out half-way through a run.
+ * would time out half-way through a run.
  */
 async function reloadApp(page) {
   await page.reload({ waitUntil: "load" });
@@ -190,7 +190,7 @@ async function clickNav(page, label) {
 /**
  * Waits until previews have stopped arriving: nothing filling in for 15 s, or no progress for
  * 200 s. One batch of slow pages may take 95 s before the app gives up on it, so a shorter
- * wait took its pictures with "Filling in 15…" still showing in the corner.
+ * wait would take its pictures with "Filling in 15…" still showing in the corner.
  */
 async function previewsSettled(page) {
   const started = Date.now();
@@ -319,7 +319,7 @@ async function main() {
     await sharp(hero).resize({ width: 1440 }).png({ compressionLevel: 9 }).toFile(path.join(PUBLIC_MEDIA, "library-light.png"));
     // Link previews, one per page.
     const og = {
-      home: { heading: "A calm home for everything you save", kicker: "Import, search and tidy years of bookmarks. Free, open source, private." },
+      home: { heading: "A calm home for everything you save", kicker: "Import, search and tidy years of bookmarks. Free, private, no account." },
       about: { heading: "You saved it for a reason", kicker: "Find it again: search that reads the page, previews, dead links and duplicates." },
       privacy: { heading: "Your library never leaves your device", kicker: "No account, no analytics, no cookies, no cloud AI." },
     };

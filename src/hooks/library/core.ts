@@ -46,6 +46,10 @@ import { TfIdfIndex } from "../../lib/tfidf";
 import { newId } from "../../lib/utils";
 import { IDLE_JOB, JobState, Mutation, Patch, UNDO_LIMIT, applyPatch, diffRow, persistAndAnnounce, touched } from "./shared";
 
+/**
+ * The library's state, `commit` and undo, without any feature actions. Called only by
+ * `useLibrary`, which hands the result to each feature hook.
+ */
 export function useLibraryCore() {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -350,9 +354,9 @@ export function useLibraryCore() {
       /*
        * New rows go in front, in the order supplied, as one concatenation.
        *
-       * A loop of `unshift` was quadratic — a 5,000-row restore did twelve million element
-       * moves on the main thread — and reversed the batch, because each successive row
-       * displaced the one before it.
+       * A loop of `unshift` is quadratic (a 5,000-row restore would make twelve million
+       * element moves on the main thread), and reverses the batch, because each successive
+       * row displaces the one before it.
        */
       const updated = created.length ? [...created, ...survivors] : survivors;
 
@@ -567,4 +571,5 @@ export function useLibraryCore() {
   };
 }
 
+/** What the feature hooks receive: the core's state, refs and change functions. */
 export type LibraryCore = ReturnType<typeof useLibraryCore>;

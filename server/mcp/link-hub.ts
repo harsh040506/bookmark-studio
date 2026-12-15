@@ -27,6 +27,10 @@ const WAIT_FOR_BROWSER_MS = 35_000;
 /** Browser extension pages, and the Windows app's own window. */
 const ALLOWED_ORIGIN = /^(chrome-extension|moz-extension|bookmark-studio):\/\/[a-z0-9.-]+\/?$/i;
 
+/**
+ * Thrown by `call` when no paired browser turns up in time. The message is the reason the
+ * last browser was refused, or empty when none tried.
+ */
 export class NotConnectedError extends Error {}
 
 interface Peer {
@@ -39,12 +43,18 @@ interface Peer {
 
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };
 
+/** `key` is the pairing key; `ports` and `log` default to `MCP_PORTS` and silence. */
 export interface HubOptions {
   key: string;
   ports?: readonly number[];
   log?: (line: string) => void;
 }
 
+/**
+ * The WebSocket server the browser dials into. It pairs each connection through the
+ * challenge and proof in `shared/mcp-protocol.ts`, then forwards tool calls to the most
+ * recently paired page and hands back its answers.
+ */
 export class LinkHub {
   private server: WebSocketServer | null = null;
   private readonly peers = new Set<Peer>();
@@ -139,6 +149,11 @@ export class LinkHub {
     for (const peer of this.peers) if (peer.ready) peer.socket.send(JSON.stringify({ type: "ping" } satisfies LinkMessage));
   }
 
+  /**
+   * Runs the handshake for one connection: hello, challenge, proof. Results are accepted
+   * only once the peer has proved it holds the key, and an unpaired socket is closed
+   * after ten seconds.
+   */
   private accept(socket: WebSocket): void {
     const peer: Peer = { socket, ready: false, allowChanges: false, client: "unknown", readyAt: 0 };
     this.peers.add(peer);
@@ -221,6 +236,7 @@ export class LinkHub {
   }
 }
 
+/** Binds one port, accepting only allowed origins. Resolves to null if the port is taken. */
 function listen(port: number): Promise<WebSocketServer | null> {
   return new Promise((resolve) => {
     const server = new WebSocketServer({

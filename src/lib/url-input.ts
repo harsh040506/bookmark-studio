@@ -9,6 +9,7 @@
 const ALLOWED = new Set(["http:", "https:", "ftp:"]);
 const MAX_URL_LENGTH = 2048;
 
+/** A usable address, or a sentence to show under the field saying why there is none. */
 export type UrlCheck = { ok: true; url: string } | { ok: false; error: string };
 
 /** "example.com/x" → "https://example.com/x"; "javascript:…" → an error. */

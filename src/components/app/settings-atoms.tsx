@@ -10,6 +10,10 @@ import { Switch } from "@/components/ui/controls";
 import { Badge } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
+/**
+ * A settings row: label and hint on the left, the control on the right. `cost` adds a badge
+ * saying what a setting costs to run (requests, a browser window), visible before switching on.
+ */
 export function Row({ label, hint, children, cost }: { label: ReactNode; hint?: ReactNode; children?: ReactNode; cost?: string }) {
   return (
     <div className="form-row">
@@ -25,6 +29,7 @@ export function Row({ label, hint, children, cost }: { label: ReactNode; hint?: 
   );
 }
 
+/** A row whose control is a switch. The label doubles as the switch's accessible name. */
 export function Toggle({
   label,
   hint,
@@ -47,14 +52,20 @@ export function Toggle({
   );
 }
 
+/** A section heading inside a settings tab. */
 export function Heading({ children }: { children: ReactNode }) {
   return <h3 className="bs-settings-heading">{children}</h3>;
 }
 
+/** A tinted banner for status or warnings inside a settings tab. */
 export function Note({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warning" | "success" | "danger" }) {
   return <div className={cn("bs-banner", `is-${tone}`)}>{children}</div>;
 }
 
+/**
+ * A command or path with a copy button. Clipboard failures, common on insecure origins,
+ * fall back to a toast asking the reader to copy it by hand.
+ */
 export function CodeLine({ code, block = false }: { code: string; block?: boolean }) {
   const [copied, setCopied] = useState(false);
   return (

@@ -1,13 +1,14 @@
 /**
  * Where this bundle is running.
  *
- * One build of the interface ships three ways — as a website, as the page inside the Chrome
- * extension, and served by the optional local server — and the only thing that differs
- * between them is which *backend* answers the network questions a browser tab cannot answer
- * for itself (reading another site's page, checking a link, rendering a screenshot). That
- * decision lives in `lib/runtime.ts`; this file only answers the one question that can be
- * settled synchronously at load: are we the extension's own page?
+ * One build of the interface ships four ways (as a website, as the page inside the browser
+ * extension, served by the optional local server, and inside the Windows app), and the main
+ * thing that differs between them is which *backend* answers the network questions a
+ * browser tab cannot answer for itself (reading another site's page, checking a link,
+ * rendering a screenshot). That decision lives in `lib/runtime.ts`; this file answers only
+ * what can be settled synchronously at load: which build this is, and in which browser.
  */
+/** True on the extension's own pages, in Chrome or Firefox; false on the website. */
 export const IS_EXTENSION: boolean =
   typeof chrome !== "undefined" &&
   typeof chrome.runtime !== "undefined" &&
@@ -37,7 +38,7 @@ export const IS_FIREFOX: boolean = /\bFirefox\//.test(USER_AGENT);
 /**
  * What to call the browser whose bookmarks are mirrored.
  *
- * The app said "Chrome" everywhere, including inside Firefox and Edge. Browsers that present
+ * "Chrome" everywhere would be wrong inside Firefox and Edge. Browsers that present
  * themselves as Chrome (Brave, Arc, Vivaldi) still read as Chrome, which is how their own
  * bookmark managers behave too.
  */

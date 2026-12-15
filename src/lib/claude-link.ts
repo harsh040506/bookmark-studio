@@ -27,6 +27,7 @@ import { runOp } from "./mcp-ops";
 
 const HANDSHAKE_MS = 10_000;
 
+/** What a host supplies: its stored settings, and how it introduces itself in `hello`. */
 export interface LinkHost {
   /** Read on every message, so switching off or a new key takes effect at once. */
   readSettings(): Promise<LinkSettings | null>;
@@ -39,6 +40,11 @@ interface Link {
   ready: boolean;
 }
 
+/**
+ * One library's connections to the local Claude connector, one socket per port in
+ * `MCP_PORTS`. The host decides when to call `review()`; the class does the rest.
+ * `open` is injectable so tests can hand it a fake socket.
+ */
 export class ClaudeLink {
   private readonly links = new Map<number, Link>();
   private problem: string | null = null;
@@ -50,6 +56,7 @@ export class ClaudeLink {
     private readonly open: (url: string) => WebSocket = (url) => new WebSocket(url),
   ) {}
 
+  /** The switch, the ports that finished pairing, the last problem and the last call time. */
   async status(): Promise<LinkStatus> {
     const settings = await this.host.readSettings();
     return {
@@ -60,6 +67,7 @@ export class ClaudeLink {
     };
   }
 
+  /** Hangs up every socket, paired or still handshaking. */
   closeAll(): void {
     for (const { socket } of this.links.values()) socket.close();
     this.links.clear();

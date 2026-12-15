@@ -15,6 +15,7 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/** Class names for each badge variant, for elements that need to look like a badge. */
 const badgeVariants = cva("bs-badge", {
   variants: {
     variant: {
@@ -30,10 +31,12 @@ const badgeVariants = cva("bs-badge", {
   defaultVariants: { variant: "default" },
 });
 
+/** A small pill for a count or a status. */
 function Badge({ className, variant, ...props }: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
   return <span data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
+/** A hairline divider, decorative by default so screen readers skip it. */
 function Separator({
   className,
   orientation = "horizontal",
@@ -54,10 +57,12 @@ function Separator({
   );
 }
 
+/** A field label; clicking it focuses the control it names. */
 function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
   return <LabelPrimitive.Root data-slot="label" className={cn("field-label select-none", className)} {...props} />;
 }
 
+/** A progress bar for a value from 0 to 100. */
 function Progress({ className, value, ...props }: React.ComponentProps<typeof ProgressPrimitive.Root>) {
   return (
     <ProgressPrimitive.Root data-slot="progress" className={cn("bs-progress", className)} {...props}>
@@ -70,6 +75,7 @@ function Progress({ className, value, ...props }: React.ComponentProps<typeof Pr
   );
 }
 
+/** A single key, as shown in shortcut hints. */
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <span className={cn("kbd", className)}>

@@ -24,6 +24,7 @@
  */
 import type { WordPieceTokenizer } from "./tokenizer";
 
+/** A model file that cannot be read; its message is fit to show in Settings. */
 export class ModelFormatError extends Error {}
 
 interface TensorInfo {
@@ -32,17 +33,25 @@ interface TensorInfo {
   data_offsets: [number, number];
 }
 
+/** The tensors a static model needs, decoded to typed arrays. */
 export interface StaticTensors {
+  /** `rows` × `dimensions` numbers, one row per vocabulary entry. */
   embeddings: Float32Array;
   rows: number;
   dimensions: number;
+  /** One multiplier per token id, when the file has them. */
   weights: Float32Array | null;
+  /** Token id to table row, when the file's table is smaller than its vocabulary. */
   mapping: Int32Array | null;
 }
 
 /** How many tokens of one text are read. Matches model2vec's own default cut-off. */
 export const MAX_TOKENS = 512;
 
+/**
+ * Decodes a model2vec safetensors file. Throws {@link ModelFormatError} for anything that
+ * is not a well-formed file with an `embeddings` table.
+ */
 export function readSafetensors(buffer: ArrayBuffer): StaticTensors {
   if (buffer.byteLength < 8) throw new ModelFormatError("The model file is empty.");
   const view = new DataView(buffer);
@@ -120,6 +129,7 @@ function halfToFloat(half: number): number {
   return sign * 2 ** (exponent - 15) * (1 + fraction / 1024);
 }
 
+/** A tokenizer and its embedding table, ready to turn text into vectors. */
 export class StaticModel {
   readonly dimensions: number;
 

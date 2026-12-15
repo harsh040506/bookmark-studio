@@ -17,6 +17,10 @@ interface EventLike<T extends Listener> {
   removeListener(listener: T): void;
 }
 
+/**
+ * The part of `chrome.bookmarks` the sync uses: promise-returning calls and the change
+ * events. Both the real API and the bridged proxy satisfy it.
+ */
 export interface BookmarksApi {
   getTree(): Promise<Node[]>;
   create(details: { parentId?: string; title?: string; url?: string; index?: number }): Promise<Node>;
@@ -33,6 +37,7 @@ export interface BookmarksApi {
   onImportEnded: EventLike<() => void>;
 }
 
+/** Every `chrome.bookmarks` event the bridge forwards from the extension to the website. */
 export const BOOKMARK_EVENTS = [
   "onCreated",
   "onRemoved",

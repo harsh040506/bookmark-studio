@@ -27,6 +27,10 @@ export const SPRING = { type: "spring", stiffness: 520, damping: 38, mass: 0.7 }
 /** The reveal transition, in the one duration the app uses for it. */
 export const REVEAL = { duration: 0.22, ease: EASE_OUT } as const;
 
+/**
+ * Whether motion should be reduced, read from the `reduce-motion` class on `<html>` and kept
+ * current as that class changes.
+ */
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(
     () =>

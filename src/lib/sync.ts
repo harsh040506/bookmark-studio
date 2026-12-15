@@ -3,10 +3,10 @@
  *
  * ## The failure this exists to stop
  *
- * Two tabs on one origin share one IndexedDB and, until this, neither observed the
- * other's writes. Each held the whole library in memory and wrote back from that copy, so
- * the second tab was not merely *stale* — it was authoritative about a library that had
- * moved. Delete forty bookmarks in tab A, favourite one in tab B, and tab B's commit
+ * Two tabs on one origin share one IndexedDB, but left alone neither observes the other's
+ * writes. Each holds the whole library in memory and writes back from that copy, so the
+ * second tab is not merely *stale*: it is authoritative about a library that has moved.
+ * Delete forty bookmarks in tab A, favourite one in tab B, and tab B's commit
  * writes its own row set over the top: the forty come back, and nothing anywhere reports
  * that anything happened.
  *
@@ -25,8 +25,8 @@
  * ## Why it degrades quietly
  *
  * `BroadcastChannel` is absent in some embedded browsers and in the test environment. It
- * is an improvement over the previous behaviour, not a requirement of it, so everything
- * here no-ops when the API is missing and the app behaves exactly as it did before.
+ * makes multiple tabs safe but is not needed for one, so everything here no-ops when the
+ * API is missing and a single tab works as normal.
  */
 
 const CHANNEL_NAME = "smart-bookmark-studio";
@@ -52,14 +52,15 @@ export interface ReplaceNotice {
   at: number;
 }
 
+/** Anything one tab can tell another about the shared library. */
 export type SyncNotice = CommitNotice | ReplaceNotice;
 
 /**
  * This tab's identity for the life of the page.
  *
  * `BroadcastChannel` does not deliver a message back to the port that posted it, so this
- * is belt-and-braces — but the app also posts through a same-tab fallback path in tests,
- * and a tab that reacted to its own commit would re-read every row it had just written.
+ * is belt-and-braces: a tab that reacted to its own commit would re-read every row it had
+ * just written.
  */
 const origin = `tab_${Math.random().toString(36).slice(2, 10)}`;
 

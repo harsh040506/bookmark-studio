@@ -7,6 +7,10 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * An empty state: an optional icon, a serif headline, one line of guidance and a few actions.
+ * `tone="destructive"` tints the icon for error states.
+ */
 function Empty({
   icon,
   title,

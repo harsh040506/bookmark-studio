@@ -1,11 +1,18 @@
+/**
+ * Small helpers shared across the interface: class names, formatting, ids, downloads,
+ * favicons and keyboard shortcut labels. Anything with real logic of its own has a module
+ * of its own; what is here is short enough to read at a glance.
+ */
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { getRuntime } from "./runtime";
 
+/** Joins class names and lets a later Tailwind class override an earlier one it conflicts with. */
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
+/** A date in the reader's own locale, such as "12 Mar 2024", or a dash when there is none. */
 export function formatDate(timestamp?: number): string {
   if (!timestamp) return "—";
   return new Date(timestamp).toLocaleDateString(undefined, {
@@ -15,6 +22,7 @@ export function formatDate(timestamp?: number): string {
   });
 }
 
+/** A byte count in the largest unit that keeps it above one, such as "3.4 MB". */
 export function formatBytes(bytes: number): string {
   if (!bytes) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
@@ -38,7 +46,7 @@ export function formatDuration(milliseconds: number): string {
   return hours ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
 }
 
-/** Splits a list into fixed-size chunks — used to batch health checks. */
+/** Splits a list into fixed-size chunks, for work sent to the server in batches. */
 export function chunk<T>(items: T[], size: number): T[][] {
   const chunks: T[][] = [];
   for (let index = 0; index < items.length; index += size) {
@@ -52,6 +60,7 @@ export function newId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+/** Saves `content` as a file through the browser's ordinary download flow. */
 export function downloadFile(content: string, filename: string, type = "text/html"): void {
   const blob = new Blob([content], { type: `${type};charset=utf-8` });
   const url = URL.createObjectURL(blob);
@@ -68,9 +77,9 @@ export function downloadFile(content: string, filename: string, type = "text/htm
 /**
  * Favicon for a domain when the export did not embed one.
  *
- * Deliberately routed through our own server rather than a public favicon service:
- * asking a third party for an icon per domain would hand them the list of sites the
- * user has bookmarked, which contradicts the whole point of a local-first library.
+ * Deliberately answered by the extension or the local server, never by a public favicon
+ * service: asking a third party for an icon per domain would hand them the list of sites
+ * the user has bookmarked, which contradicts the whole point of a local-first library.
  */
 export function faviconFor(domain: string): string | null {
   const net = getRuntime().net;
@@ -85,11 +94,10 @@ export function faviconFor(domain: string): string | null {
 /**
  * Keyboard shortcut labels that match the keyboard in front of the user.
  *
- * The interface used to hard-code Apple glyphs — "⌘K", "⇧⌘Z" — on every platform. On
- * Windows that is wrong twice over: the key is Ctrl, not Command, and the ⌘ glyph is
- * missing from the monospace faces the labels were rendered in, so the browser
- * substituted it from a symbol font and the hint came out as a stray pictogram sitting
- * beside a letter or a number.
+ * Apple glyphs such as "⌘K" and "⇧⌘Z" are wrong twice over on Windows: the key is Ctrl,
+ * not Command, and the ⌘ glyph is missing from the monospace faces the labels are rendered
+ * in, so the browser substitutes it from a symbol font and the hint comes out as a stray
+ * pictogram beside a letter or a number.
  *
  * Specs are written platform-neutrally — `shortcut("mod+K")`, `shortcut("shift+mod+Z")` —
  * and rendered as glyphs on Apple hardware and as words everywhere else, which is the
@@ -133,6 +141,10 @@ export function shortcutParts(spec: string): string[] {
   return [table[spec.toLowerCase()] ?? spec];
 }
 
+/**
+ * A shortcut as one label: "mod+K" becomes "⌘K" on Apple hardware and "Ctrl+K" elsewhere.
+ * Key names are matched in lower case, as the specs are written.
+ */
 export function shortcut(spec: string): string {
   const table = IS_APPLE ? APPLE_KEYS : OTHER_KEYS;
   const parts = spec.split("+").map((part) => table[part] ?? part);

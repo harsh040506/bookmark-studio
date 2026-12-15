@@ -3,10 +3,10 @@
  *
  * ## What this is for
  *
- * The index build is linear in library size and it used to happen between the library
- * loading and the first paint — so on a large library the app was demonstrably *there*,
- * with every row in memory, and could not draw a single card until every document had
- * been tokenised. That is the worst possible place to spend time, because it is the one
+ * The index build is linear in library size, and on the main thread it sits between the
+ * library loading and the first paint, so on a large library the app is demonstrably
+ * *there*, with every row in memory, and cannot draw a single card until every document
+ * has been tokenised. That is the worst possible place to spend time, because it is the one
  * stretch where the user has nothing at all to look at.
  *
  * ## Why only half the work moved
@@ -49,11 +49,13 @@ export interface RawDoc {
   domains: string[];
 }
 
+/** A batch of documents posted to the worker; `id` pairs the answer with its request. */
 export interface IndexRequest {
   id: number;
   docs: RawDoc[];
 }
 
+/** The worker's answer: the same documents as distinct terms with their counts. */
 export interface IndexResponse {
   id: number;
   docs: CountedDoc[];
@@ -96,7 +98,7 @@ export function countDoc(doc: RawDoc): CountedDoc {
  * That failure is worse than it sounds: it happens at *import* time, so it takes down
  * whatever module reached for `countDoc` rather than surfacing as a worker that would not
  * start. The fallback path exists precisely so the app survives having no worker, and it
- * would have been unreachable.
+ * would be unreachable.
  *
  * `DedicatedWorkerGlobalScope` is the specific check rather than `typeof self !== "undefined"`,
  * because `self` is also defined on a `Window` — where installing this would be harmless

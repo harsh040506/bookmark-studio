@@ -37,6 +37,10 @@ export const SMART_COLORS = ["#2a78d6", "#7c5cd6", "#2f8f5b", "#b8791f", "#d03b3
 
 let sequence = 0;
 
+/**
+ * A new smart collection with a fresh id. A blank name becomes "Untitled collection", and
+ * the colour cycles through `SMART_COLORS` unless one is given.
+ */
 export function createSmartCollection(
   name: string,
   query: string,
@@ -52,6 +56,7 @@ export function createSmartCollection(
   };
 }
 
+/** The library as the selection engine needs it to answer a collection's query. */
 export interface SmartInput {
   index: LibraryIndex;
   folders: Folder[];
@@ -77,6 +82,7 @@ export function smartPositions(collection: SmartCollection, input: SmartInput): 
   }).positions;
 }
 
+/** The bookmarks one smart collection holds, newest first. */
 export function smartMembers(collection: SmartCollection, input: SmartInput): Bookmark[] {
   const positions = smartPositions(collection, input);
   const rows: Bookmark[] = new Array(positions.length);
@@ -95,6 +101,7 @@ export function smartMembers(collection: SmartCollection, input: SmartInput): Bo
  */
 const countCache = new WeakMap<LibraryIndex, Map<string, number>>();
 
+/** How many bookmarks each collection holds, by collection id. */
 export function smartCounts(
   collections: SmartCollection[],
   input: SmartInput,

@@ -13,6 +13,7 @@
  * each URL a handful of times within one TTL window.
  */
 
+/** Limits for one {@link TtlCache}. */
 export interface CacheOptions {
   /** How long an entry stays fresh, in milliseconds. */
   ttlMs: number;
@@ -25,6 +26,7 @@ interface Entry<T> {
   at: number;
 }
 
+/** A size-capped map whose entries expire `ttlMs` after they were last set. */
 export class TtlCache<T> {
   private readonly entries = new Map<string, Entry<T>>();
 
@@ -72,8 +74,8 @@ export class TtlCache<T> {
 /**
  * Collapses concurrent calls for the same key onto one in-flight promise.
  *
- * Without this, a batch containing the same URL twice — or two clients checking the
- * same library at once — issues duplicate outbound requests to somebody else's server
+ * Without this, a batch containing the same URL twice, or two clients checking the
+ * same library at once, issues duplicate outbound requests to somebody else's server
  * for an answer already on its way. The entry is removed as soon as the work settles,
  * so failures are never cached here; that decision belongs to the TTL cache.
  */

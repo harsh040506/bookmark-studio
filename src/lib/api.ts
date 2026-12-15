@@ -77,7 +77,6 @@ async function requestJson<T>(input: string, init?: RequestInit, timeoutMs = 30_
   }
 }
 
-/** An error that carries the status, so callers can tell "not yet" from "never". */
 /** Whether the browser-native readers carry the request (extension page or bridge). */
 function browserNet(): boolean {
   const net = getRuntime().net;
@@ -95,6 +94,10 @@ function apiUrl(path: string): string {
   return new URL(path.replace(/^\//, ""), document.baseURI).toString();
 }
 
+/**
+ * An error that carries the HTTP status, so callers can tell "not yet" from "never".
+ * A status of 0 means no answer arrived at all: a timeout or a failed connection.
+ */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -105,12 +108,17 @@ export class ApiError extends Error {
   }
 }
 
+/** What the active network backend can do, as the interface reports it. */
 export interface ServerStatus {
   online: boolean;
   /** Whether a Chrome/Edge install was found for screenshot capture. */
   screenshots: boolean;
 }
 
+/**
+ * Asks whichever backend is active whether it can fetch pages and capture screenshots.
+ * Never throws: an unreachable server is reported as offline.
+ */
 export async function getServerStatus(): Promise<ServerStatus> {
   const runtime = getRuntime();
   if (runtime.net === "extension" || runtime.net === "bridge") {
@@ -132,10 +140,12 @@ export async function getServerStatus(): Promise<ServerStatus> {
   }
 }
 
+/** Shorthand for `getServerStatus().online`. */
 export async function isServerAvailable(): Promise<boolean> {
   return (await getServerStatus()).online;
 }
 
+/** Reads a page's title, description, image and similar details for enrichment. */
 export function fetchMetadata(url: string): Promise<PageMetadata> {
   if (browserNet()) return extFetchMetadata(url);
   return requestJson<PageMetadata>(apiUrl(`/api/metadata?url=${encodeURIComponent(url)}`), undefined, 25_000);
@@ -161,6 +171,7 @@ export function checkFrameable(url: string): Promise<{ frameable: boolean; reaso
   );
 }
 
+/** Looks up an archived copy of a page; `archiveUrl` is absent when none exists. */
 export function fetchArchiveUrl(url: string): Promise<{ archiveUrl?: string }> {
   if (browserNet()) return extFetchArchiveUrl(url);
   return requestJson<{ archiveUrl?: string }>(apiUrl(`/api/archive?url=${encodeURIComponent(url)}`));
@@ -201,6 +212,7 @@ export function screenshotUrl(
   return apiUrl(`/api/screenshot?${params.toString()}`);
 }
 
+/** The result of capturing one URL in a batch; `fromCache` is set when no render ran. */
 export interface CaptureOutcome {
   url: string;
   ok: boolean;
@@ -272,6 +284,7 @@ export async function renderScreenshot(
   }
 }
 
+/** Size of the server's on-disk screenshot cache, for the storage panel. */
 export function screenshotCacheStats(): Promise<{
   files: number;
   bytes: number;
@@ -285,6 +298,10 @@ export function screenshotCacheStats(): Promise<{
   return requestJson(apiUrl("/api/screenshot/cache"));
 }
 
+/**
+ * Empties the server's on-disk screenshot cache. A no-op in the browser-native build,
+ * where screenshots live in the asset store and are cleared with it.
+ */
 export function clearScreenshotCache(): Promise<{ cleared: number }> {
   if (browserNet()) return Promise.resolve({ cleared: 0 });
   return requestJson(apiUrl("/api/screenshot/cache"), { method: "DELETE" });

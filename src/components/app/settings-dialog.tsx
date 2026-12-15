@@ -8,7 +8,7 @@
  * The sections are grouped by *what a switch costs you*: appearance costs nothing,
  * connections and background work cost requests to other people's servers, storage costs
  * disk, and data is destructive. That ordering is why "clear the library" is the last thing
- * in the last section.
+ * in Data, the last section that changes anything.
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -52,6 +52,7 @@ import { requestBridgeAccess } from "@/lib/bridge";
 import { describeRuntime, needsPageAccess, requestPageAccess, type RuntimeState } from "@/lib/runtime";
 import { cn, formatBytes } from "@/lib/utils";
 
+/** The sections of the Settings dialog, in the order they are listed. */
 export type SettingsTab = "appearance" | "connections" | "claude" | "background" | "storage" | "data" | "about";
 
 const TABS: { id: SettingsTab; label: string; icon: ReactNode }[] = [
@@ -73,6 +74,11 @@ import { CodeLine, Heading, Note, Row, Toggle } from "./settings-atoms";
 
 /* --------------------------------------------------------------- dialog */
 
+/**
+ * The Settings dialog. Holds no settings of its own: every change goes out through `onChange`
+ * or a specific callback, and the open tab is controlled so other parts of the app can open it
+ * at a given section.
+ */
 export function SettingsDialog({
   open,
   onOpenChange,
@@ -700,8 +706,8 @@ export function SettingsDialog({
             <section>
               <Heading>About</Heading>
               <p className="bs-settings-text">
-                <b>Bookmark Studio {APP_VERSION}</b> is a local-first bookmark manager and knowledge base. It is free and open source under
-                the MIT license.
+                <b>Bookmark Studio {APP_VERSION}</b> is a local-first bookmark manager and knowledge base. It is free for personal use, and its
+                source is public under the PolyForm Noncommercial License 1.0.0.
               </p>
               <Row label="Where your data lives" hint={`${IS_DESKTOP ? "In the app’s own storage on this computer" : "In this browser’s storage (IndexedDB)"}, and nowhere else. No account, no sync service, no analytics.`}>
                 <Shield className="text-text-3" />

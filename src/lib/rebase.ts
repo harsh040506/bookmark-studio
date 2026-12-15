@@ -1,14 +1,14 @@
 /**
  * Folding a slow background result into a row that may have moved on.
  *
- * ## The bug this exists for
+ * ## The problem
  *
  * A page read, a screenshot and a link check each start from a copy of the bookmark and
- * finish seconds later. Writing that copy back whole replaced everything that happened in
- * between: a screenshot that landed during a page read was erased when the read finished,
- * so the row looked uncaptured and was queued again, and again. The background queue
- * never finished ("filling in 1,292" forever), and a title edited while a read was in
- * flight was silently reverted.
+ * finish seconds later. Writing that copy back whole would replace everything that happened
+ * in between: a screenshot that landed during a page read would be erased when the read
+ * finished, so the row would look uncaptured and be queued again, and again. The background
+ * queue would never finish ("filling in 1,292" forever), and a title edited while a read
+ * was in flight would be silently reverted.
  *
  * So a background result is applied as a three-way merge. `before` is the copy the work
  * started from, `after` is what the work produced, `latest` is the row as it is now. Only
@@ -83,7 +83,7 @@ export function rebaseRow(before: Bookmark, after: Bookmark, latest: Bookmark | 
  *
  * Every bookmark whose URL was captured, not just the rows that were asked about. The
  * picture is stored per URL, so two bookmarks of one page share it; marking only one
- * left the other looking uncaptured, and it was captured again on every pass, forever.
+ * would leave the other looking uncaptured, to be captured again on every pass, forever.
  */
 export function captureResultPairs(
   library: Bookmark[],

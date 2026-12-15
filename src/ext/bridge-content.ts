@@ -1,10 +1,11 @@
 /**
  * The bridge's content script — the extension's foot in the website's door.
  *
- * Injected (at `document_start`) only into the sites listed in `extension/sites.json`. It
- * announces itself to the page, relays the page's requests to the service worker, and
- * forwards bookmark change events back. It holds no state and makes no decisions: the
- * service worker re-validates every request (`bridge-host.ts`).
+ * Injected (at `document_start`) only into the sites listed in `extension/sites.json`, plus
+ * the deployed website the extension was built for. It announces itself to the page,
+ * relays the page's requests to the service worker, and forwards bookmark change events
+ * back. It holds no state and makes no decisions: the service worker re-validates every
+ * request (`bridge-host.ts`).
  *
  * Runs in Chrome's isolated world, so the page cannot reach `chrome.runtime` through it;
  * the only shared surface is `window.postMessage`, filtered to this window and origin.

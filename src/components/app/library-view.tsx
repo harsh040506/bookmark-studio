@@ -30,12 +30,11 @@ import type { ItemActions } from "./item-actions";
 /**
  * The card width — one number, not a setting.
  *
- * This used to be a slider. It is not one any more, and that is a deliberate removal:
- * card width is a typographic decision, not a preference. Every other size in the card —
- * the title, the two-line clamp, the meta row, the thumbnail's aspect ratio — was chosen
- * against a particular width, and letting the width move underneath them meant a card at
- * one end of the slider with a title that no longer fit and a card at the other with a
- * picture the size of a stamp. The columns still respond to the window: this is a
+ * Deliberately not a slider: card width is a typographic decision, not a preference. Every
+ * other size in the card (the title, the two-line clamp, the meta row, the thumbnail's
+ * aspect ratio) is chosen against a particular width, and letting the width move underneath
+ * them gives a card at one end of the slider whose title does not fit and a card at the
+ * other with a picture the size of a stamp. The columns still respond to the window: this is a
  * *minimum*, and the grid fits as many as the space allows and shares the remainder, so a
  * wide display gets more cards rather than wider ones.
  */
@@ -58,6 +57,10 @@ const CARD_FOOTER = 76;
 /** Height of a whole card when pictures are off and the description carries it instead. */
 const TEXT_ONLY_CARD = 122;
 
+/**
+ * The result positions to show, how to show them, and the selection and actions every item
+ * shares.
+ */
 export interface LibraryViewProps {
   index: LibraryIndex;
   positions: Int32Array;
@@ -79,6 +82,10 @@ export interface LibraryViewProps {
   empty: React.ReactNode;
 }
 
+/**
+ * The results in the chosen view, windowed by `VirtualGrid`, with the empty state or a loading
+ * skeleton when there is nothing to show yet.
+ */
 export function LibraryView({
   index,
   positions,
@@ -209,16 +216,16 @@ export function LibraryView({
    *
    * ## Why this cannot just be "the aspect ratio of the picture"
    *
-   * That was the original implementation, and it made masonry indistinguishable from the
-   * grid: a screenshot is captured at a fixed device viewport (see the `DEVICES` map in
-   * `src/ext/background.ts`), so *every* screenshot in the library is the same pixel
-   * shape, and an `og:image` is 1.91:1 by convention just as uniformly. A library of
-   * ordinary bookmarked pages — which is most libraries — produced a `ratio` that only
-   * ever took two values, and a masonry with two row heights is a grid with extra code.
+   * Done that way, masonry is indistinguishable from the grid: a screenshot is captured at
+   * a fixed device viewport (see the `DEVICES` map in `src/ext/background.ts`), so *every*
+   * screenshot in the library is the same pixel shape, and an `og:image` is 1.91:1 by
+   * convention just as uniformly. A library of ordinary bookmarked pages, which is most
+   * libraries, produces a `ratio` that only ever takes two values, and a masonry with two
+   * row heights is a grid with extra code.
    *
    * Real variety exists in exactly one place: `media.width`/`media.height` on an actual
-   * upload. That is a small fraction of any library and stays exactly as authoritative as
-   * before. Everything else — every screenshot, every scraped preview — gets a stable
+   * upload. That is a small fraction of any library, and its real shape is always used.
+   * Everything else — every screenshot, every scraped preview — gets a stable
    * multiplier derived from the bookmark's own id: masonry is a curated wall, not a
    * technical drawing, and the box a card gets was already a designed decision rather
    * than a passthrough of a real dimension (this is also why cropping the picture into

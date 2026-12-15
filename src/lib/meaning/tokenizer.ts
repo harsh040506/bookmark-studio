@@ -22,10 +22,13 @@
  * Slightly wrong tokens give slightly wrong vectors, and nothing downstream would notice.
  */
 
+/** A tokenizer read from a `tokenizer.json`, reduced to what the static model needs. */
 export interface WordPieceTokenizer {
   /** Token ids for a piece of text, unknown pieces dropped. */
   encode(text: string): number[];
+  /** One more than the largest token id in the vocabulary. */
   vocabSize: number;
+  /** The id of the unknown-word token, or null when the vocabulary has none. */
   unknownId: number | null;
 }
 
@@ -47,8 +50,13 @@ interface TokenizerJson {
   };
 }
 
+/** A `tokenizer.json` this reader cannot reproduce exactly; the message says which part. */
 export class TokenizerFormatError extends Error {}
 
+/**
+ * Builds a tokenizer from a parsed `tokenizer.json`, or throws {@link TokenizerFormatError}
+ * when the file asks for any stage this module does not implement.
+ */
 export function readTokenizer(json: unknown): WordPieceTokenizer {
   const file = json as TokenizerJson;
   const model = file?.model;

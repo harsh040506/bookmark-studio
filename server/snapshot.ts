@@ -16,7 +16,7 @@
  * ## Why scripts are dropped
  *
  * Two reasons, and the second is the one that matters. A script in a saved copy will try
- * to reach the network it no longer has and will usually erase the page trying — SPAs
+ * to reach the network it no longer has and will usually erase the page trying: SPAs
  * mount over their own server-rendered content and leave a blank div. And an archive of
  * an arbitrary third-party page is untrusted input that the user will later open: keeping
  * its scripts would mean storing executable code from anywhere on the web and running it
@@ -27,7 +27,7 @@
  * Everything here is bounded, because the input is a URL somebody else controls: a cap on
  * the document, a cap per subresource, a cap on the total, a cap on how many are fetched,
  * and a deadline over the whole job. A page that will not fit is saved without the
- * subresources that did not fit rather than failing — a copy with some images missing is
+ * subresources that did not fit rather than failing. A copy with some images missing is
  * worth having; no copy is not.
  */
 import { load } from "cheerio";
@@ -81,10 +81,10 @@ async function inlineOne(
 /**
  * Rewrites `url(...)` references inside a stylesheet.
  *
- * Stylesheets are where most of a page's images actually live — backgrounds, sprites,
- * webfonts — so a snapshot that only handled `<img>` would come back looking unstyled and
+ * Stylesheets are where most of a page's images actually live (backgrounds, sprites,
+ * webfonts), so a snapshot that only handled `<img>` would come back looking unstyled and
  * grey. References are resolved against the stylesheet's own URL, not the document's,
- * which is the bug that makes a naive implementation fetch every asset from the wrong
+ * which avoids the mistake that makes a naive implementation fetch every asset from the wrong
  * directory when the CSS is served from a CDN path.
  */
 async function inlineStylesheet(
@@ -132,6 +132,7 @@ async function inlineStylesheet(
   return { css: rewritten, inlined, skipped };
 }
 
+/** What `snapshot` returns: the saved document plus the counts and error the client records. */
 export interface Snapshot extends SnapshotResult {
   /** The finished single-file document. */
   html: string;
@@ -140,7 +141,7 @@ export interface Snapshot extends SnapshotResult {
 /**
  * Captures one page as a self-contained document.
  *
- * Never throws for an ordinary failure — an unreachable page comes back with `error` set
+ * Never throws for an ordinary failure: an unreachable page comes back with `error` set
  * and empty html, because the client records that on the bookmark as an attempt rather
  * than treating it as a transport fault to retry.
  */

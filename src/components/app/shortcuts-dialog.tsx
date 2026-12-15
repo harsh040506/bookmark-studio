@@ -65,6 +65,10 @@ const BROWSER_GROUP = {
 };
 const SHOWN = IS_DESKTOP ? GROUPS : [...GROUPS, BROWSER_GROUP];
 
+/**
+ * The keyboard shortcuts sheet. Browser-wide shortcuts are listed only outside the Windows app,
+ * where the extension provides them.
+ */
 export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

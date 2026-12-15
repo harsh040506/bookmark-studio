@@ -2,11 +2,18 @@
  * The pieces of the Windows app's request handling that don't need Electron, kept apart so
  * the tests can reach them.
  */
+/** The app's own URL scheme, so the page keeps one origin and one IndexedDB across launches. */
 export const APP_SCHEME = "bookmark-studio";
+/** The origin the window loads and the only one allowed to call the app's IPC handlers. */
 export const APP_ORIGIN = `${APP_SCHEME}://app`;
 
+/** True for the app's own pages, which stay in the window rather than opening a browser. */
 export const isAppUrl = (url: string): boolean => url === APP_ORIGIN || url.startsWith(`${APP_ORIGIN}/`);
 
+/**
+ * True for links that may be handed to the system browser or mail client. Anything else,
+ * `file:` and custom schemes included, is never passed to `shell.openExternal`.
+ */
 export function isWebUrl(url: string): boolean {
   try {
     const { protocol } = new URL(url);
@@ -22,6 +29,7 @@ export function isWebUrl(url: string): boolean {
  * the library has no use for.
  */
 const ALLOWED_PERMISSIONS = new Set(["clipboard-read", "clipboard-sanitized-write", "persistent-storage"]);
+/** Answers Electron's permission checks from the short list above. */
 export const permissionAllowed = (permission: string): boolean => ALLOWED_PERMISSIONS.has(permission);
 
 /**
@@ -71,6 +79,7 @@ export const DESKTOP_CSP = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+/** Adds {@link DESKTOP_CSP} to HTML responses; everything else passes through unchanged. */
 export function withPageHeaders(response: Response): Response {
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
   const headers = new Headers(response.headers);

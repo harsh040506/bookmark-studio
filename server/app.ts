@@ -6,10 +6,10 @@
  *   - as a standalone server in production, also serving the built client
  *   - directly in tests
  *
- * The previous split — Vite on one port proxying to a separate API process — meant that
- * if the API process died or lost its port, every preview, screenshot and metadata call
- * failed with ECONNREFUSED while the UI looked perfectly healthy. Sharing one process
- * removes that entire failure mode in development.
+ * Keeping the API in the same process as whatever serves the page matters. With Vite on one
+ * port proxying to a separate API process, an API that died or lost its port would fail every
+ * preview, screenshot and metadata call with ECONNREFUSED while the UI looked perfectly
+ * healthy. One process removes that failure mode.
  */
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { api } from "./routes";
@@ -18,7 +18,7 @@ import { logEvent, newReference } from "./log";
 /**
  * Body-size ceiling for API requests.
  *
- * The largest legitimate body is a batch of 100 URLs — a few kilobytes. The limit is set
+ * The largest legitimate body is a batch of 100 URLs: a few kilobytes. The limit is set
  * well above that but far below anything that could be used to exhaust memory, and it is
  * enforced before JSON parsing so an oversized payload is rejected without being read.
  */
@@ -42,15 +42,6 @@ function securityHeaders(_req: Request, res: Response, next: NextFunction): void
 }
 
 /**
- * Terminal error handler.
- *
- * Express only routes to a four-argument handler, and without one any thrown error —
- * including the `SyntaxError` from a malformed JSON body — is answered with an HTML
- * stack trace. That is both an information leak and, for a client that only ever parses
- * JSON, an unreadable failure. Every error is therefore reduced to a JSON envelope, with
- * the detail logged server-side where it belongs.
- */
-/**
  * Only this app may call the API.
  *
  * Two attacks reach a server bound to 127.0.0.1 from an ordinary web page: a cross-site
@@ -68,12 +59,17 @@ const EXTRA_HOSTS = new Set(
     .filter(Boolean),
 );
 
+/**
+ * True for a loopback `Host` header or one listed in `ALLOWED_HOSTS`, with or without a port.
+ * A missing header is refused, since every real browser request carries one.
+ */
 export function hostAllowed(host: string | undefined): boolean {
   if (!host) return false;
   const value = host.toLowerCase();
   return LOOPBACK.test(value) || EXTRA_HOSTS.has(value) || EXTRA_HOSTS.has(value.replace(/:\d+$/, ""));
 }
 
+/** Refuses API requests from another site, or for a host name this server does not answer to. */
 function sameSiteOnly(req: Request, res: Response, next: NextFunction): void {
   const host = req.headers.host;
   if (!hostAllowed(host)) {
@@ -100,6 +96,15 @@ function sameSiteOnly(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
+/**
+ * Terminal error handler.
+ *
+ * Express only routes to a four-argument handler, and without one any thrown error,
+ * including the `SyntaxError` from a malformed JSON body, is answered with an HTML
+ * stack trace. That is both an information leak and, for a client that only ever parses
+ * JSON, an unreadable failure. Every error is therefore reduced to a JSON envelope, with
+ * the detail logged server-side where it belongs.
+ */
 function errorHandler(error: unknown, req: Request, res: Response, next: NextFunction): void {
   if (res.headersSent) {
     // The response is already streaming; only the connection can be closed now.
@@ -126,6 +131,10 @@ function errorHandler(error: unknown, req: Request, res: Response, next: NextFun
   res.status(500).json({ error: "Something went wrong on the server", reference });
 }
 
+/**
+ * The API with its security headers, same-site check, body limit and JSON error handler, and no
+ * static files. The Vite dev server, `createServerApp` and the tests all mount this one.
+ */
 export function createApiApp(): Express {
   const app = express();
 

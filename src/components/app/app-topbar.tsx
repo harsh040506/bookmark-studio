@@ -126,6 +126,10 @@ function Crumbs({ crumbs, onCrumb }: { crumbs: Crumb[]; onCrumb: (id: string | n
   );
 }
 
+/**
+ * Everything the two bars show and change. The search text is controlled by the shell, which
+ * also turns the quick filters into query words.
+ */
 export interface TopbarProps {
   title: string;
   /** The whole path of a nested place, shown when the heading is hovered. */
@@ -188,6 +192,7 @@ export interface QuickFilterState {
   unchecked: boolean;
 }
 
+/** Every quick filter off: the starting state, and what "Clear filters" goes back to. */
 export const EMPTY_QUICK_FILTERS: QuickFilterState = {
   favorite: false,
   untagged: false,
@@ -213,6 +218,10 @@ export function activeQuickFilters(state: QuickFilterState): number {
   return Object.values(state).filter(Boolean).length;
 }
 
+/**
+ * The toolbar and page heading. Owns the `/` shortcut that focuses search, and Escape inside
+ * search, which clears the query first and leaves the field on a second press.
+ */
 export function AppTopbar(props: TopbarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const latest = useRef(props);
