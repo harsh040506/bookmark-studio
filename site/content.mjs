@@ -15,7 +15,7 @@ export const SITE = {
   locale: "en_US",
   tagline: "A calm home for everything you save.",
   summary:
-    "Bookmark Studio is a free, open-source bookmark manager that runs in your browser or as a Windows app. It imports bookmarks from any browser or service, searches them properly, finds dead links and duplicates, and shows every page as a preview. Your library stays on your device: there is no account, no tracking and no cloud AI.",
+    "Bookmark Studio is a free, private bookmark manager that runs in your browser or as a Windows app. It imports bookmarks from any browser or service, searches them properly, finds dead links and duplicates, and shows every page as a preview. Your library stays on your device: there is no account, no tracking and no cloud AI.",
 };
 
 /**
@@ -32,7 +32,7 @@ export const PAGES = [
     nav: "App",
     title: "Bookmark Studio: a private bookmark manager in your browser",
     description:
-      "Import bookmarks from any browser or service, search them properly, find dead links and duplicates, and see every page at a glance. Free, open source, no account.",
+      "Import bookmarks from any browser or service, search them properly, find dead links and duplicates, and see every page at a glance. Free, private, no account.",
     og: { image: "og/home-4.png", alt: "Bookmark Studio: a calm home for everything you save, beside a colourful masonry of page previews." },
     markdownIntro: [
       { p: "Bookmark Studio is the app itself. Open it, drop in a bookmarks file (or load the sample library), and start searching. Everything is stored in your browser." },
@@ -50,7 +50,7 @@ export const PAGES = [
     eyebrow: "About",
     heading: "You saved it for a reason. Now you can find it.",
     lede:
-      "Bookmark Studio is a free, open-source bookmark manager that runs in your browser or as a Windows app. It brings in everything you have saved, from any browser or service, and makes it searchable, visible and tidy, without an account and without sending your library anywhere.",
+      "Bookmark Studio is a free, private bookmark manager that runs in your browser or as a Windows app. It brings in everything you have saved, from any browser or service, and makes it searchable, visible and tidy, without an account and without sending your library anywhere.",
     hero: { image: "media/library-light.webp", fallback: "media/library-light.png", width: 1440, height: 900, alt: "Bookmark Studio searching a library of 1,155 bookmarks for colour:purple, shown as a masonry of page previews with folders in the sidebar." },
     sections: [
       {
@@ -152,7 +152,7 @@ export const PAGES = [
         heading: "Questions people ask",
         blocks: [
           { h3: "Is it free?" },
-          { p: "Yes. Bookmark Studio is open source under the MIT licence. There is no paid tier." },
+          { p: "Yes, for personal use. There is no paid tier and no account, and the source code is public on GitHub under the PolyForm Noncommercial licence. Using it in or for a business needs the author's permission first." },
           { h3: "Do I need an account?" },
           { p: "No. There is nothing to sign up for." },
           { h3: "Where are my bookmarks stored?" },
@@ -266,7 +266,7 @@ export const PAGES = [
         id: "terms",
         heading: "Using the software",
         blocks: [
-          { p: "Bookmark Studio is open-source software under the [MIT licence](https://github.com/harsh040506/bookmark-studio/blob/main/LICENSE). You may use, copy, change and share it. It is provided as it is, without warranty, so keep a backup of anything you cannot lose." },
+          { p: "Bookmark Studio's source code is public under the [PolyForm Noncommercial License 1.0.0](https://github.com/harsh040506/bookmark-studio/blob/main/LICENSE). You may use it, change it and share it for personal and other noncommercial purposes. Commercial use, including selling it or using it inside a company, needs the author's written permission first. It is provided as it is, without warranty, so keep a backup of anything you cannot lose." },
         ],
       },
       {

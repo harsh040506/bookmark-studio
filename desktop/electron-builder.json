@@ -1,7 +1,7 @@
 {
   "appId": "io.github.harsh040506.bookmarkstudio",
   "productName": "Bookmark Studio",
-  "copyright": "MIT licence. Bookmark Studio contributors.",
+  "copyright": "Copyright 2026 Harsh Chhajer. PolyForm Noncommercial License 1.0.0.",
   "directories": {
     "app": "dist/desktop-app",
     "output": "dist/desktop",

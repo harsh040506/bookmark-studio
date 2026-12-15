@@ -114,7 +114,7 @@ export function llmsTxt(site, pages, siteUrl) {
     "",
     "## Source and documentation",
     "",
-    `- [README](${site.repository}/blob/main/README.md): what it does, the three ways to run it, configuration`,
+    `- [README](${site.repository}/blob/main/README.md): what it does, the four ways to run it, configuration`,
     `- [Architecture](${site.repository}/blob/main/docs/ARCHITECTURE.md): how one codebase runs as a website, an extension and a local server`,
     `- [Security](${site.repository}/blob/main/SECURITY.md): the threat model and how outbound requests are guarded`,
     `- [Changelog](${site.repository}/blob/main/CHANGELOG.md): what changed in each release`,

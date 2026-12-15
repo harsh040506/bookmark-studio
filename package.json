@@ -1,10 +1,10 @@
 {
   "name": "bookmark-studio",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "private": true,
   "type": "module",
-  "license": "MIT",
-  "description": "A local-first bookmark manager and knowledge base. Runs as a website, a browser extension, a Windows app or a small local server, all from one codebase. No account, no cloud AI, no tracking.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "description": "A free, private, local-first bookmark manager and knowledge base. Runs as a website, a browser extension, a Windows app or a small local server, all from one codebase. No account, no cloud AI, no tracking.",
   "keywords": [
     "bookmarks",
     "bookmark-manager",

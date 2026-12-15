@@ -706,8 +706,8 @@ export function SettingsDialog({
             <section>
               <Heading>About</Heading>
               <p className="bs-settings-text">
-                <b>Bookmark Studio {APP_VERSION}</b> is a local-first bookmark manager and knowledge base. It is free and open source under
-                the MIT license.
+                <b>Bookmark Studio {APP_VERSION}</b> is a local-first bookmark manager and knowledge base. It is free for personal use, and its
+                source is public under the PolyForm Noncommercial License 1.0.0.
               </p>
               <Row label="Where your data lives" hint={`${IS_DESKTOP ? "In the app’s own storage on this computer" : "In this browser’s storage (IndexedDB)"}, and nowhere else. No account, no sync service, no analytics.`}>
                 <Shield className="text-text-3" />
